@@ -11,6 +11,9 @@ static var suave := false
 static var texto_na_hora := false
 static var golpes := 1                 ## por batida
 static var ajuste := 0.0               ## segundos de correção entre a batida e o golpe
+static var velocidade := 5             ## do pincel no controle: 0 a 10, com 5 no ritmo normal
+static var vibracao := true
+static var apresentadas := false       ## o jogador já passou pela tela de boas-vindas
 static var grava := true               ## desligado nos testes e no modo automático
 
 static func carregar() -> void:
@@ -24,6 +27,9 @@ static func carregar() -> void:
 	suave = bool(c.get_value("tela", "suave", suave))
 	texto_na_hora = bool(c.get_value("tela", "texto_na_hora", texto_na_hora))
 	golpes = clampi(int(c.get_value("jogo", "golpes", golpes)), 1, 2)
+	velocidade = clampi(int(c.get_value("controle", "velocidade", velocidade)), 0, 10)
+	vibracao = bool(c.get_value("controle", "vibracao", vibracao))
+	apresentadas = bool(c.get_value("jogo", "apresentadas", apresentadas))
 
 static func salvar() -> void:
 	if not grava:
@@ -36,6 +42,9 @@ static func salvar() -> void:
 	c.set_value("tela", "suave", suave)
 	c.set_value("tela", "texto_na_hora", texto_na_hora)
 	c.set_value("jogo", "golpes", golpes)
+	c.set_value("jogo", "apresentadas", apresentadas)
+	c.set_value("controle", "velocidade", velocidade)
+	c.set_value("controle", "vibracao", vibracao)
 	c.save(ARQUIVO)
 
 ## Volume e janela. O que muda a run (suave, golpes) é aplicado por jogo.gd.

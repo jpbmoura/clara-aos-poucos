@@ -13,6 +13,9 @@ static func itens(quem: Object) -> Array:
 		{ "id": "texto", "texto": quem.tr("OPCAO_TEXTO"), "tipo": "chave", "valor": int(Opcoes.texto_na_hora), "nomes": [quem.tr("OPCAO_TEXTO_ANIMADO"), quem.tr("OPCAO_TEXTO_NA_HORA")] },
 		{ "id": "voltar", "texto": quem.tr("MENU_VOLTAR"), "tipo": "acao" },
 	]
+	if Direcional.no_controle or not Input.get_connected_joypads().is_empty():
+		r.insert(6, { "id": "velocidade", "texto": quem.tr("OPCAO_VELOCIDADE"), "tipo": "barra", "valor": Opcoes.velocidade })
+		r.insert(7, { "id": "vibracao", "texto": quem.tr("OPCAO_VIBRACAO"), "tipo": "chave", "valor": int(Opcoes.vibracao), "nomes": sim_nao })
 	return r
 
 static func mudar(id: String, v: int) -> void:
@@ -22,5 +25,7 @@ static func mudar(id: String, v: int) -> void:
 		"cheia": Opcoes.tela_cheia = v == 1
 		"suave": Opcoes.suave = v == 1
 		"golpes": Opcoes.golpes = v + 1
+		"velocidade": Opcoes.velocidade = v
+		"vibracao": Opcoes.vibracao = v == 1
 		"texto": Opcoes.texto_na_hora = v == 1
 	Opcoes.salvar()

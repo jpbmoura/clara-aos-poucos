@@ -36,6 +36,7 @@ var _papel: Control            ## bilhete de Helena sobre a mesa, abaixo da árv
 var musica: Musica
 var sem_telas := false         ## partidas simuladas: só o estado muda, nada é desenhado
 var menu_inicial := Menu.new()
+var boas_vindas := BoasVindas.new()
 var abertura := Abertura.new()
 var chegada := Chegada.new()
 var carta_quadro := CartaQuadro.new()
@@ -62,7 +63,7 @@ func _ready() -> void:
 	add_child(_papel)
 	_papel.draw.connect(_bilhete)
 	bancada.comprou.connect(func(u: Dictionary) -> void: comprou.emit(u))
-	for t: Tela in [menu_inicial, abertura, chegada, carta_quadro, fim, final, creditos]:
+	for t: Tela in [menu_inicial, boas_vindas, abertura, chegada, carta_quadro, fim, final, creditos]:
 		t.prog = prog
 		t.musica = musica
 		add_child(t)
@@ -72,6 +73,8 @@ func _ready() -> void:
 	add_child(_cortina)
 	for t: Tela in [menu_inicial, chegada, carta_quadro]:
 		t.seguir.connect(func() -> void: seguir.emit())
+	boas_vindas.seguir.connect(func() -> void: _mostrar(abertura))
+	boas_vindas.opcao_mudou.connect(func() -> void: opcao_mudou.emit())
 	abertura.seguir.connect(func() -> void: _mostrar(chegada))
 	final.seguir.connect(func() -> void: _mostrar(creditos))
 	creditos.seguir.connect(func() -> void: menu.emit())
@@ -88,11 +91,14 @@ func _mostrar(t: Tela) -> void:
 	if _aberta:
 		_aberta.abrir()
 
+func _primeira() -> Tela:
+	return abertura if Opcoes.apresentadas else boas_vindas
+
 func abrir(t: int) -> void:
 	tela = t
 	idade = 0.0
 	menu_inicial.tem_salvo = tem_salvo
-	_mostrar({ INICIO: menu_inicial, CARTA: abertura if prog.quadro == 0 else chegada, VITORIA: carta_quadro, FIM: fim, FINAL: final }.get(t))
+	_mostrar({ INICIO: menu_inicial, CARTA: _primeira() if prog.quadro == 0 else chegada, VITORIA: carta_quadro, FIM: fim, FINAL: final }.get(t))
 	if t in [INICIO, CARTA, LOJA, FIM, FINAL]:
 		_cortina.color.a = 1.0
 	_pixels = prog.pixels
@@ -137,8 +143,8 @@ func clicar(p: Vector2) -> void:
 		seguir.emit()
 
 func apontar(p: Vector2, apertado: bool) -> void:
-	if _aberta == menu_inicial:
-		menu_inicial.lista.mover(p - menu_inicial.lista.position, apertado)
+	if _aberta:
+		_aberta.mover(p, apertado)
 
 ## Teclado e controle. Devolve true se a tela na frente usou a tecla.
 func tecla(ev: InputEvent) -> bool:
@@ -157,7 +163,7 @@ func tecla(ev: InputEvent) -> bool:
 		return true
 	return false
 
-## Setas andam pelos potes. No controle, A compra e Start começa a run. No teclado, espaço sempre começa;
+## Setas e direcional andam pelos potes. No controle, A compra, Y começa a run e Start abre as opções. No teclado, espaço sempre começa;
 ## Enter também, até o jogador andar pela árvore com as setas: daí em diante, compra.
 func _tecla_bancada(ev: InputEvent) -> bool:
 	for d: Array in [["ui_left", Vector2.LEFT], ["ui_right", Vector2.RIGHT], ["ui_up", Vector2.UP], ["ui_down", Vector2.DOWN]]:
@@ -172,19 +178,29 @@ func _tecla_bancada(ev: InputEvent) -> bool:
 		bancada.soltar()
 		return true
 	var compra: bool = ev is InputEventJoypadButton or (not bancada.pelo_mouse and not (ev is InputEventKey and ev.keycode == KEY_SPACE))
-	if botao_c == JOY_BUTTON_START or (ev.is_action_pressed("ui_accept") and not compra):
+	if botao_c == JOY_BUTTON_START:
+		menu.emit()
+		menu_inicial.abrir_opcoes()
+		return true
+	if botao_c == JOY_BUTTON_Y or (ev.is_action_pressed("ui_accept") and not compra):
 		if idade > 0.6:
 			seguir.emit()
 		return true
 	if ev.is_action_pressed("ui_accept"):
-		if idade > 0.35:
+		var p := get_local_mouse_position()
+		if bancada.pelo_mouse and Direcional.no_controle and (botao().has_point(p) or botao_menu().has_point(p)):
+			clicar(p)                          # o cursor levado pela alavanca está sobre um botão
+		elif idade > 0.35:
 			bancada.apertar_escolhido()
 		return true
 	return false
 
 ## O texto de um botão com a tecla ou o botão do controle que faz o mesmo, se couber.
-func _com_tecla(s: String, no_teclado: String, no_joystick: String) -> String:
-	var t := "%s  [%s]" % [s, no_joystick if Direcional.no_controle else no_teclado]
+func _com_tecla(s: String, no_teclado: String, no_joystick: String, na_sony: String) -> String:
+	var nome := no_teclado
+	if Direcional.no_controle:
+		nome = na_sony if Direcional.da_sony() else no_joystick
+	var t := "%s  [%s]" % [s, nome]
 	return t if _fonte.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 44).x < LF - 20.0 else s
 
 func _bt_comprar() -> Rect2:
@@ -263,8 +279,8 @@ func _loja() -> void:
 		_txt(q.pistas[i].nome if achou else tr("BANCADA_PISTA"), XF + 30, 520 + i * 30, 26, (AGUA if i in pistas_novas else CREME) if achou else Bancada.AREIA)
 	_ficha()
 	var comeca := tr("BOTAO_CONTINUAR") if f.runs > 0 else (tr("BOTAO_COMECAR_TELA") if q.tela[1] > 1 else tr("BOTAO_COMECAR_QUADRO"))
-	_botao(botao(), _com_tecla(comeca, tr("TECLA_ESPACO"), "Start"))
-	_txt(_com_tecla(tr("BOTAO_MENU"), "Esc", "B"), XF, 1062, 28, CREME if botao_menu().has_point(get_local_mouse_position()) else Bancada.AREIA, LF, HORIZONTAL_ALIGNMENT_CENTER)
+	_botao(botao(), _com_tecla(comeca, tr("TECLA_ESPACO"), "Y", tr("BOTAO_TRIANGULO")))
+	_txt(_com_tecla(tr("BOTAO_MENU"), "Esc", "B", tr("BOTAO_CIRCULO")), XF, 1062, 28, CREME if botao_menu().has_point(get_local_mouse_position()) else Bancada.AREIA, LF, HORIZONTAL_ALIGNMENT_CENTER)
 
 func _bilhete() -> void:
 	var r := Rect2(70, 884, 1160, 164)
@@ -300,7 +316,7 @@ func _ficha() -> void:
 	var b := _bt_comprar()
 	if prog.pode(u):
 		var compra := tr("POTE_COMPRAR") % _preco(u)
-		_botao(b, compra if bancada.pelo_mouse and not Direcional.no_controle else _com_tecla(compra, "Enter", "A"), cor)
+		_botao(b, compra if bancada.pelo_mouse and not Direcional.no_controle else _com_tecla(compra, "Enter", "A", tr("BOTAO_CRUZ")), cor)
 		return
 	draw_rect(b, Bancada.TABUA)
 	var t := ""

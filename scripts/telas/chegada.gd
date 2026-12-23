@@ -1,6 +1,7 @@
 class_name Chegada
 extends Tela
-## Entrada de cada quadro: ele é posto na mesa, a placa grava o nome e o ano corre até o dele, e a regra nova aparece.
+## Entrada de cada quadro: ele é posto na mesa, a placa grava o nome e o ano corre até o dele, e a regra nova aparece, se houver.
+## O primeiro quadro não traz texto: as regras chegam em frases curtas durante a run.
 
 const LUGAR := Rect2(120, 226, 900, 506)
 const CHEIO := Rect2(96, 54, 1728, 972)    ## onde o quadro fica durante a run
@@ -11,6 +12,7 @@ var _regra := Escrita.new()
 var _numero := Letreiro.new("", 150, OURO, 12.0)
 var _quadro: ImageTexture
 var _bateu := false
+var _pulou := false
 var _sai := -1.0               ## instante em que a câmera entra no quadro
 var _po: Array = []            ## poeira do pouso: [posição, velocidade, vida]
 var _mesa: Texture2D = load("res://arte/mesa.png")
@@ -29,6 +31,7 @@ func _ready() -> void:
 func abrir() -> void:
 	super()
 	_bateu = false
+	_pulou = false
 	_sai = -1.0
 	_po.clear()
 	var q := prog.atual()
@@ -37,14 +40,18 @@ func abrir() -> void:
 	_placa.gravar(Vector2(LUGAR.get_center().x, 806), q.nome, antes, int(q.ano), "", T_POUSO + 0.35)
 	_numero.texto = tr("CHEGADA_NUMERO") % int(q.quadro)
 	_numero.revelar(0.8, T_POUSO + 0.2)
-	_regra.escrever([tr("CARTA_REGRA") if prog.quadro == 0 else q.regra], 690.0, T_POUSO + 1.6)
+	_regra.escrever([] if q.regra == "" else [q.regra], 690.0, T_POUSO + 1.6)
 	for c: CanvasItem in [_placa, _numero, _regra]:
 		c.modulate.a = 1.0
+
+func pronta() -> bool:
+	return _regra.pronto() and (_pulou or idade > T_POUSO + 2.8)
 
 func adiantar() -> bool:
 	if _sai >= 0.0:
 		return true
-	if not _regra.pronto():
+	if not pronta():
+		_pulou = true
 		idade = maxf(idade, T_POUSO + 0.01)
 		_placa.completar()
 		_numero.completar()
@@ -89,12 +96,13 @@ func _draw() -> void:
 		draw_texture_rect(_quadro, r, false, Color(l, l, l))
 		draw_rect(r, Color(Color("17171a"), k))        # termina como a parede suja da run
 	# um fundo escuro por trás do texto, que senão disputa com os veios da mesa
+	var alto := 762.0 if prog.atual().regra != "" else 330.0
 	var sombra := (1.0 - clampf(k * 4.0, 0.0, 1.0)) * trecho(T_POUSO, T_POUSO + 0.5)
-	draw_rect(Rect2(1086, 184, 774, 762), Color(FUNDO, 0.5 * sombra))
-	draw_rect(Rect2(1086, 184, 6, 762), Color(OURO, 0.8 * sombra))
+	draw_rect(Rect2(1086, 184, 774, alto), Color(FUNDO, 0.5 * sombra))
+	draw_rect(Rect2(1086, 184, 6, alto), Color(OURO, 0.8 * sombra))
 	for p: Array in _po:
 		if p[2] > 0.0:
 			draw_rect(Rect2((p[0] as Vector2).snapped(Vector2(6, 6)), Vector2(6, 6)), Color(0.83, 0.7, 0.57, p[2] * 0.7))
-	if _regra.pronto() and _sai < 0.0:
+	if pronta() and _sai < 0.0:
 		var a := 0.72 + 0.28 * sin(idade * 3.2)
-		txt(tr("CARTA_COMECAR") if prog.quadro == 0 else tr("CARTA_VER_UPGRADES"), 1124, 900, 42, Color(OURO, a))
+		txt(tr("CARTA_COMECAR") if prog.quadro == 0 else tr("CARTA_VER_UPGRADES"), 1124, 184.0 + alto - 46.0, 42, Color(OURO, a))
