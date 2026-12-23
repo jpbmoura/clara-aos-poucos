@@ -45,7 +45,8 @@ Jogo incremental em Godot 4.8. Os dez quadros e o final estão no jogo. Regras d
 - Regra: manchas saem da sujeira e atacam o cursor em ondas. Cada estouro limpa o quadro à volta, e o que foi limpo fica limpo. O solvente é a vida e o tempo da run. Com 92% limpo, o nó acorda como chefe.
 - `dados/ondas.json`: tipos de mancha (tamanho, vida, velocidade, valor, quanto limpa) e ritmo das ondas. `dados/quadros.json`: nomes, cartas, pistas, dureza e vida do nó.
 - `scripts/manchas.gd` ondas, física e dano; `scripts/manchas/` um arquivo por tipo, chefe incluído; `jogo.gd` regras e fases; `parede.gd` blocos limpos; `progresso.gd` árvore e arquivo salvo; `atelie.gd` bancada e troca de telas; `musica.gd` relógio e música.
-- `audio/` e a moldura são provisórios.
+- `audio/` é provisório.
+- `painel.gd`: barras e números da run, encaixados nas faixas da moldura. A moldura sai de `arte-fonte/moldura.py`, com o buraco da pintura em (96, 54) e 1728x972.
 - Simular: `ferramentas/simular.sh <godot> <pasta> [opções]`. Outras opções depois de `--`: `--demo`, `--forte`, `--limpo`, `--praia`, `--tela2`, `--quadro=1`, `--hab=1.6`, `--foto=<pasta>`.
 - Página: exporte Web e rode `python3 ferramentas/preparar_pagina.py <pasta>`.
 - Fontes: Jersey 15 (`fontes/OFL.txt`) e Kalam, na assinatura de Helena (`fontes/OFL-Kalam.txt`). As duas são OFL.

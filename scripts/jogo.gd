@@ -78,19 +78,7 @@ var _t_sim := 0.0
 var _t_luta := 0.0             ## segundos com o nó da tela ao alcance, somadas as runs
 var _compras := 0              ## níveis comprados pelo robô
 
-var _hud: Control
-var _barra: ColorRect
-var _marca: ColorRect
-var _frasco: ColorRect
-var _fundo_frasco: ColorRect
-var _vida_no: ColorRect
-var _fundo_no: ColorRect
-var _nome_no: Label
-var _pct: Label
-var _pig: Label
-var _anil: Label
-var _icone_anil: ColorRect
-var _onda: Label
+var _painel := Painel.new()
 var _aviso: Label
 var _t_aviso := 0.0
 
@@ -164,7 +152,10 @@ func _ready() -> void:
 	vizinha.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vizinha.visible = false
 	mundo.add_child(vizinha)
-	mundo.add_child(Moldura.new())
+	var moldura := Moldura.new()
+	mundo.add_child(moldura)
+	_painel.scale = Vector2.ONE / Moldura.ESCALA      # volta aos pixels da tela, e treme junto com a moldura
+	moldura.add_child(_painel)
 	part = Particulas.new()
 	mundo.add_child(part)
 	pincel = Pincel.new()
@@ -251,42 +242,12 @@ func _rotulo(pos: Vector2, larg: float, tam: int, alinha: HorizontalAlignment, c
 	l.add_theme_color_override("font_outline_color", Color(0.035, 0.035, 0.043, 0.95))
 	l.add_theme_constant_override("outline_size", roundi(tam * 0.4))
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	(_hud if _hud else self).add_child(l)
+	add_child(l)
 	return l
 
-func _bloco(r: Rect2, cor: Color) -> ColorRect:
-	var c := ColorRect.new()
-	c.position = r.position
-	c.size = r.size
-	c.color = cor
-	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_hud.add_child(c)
-	return c
-
 func _montar_interface() -> void:
-	_hud = Control.new()
-	_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_hud)
-	var escuro := Color(0.035, 0.035, 0.043, 0.9)
-	_bloco(Rect2(56, 44, 408, 20), escuro)
-	_barra = _bloco(Rect2(60, 48, 0, 12), Color("ffd05c"))
-	_marca = _bloco(Rect2(60, 38, 5, 32), Color("fff1d6"))
-	_pct = _rotulo(Vector2(484, 18), 200, 52, HORIZONTAL_ALIGNMENT_LEFT)
-	_fundo_frasco = _bloco(Rect2(694, 34, 532, 40), escuro)
-	_frasco = _bloco(Rect2(700, 40, 520, 28), Color("4fcdbf"))
-	_pig = _rotulo(Vector2(1490, 10), 330, 64, HORIZONTAL_ALIGNMENT_RIGHT, Color("ffd05c"))
-	_pig.pivot_offset = Vector2(330, 48)
-	var icone := _bloco(Rect2(1844, 44, 24, 24), Color("ffd05c"))
-	_anil = _rotulo(Vector2(1490, 84), 330, 48, HORIZONTAL_ALIGNMENT_RIGHT, Manchas.ANIL)
-	_icone_anil = _bloco(Rect2(1846, 110, 20, 20), Manchas.ANIL)
-	_onda = _rotulo(Vector2(60, 66), 500, 44, HORIZONTAL_ALIGNMENT_LEFT)
-	_fundo_no = _bloco(Rect2(454, 1026, 1012, 28), escuro)
-	_vida_no = _bloco(Rect2(460, 1032, 1000, 16), Manchas.ANIL)
-	_nome_no = _rotulo(Vector2(460, 966), 1000, 40, HORIZONTAL_ALIGNMENT_CENTER, Manchas.ANIL)
-	_nome_no.text = tr("RUN_NO")
-	part.alvo = Moldura.para_mundo(icone.position + icone.size / 2.0)
+	part.alvo = Moldura.para_mundo(Painel.ICONE)
 	_aviso = _rotulo(Vector2(0, 190), 1920, 60, HORIZONTAL_ALIGNMENT_CENTER)
-	_aviso.reparent(self)
 
 func _avisar(texto: String, cor := Color(1, 0.95, 0.84)) -> void:
 	_aviso.text = texto
@@ -520,7 +481,7 @@ func _por_quadro() -> void:
 	pincel.visible = false
 	manchas.visible = false
 	ferramentas.parar()
-	_hud.visible = false
+	_painel.visible = false
 
 # ---------- a run ----------
 
@@ -556,7 +517,7 @@ func _nova_run() -> void:
 	_aperto = -1
 	_limpo_antes = parede.progresso()
 	_pistas_novas = []
-	_marca.position.x = 58.0 + 400.0 * _limpo_antes
+	_painel.limpo_antes = _limpo_antes
 	mare.preparar(prog.atual().get("mare", {}), Mare.BAIXO if posmod(int(prog.ficha().runs), 2) == 0 else Mare.CIMA)
 	_batida0 = floorf(musica.tempo / musica.batida / 4.0) * 4.0
 	musica.modo = Musica.RUN
@@ -593,7 +554,7 @@ func _nova_run() -> void:
 	manchas.visible = true
 	atelie.abrir(Atelie.NADA)
 	pincel.visible = true
-	_hud.visible = true
+	_painel.visible = true
 	_direcional.parar()
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 	fase = RUN
@@ -1001,7 +962,7 @@ func _soltar_manchas() -> void:
 	pano.cair()
 	musica.mar(0.0)
 	pincel.visible = false
-	_hud.visible = false
+	_painel.visible = false
 	for m in manchas.lista:
 		_faiscas(m.p, m.cor, 5, 0)
 
@@ -1068,7 +1029,7 @@ func _concluir() -> void:
 	prog.quadro += 1
 	prog.salvar()
 	fase = VENCEU
-	_hud.visible = false
+	_painel.visible = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if prog.terminou():
 		atelie.final.continua = true
@@ -1111,29 +1072,26 @@ func _estourar(lista: PackedInt32Array, centro: Vector2, forca: float) -> void:
 func _atualizar_interface(dt: float) -> void:
 	_t_aviso -= dt
 	_aviso.modulate.a = clampf(_t_aviso * 3.0, 0.0, 1.0)
-	if not _hud.visible:
+	if not _painel.visible:
 		return
 	var p := parede.progresso()
-	_barra.size.x = lerpf(_barra.size.x, 400.0 * p, minf(1.0, dt * 12.0))
-	_pct.text = "%d%%" % floori(p * 100.0)
-	_onda.text = tr("RUN_ONDA") % maxi(1, manchas.onda)
-	_frasco.visible = licoes.castiga()
-	_fundo_frasco.visible = _frasco.visible
-	_onda.visible = _frasco.visible
-	_frasco.size.x = 520.0 * clampf(solvente / solvente_cheio, 0.0, 1.0)
-	_frasco.color = Color("4fcdbf").lerp(Manchas.PERIGO, pincel.ferido) if solvente > 6.0 else Color("ff8a4a").lerp(Color("fff1d6"), _brilho * 0.6)
+	_painel.limpo = lerpf(_painel.limpo, p, minf(1.0, dt * 12.0))
+	_painel.porcento = floori(p * 100.0)
+	_painel.onda = maxi(1, manchas.onda)
+	_painel.com_solvente = licoes.castiga()
+	_painel.solvente = solvente / solvente_cheio
+	_painel.pouco = solvente <= 6.0
+	_painel.ferido = pincel.ferido
+	_painel.brilho = _brilho
 	_mostrado = lerpf(_mostrado, ganho, minf(1.0, dt * 6.0))
-	_pig.text = Progresso.numero(roundf(_mostrado))
-	_pig.scale = Vector2.ONE * (1.0 + 0.14 * _pulo)
-	_anil.visible = ganho_anil > 0
-	_icone_anil.visible = _anil.visible
-	_anil.text = str(ganho_anil)
+	_painel.ganho = _mostrado
+	_painel.pulo = _pulo
+	_painel.anil = ganho_anil
 	var c := manchas.chefe
-	for x: CanvasItem in [_vida_no, _fundo_no, _nome_no]:
-		x.visible = c != null
+	_painel.no = clampf(c.hp / c.cheio, 0.0, 1.0) if c else -1.0
 	if c:
-		_nome_no.text = tr("RUN_NO_AGUA") if c.molhada else tr("RUN_NO")
-		_vida_no.size.x = 1000.0 * clampf(c.hp / c.cheio, 0.0, 1.0)
+		_painel.nome_no = tr("RUN_NO_AGUA") if c.molhada else tr("RUN_NO")
+	_painel.queue_redraw()
 
 ## Computador fraco: corta o teto de partículas antes que a batida engasgue.
 func _poupar(dt: float) -> void:
