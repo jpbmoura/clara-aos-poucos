@@ -12,6 +12,7 @@ const PERIGO := Color("ff5d4d")
 const AGUA := Color("4fcdbf")
 const AMBAR := Color("ffa62e")
 const ANIL := Color("6fa8ff")
+const GIZ := Color("e8e2c8")
 const VERDE := Color("7cc060")
 const LILAS := Color("d99adf")
 const TINTA := Color("a9cdf0")    ## o azul das manchas simples

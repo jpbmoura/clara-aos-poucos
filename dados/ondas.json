@@ -157,6 +157,28 @@
 				0.95,
 				1.5
 			]
+		},
+		"fila": {
+			"meia": 25,
+			"vida": 2.4,
+			"veloz": 95,
+			"valor": 7,
+			"limpa": 1.3,
+			"quantas": 5,
+			"espaco": 56,
+			"lider": 2.2,
+			"fim": 2.0,
+			"corre": 1.35
+		},
+		"no_fila": {
+			"meia": 86,
+			"vida": 1,
+			"veloz": 330,
+			"valor": 0,
+			"limpa": 0,
+			"quantas": 8,
+			"espaco": 120,
+			"parado": 2
 		}
 	}
 }
