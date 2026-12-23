@@ -229,7 +229,7 @@ func _montar_interface() -> void:
 	_fundo_no = _bloco(Rect2(454, 1026, 1012, 28), escuro)
 	_vida_no = _bloco(Rect2(460, 1032, 1000, 16), Manchas.ANIL)
 	_nome_no = _rotulo(Vector2(460, 966), 1000, 40, HORIZONTAL_ALIGNMENT_CENTER, Manchas.ANIL)
-	_nome_no.text = "O nó"
+	_nome_no.text = tr("RUN_NO")
 	part.alvo = icone.position + icone.size / 2.0
 	_aviso = _rotulo(Vector2(0, 190), 1920, 60, HORIZONTAL_ALIGNMENT_CENTER)
 	_aviso.reparent(self)
@@ -262,11 +262,11 @@ func _unhandled_input(ev: InputEvent) -> void:
 			KEY_S:
 				suave = not suave
 				parede.param("efeito", 0.45 if suave else 1.0)
-				_avisar("Modo suave ligado" if suave else "Modo suave desligado")
+				_avisar(tr("AVISO_SUAVE_LIGADO") if suave else tr("AVISO_SUAVE_DESLIGADO"))
 			KEY_M:
 				var mudo := not AudioServer.is_bus_mute(0)
 				AudioServer.set_bus_mute(0, mudo)
-				_avisar("Som desligado" if mudo else "Som ligado")
+				_avisar(tr("AVISO_SOM_DESLIGADO") if mudo else tr("AVISO_SOM_LIGADO"))
 			KEY_F:
 				var cheia := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 				DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if cheia else DisplayServer.WINDOW_MODE_FULLSCREEN)
@@ -277,10 +277,10 @@ func _unhandled_input(ev: InputEvent) -> void:
 				musica.mudar_golpes(3 - musica.golpes)
 				_passo = floori(musica.tempo / musica.passo * 2.0)
 				_calibrar_forca()
-				_avisar("%d golpe%s por batida" % [musica.golpes, "s" if musica.golpes > 1 else ""])
+				_avisar((tr("AVISO_GOLPE_1") if musica.golpes == 1 else tr("AVISO_GOLPE_2")))
 			KEY_LEFT, KEY_RIGHT:
 				musica.ajuste = clampf(musica.ajuste + (0.01 if ev.keycode == KEY_RIGHT else -0.01), -0.25, 0.25)
-				_avisar("Ajuste do golpe: %d ms" % roundi(musica.ajuste * 1000.0))
+				_avisar(tr("AVISO_AJUSTE") % roundi(musica.ajuste * 1000.0))
 
 ## Roda aproxima, botão direito ou do meio arrasta, botão esquerdo apertado compra em sequência.
 func _mexer_bancada(ev: InputEvent) -> void:
@@ -314,7 +314,7 @@ func _seguir() -> void:
 			if prog.acabou():
 				atelie.abrir(Atelie.FIM)
 			elif atelie.tem_salvo:
-				atelie.resumo = "De volta ao ateliê"
+				atelie.resumo = tr("BANCADA_VOLTA")
 				atelie.fracao_antes = prog.ficha().limpo
 				musica.modo = Musica.LOJA
 				atelie.abrir(Atelie.LOJA)
@@ -324,7 +324,7 @@ func _seguir() -> void:
 			if prog.quadro == 0:
 				_nova_run()
 			else:
-				_abrir_loja("Um quadro novo chegou")
+				_abrir_loja(tr("BANCADA_QUADRO_NOVO"))
 		Atelie.LOJA:
 			_nova_run()
 		Atelie.VITORIA:
@@ -340,7 +340,7 @@ func _seguir() -> void:
 				atelie.abrir(Atelie.CARTA)
 			else:
 				# o quadro novo abre na loja: há pixels da vitória para gastar
-				_abrir_loja("Um quadro novo chegou")
+				_abrir_loja(tr("BANCADA_QUADRO_NOVO"))
 
 func _abrir_loja(resumo: String) -> void:
 	atelie.resumo = resumo
@@ -368,7 +368,7 @@ func _deslizar() -> void:
 	if _t_fase > 2.8:
 		vizinha.visible = false
 		fase = MENU
-		_abrir_loja("A cena continua")
+		_abrir_loja(tr("BANCADA_CENA_CONTINUA"))
 
 func _direto() -> void:
 	atelie.bancada.esquecer()
@@ -538,10 +538,10 @@ func _correr_mare(dt: float) -> void:
 	if mare.estado != antes:
 		match mare.estado:
 			Mare.AVISO:
-				_avisar("A maré vem de baixo" if mare.lado == Mare.BAIXO else "A maré vem de cima", Manchas.ANIL)
+				_avisar(tr("MARE_DE_BAIXO") if mare.lado == Mare.BAIXO else tr("MARE_DE_CIMA"), Manchas.ANIL)
 				_aviso.position.y = 800.0 if mare.lado == Mare.BAIXO else 190.0      # o texto fica do lado de onde ela vem
 				_t_aviso = 3.0
-			Mare.DESCE: _avisar("A água recua", Color("fff1d6"))
+			Mare.DESCE: _avisar(tr("MARE_RECUA"), Color("fff1d6"))
 	musica.mar([0.12, 0.3, 1.0, 0.4, 0.85][mare.estado])
 	_t_vaza -= dt
 	pincel.molhado = mare.molha(_pos)
@@ -549,7 +549,7 @@ func _correr_mare(dt: float) -> void:
 		solvente -= float(mare.d.vaza) * dt
 		if _t_vaza <= 0.0:
 			_t_vaza = 0.7
-			manchas.texto(_pos, "vazando", Manchas.ANIL)
+			manchas.texto(_pos, tr("RUN_VAZANDO"), Manchas.ANIL)
 			_faiscas(_pos, Manchas.AGUA, 10, 0)
 
 func _bater(passo: int, cel: Vector2) -> void:
@@ -571,7 +571,7 @@ func _bater(passo: int, cel: Vector2) -> void:
 		_seguidos = -1
 		pincel.ouro = 1.0
 		manchas.soltar_anel(_pos, 0.0, 60.0 + _meia * LADO * 1.6, Manchas.OURO)
-		manchas.texto(_pos + Vector2(0, -60), "Acorde", Manchas.OURO)
+		manchas.texto(_pos + Vector2(0, -60), tr("RUN_ACORDE"), Manchas.OURO)
 		musica.pista()
 	if prog.niveis.esponja > 0:
 		parede.respingar(cel, roundi(prog.efeito("esponja")), mare)
@@ -597,7 +597,7 @@ func _golpe(cel: Vector2, dano: float, forte: bool) -> int:
 	if _estouros_golpe >= 3 and prog.niveis.rede > 0:
 		var b := _pago_golpe * (prog.efeito("rede") - 1.0)
 		ganho += b
-		manchas.texto(_pos + Vector2(0, -60), "Rede  +%d" % roundi(b), Manchas.OURO)
+		manchas.texto(_pos + Vector2(0, -60), tr("RUN_REDE") % roundi(b), Manchas.OURO)
 	_tremor = maxf(_tremor, minf(7.0, _estouros_golpe * 1.6))
 	if fase == RUN and not prog.ficha().no and parede.progresso() >= FECHO:
 		if not prog.atual().has("no"):
@@ -637,16 +637,16 @@ func _estourou(m: Manchas.Mancha) -> void:
 		Manchas.GOTA:
 			var s := prog.efeito("gotas")
 			solvente = minf(solvente + s, maxf(solvente_cheio, solvente))
-			manchas.texto(m.p, "+%s s" % _virgula(s), Manchas.AGUA)
+			manchas.texto(m.p, tr("RUN_MAIS_SEGUNDOS") % _virgula(s), Manchas.AGUA)
 			musica.pista()
 		Manchas.MESTRE:
 			var a := roundi(prog.efeito("veio"))
 			ganho_anil += a
-			manchas.texto(m.p, "+%d anil" % a, Manchas.ANIL)
+			manchas.texto(m.p, tr("RUN_ANIL") % a, Manchas.ANIL)
 			_faiscas(m.p, Manchas.ANIL, 40, 0)
 			if prog.niveis.reaproveitar > 0:
 				solvente = minf(solvente + prog.efeito("reaproveitar"), maxf(solvente_cheio, solvente))
-				manchas.texto(m.p + Vector2(0, 40), "+%s s" % _virgula(prog.efeito("reaproveitar")), Manchas.AGUA)
+				manchas.texto(m.p + Vector2(0, 40), tr("RUN_MAIS_SEGUNDOS") % _virgula(prog.efeito("reaproveitar")), Manchas.AGUA)
 			_tremor = 9.0
 			musica.pista()
 	_procurar_pistas()
@@ -662,7 +662,7 @@ func _tocou(m: Manchas.Mancha) -> void:
 	solvente -= s
 	pincel.ferido = 1.0
 	_tremor = 11.0
-	manchas.texto(_pos, "-%s s" % _virgula(s), Manchas.PERIGO)
+	manchas.texto(_pos, tr("RUN_MENOS_SEGUNDOS") % _virgula(s), Manchas.PERIGO)
 	_faiscas(_pos, Manchas.PERIGO, 18, 0)
 	musica._som("golpe", -1.0, 0.45)
 	if prog.niveis.reflexo > 0:
@@ -671,19 +671,19 @@ func _tocou(m: Manchas.Mancha) -> void:
 func _onda_nova(n: int) -> void:
 	_ganho_onda = ganho
 	if manchas.chefe == null:
-		_avisar("Onda %d" % n)
+		_avisar(tr("RUN_ONDA") % n)
 
 func _onda_limpa(_n: int) -> void:
 	var b := roundf((ganho - _ganho_onda) * prog.efeito("premio"))
 	ganho += b
 	solvente = minf(solvente + float(prog.ondas.onda_limpa_solvente), maxf(solvente_cheio, solvente))
-	manchas.texto(_pos + Vector2(0, -90), "Onda limpa" if b < 1.0 else "Onda limpa  +%d" % b, Color("ffd05c"))
+	manchas.texto(_pos + Vector2(0, -90), tr("RUN_ONDA_LIMPA") if b < 1.0 else tr("RUN_ONDA_LIMPA_MAIS") % b, Color("ffd05c"))
 	musica.pista()
 
 func _acordar_no() -> void:
 	var a: Array = prog.atual().no
 	manchas.soltar_no(Vector2(a[0] + a[2] * 0.5, a[1] + a[3] * 0.5) * LADO, prog.atual().vida_no)
-	_avisar("O nó acordou", Manchas.ANIL)
+	_avisar(tr("RUN_NO_ACORDOU"), Manchas.ANIL)
 	musica._som("estouro", -5.0, 0.4)
 
 func _virgula(v: float) -> String:
@@ -759,7 +759,7 @@ func _acabou_solvente() -> void:
 		_folegos -= 1
 		solvente = prog.efeito("folego")
 		_aperto = -1
-		manchas.texto(_pos, "Último fôlego", Manchas.AGUA)
+		manchas.texto(_pos, tr("RUN_FOLEGO"), Manchas.AGUA)
 		_faiscas(_pos, Manchas.AGUA, 40, 0)
 		musica.pista()
 		return
@@ -788,9 +788,9 @@ func _secou() -> void:
 	if p >= 0.5 and not prog.ficha().metade and prog.atual().carta_metade != "":
 		prog.ficha().metade = true
 		atelie.carta = prog.atual().carta_metade
-	var s := "Onda %d%s, %d %s, +%s pixels" % [manchas.onda, " (recorde)" if manchas.onda > antes and antes > 0 else "", _estouros, "mancha" if _estouros == 1 else "manchas", Progresso.numero(roundf(ganho))]
+	var s := (tr("RESUMO_RECORDE") if manchas.onda > antes and antes > 0 else tr("RESUMO")) % [manchas.onda, _estouros, Progresso.numero(roundf(ganho))]
 	if ganho_anil > 0:
-		s += ", +%d anil" % ganho_anil
+		s += tr("RESUMO_ANIL") % ganho_anil
 	atelie.resumo = s
 	prog.salvar()
 	musica.secou()
@@ -919,7 +919,7 @@ func _atualizar_interface(dt: float) -> void:
 	var p := parede.progresso()
 	_barra.size.x = lerpf(_barra.size.x, 400.0 * p, minf(1.0, dt * 12.0))
 	_pct.text = "%d%%" % floori(p * 100.0)
-	_onda.text = "Onda %d" % maxi(1, manchas.onda)
+	_onda.text = tr("RUN_ONDA") % maxi(1, manchas.onda)
 	_frasco.size.x = 520.0 * clampf(solvente / solvente_cheio, 0.0, 1.0)
 	_frasco.color = Color("4fcdbf").lerp(Manchas.PERIGO, pincel.ferido) if solvente > 6.0 else Color("ff8a4a").lerp(Color("fff1d6"), _brilho * 0.6)
 	_mostrado = lerpf(_mostrado, ganho, minf(1.0, dt * 6.0))
@@ -932,7 +932,7 @@ func _atualizar_interface(dt: float) -> void:
 	for x: CanvasItem in [_vida_no, _fundo_no, _nome_no]:
 		x.visible = c != null
 	if c:
-		_nome_no.text = "O nó, protegido pela água" if c.molhada else "O nó"
+		_nome_no.text = tr("RUN_NO_AGUA") if c.molhada else tr("RUN_NO")
 		_vida_no.size.x = 1000.0 * clampf(c.hp / c.cheio, 0.0, 1.0)
 
 ## Computador fraco: corta o teto de partículas antes que a batida engasgue.

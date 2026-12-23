@@ -223,9 +223,9 @@ func _pote(u: Dictionary) -> void:
 	var cor := AREIA
 	if s != "sombra" and s != "fechado":
 		if prog.no_teto(u):
-			txt = "cheio" if u.max > 1 else ""
+			txt = tr("POTE_CHEIO_CURTO") if u.max > 1 else ""
 		elif u.moeda == "tinta":
-			txt = "1 tinta"
+			txt = tr("MOEDA_TINTA_1") % 1
 		else:
 			txt = Progresso.numero(prog.custo(u))
 			if s == "pode":

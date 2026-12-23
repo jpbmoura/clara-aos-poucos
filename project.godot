@@ -23,6 +23,11 @@ wav={
 "compress/mode": 0
 }
 
+[internationalization]
+
+locale/translations=PackedStringArray("res://dados/textos.pt_BR.translation")
+locale/fallback="pt_BR"
+
 [rendering]
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"

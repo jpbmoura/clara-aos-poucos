@@ -1,0 +1,80 @@
+keys,pt_BR
+RUN_NO_AGUA,"O nó, protegido pela água"
+RUN_NO_ACORDOU,O nó acordou
+RUN_NO,O nó
+AVISO_SUAVE_LIGADO,Modo suave ligado
+AVISO_SUAVE_DESLIGADO,Modo suave desligado
+AVISO_SOM_DESLIGADO,Som desligado
+AVISO_SOM_LIGADO,Som ligado
+AVISO_GOLPE_1,1 golpe por batida
+AVISO_GOLPE_2,2 golpes por batida
+AVISO_AJUSTE,Ajuste do golpe: %d ms
+BANCADA_VOLTA,De volta ao ateliê
+BANCADA_QUADRO_NOVO,Um quadro novo chegou
+BANCADA_CENA_CONTINUA,A cena continua
+MARE_DE_BAIXO,A maré vem de baixo
+MARE_DE_CIMA,A maré vem de cima
+MARE_RECUA,A água recua
+RUN_VAZANDO,vazando
+RUN_ACORDE,Acorde
+RUN_REDE,Rede  +%d
+RUN_ANIL,+%d anil
+RUN_ONDA_LIMPA,Onda limpa
+RUN_ONDA_LIMPA_MAIS,Onda limpa  +%d
+RUN_MAIS_SEGUNDOS,+%s s
+RUN_MENOS_SEGUNDOS,-%s s
+RUN_FOLEGO,Último fôlego
+RESUMO_RECORDE,"Onda %d (recorde), manchas: %d, +%s pixels"
+RESUMO,"Onda %d, manchas: %d, +%s pixels"
+RESUMO_ANIL,", +%d anil"
+RUN_ONDA,Onda %d
+ENTRADA_CLIQUE,Clique para entrar
+ENTRADA_SOM,Use som ou fone.
+MENU_CONTINUAR,Clique para continuar
+MENU_APAGAR_CONFIRMA,Clique de novo para apagar tudo
+MENU_APAGAR,Apagar o progresso
+MENU_COMECAR,Começar do primeiro quadro
+MENU_PRAIA,Começar em A Praia
+MENU_COMO_JOGAR,"Só mova o mouse. O quadrado golpeia sozinho, na batida. Fuja com o centro dele."
+MENU_TECLAS,S modo suave    M som    F tela cheia    R encerra a run    G um ou dois golpes por batida
+CARTA_ANTERIOR,"Helena, sobre o quadro anterior: %s"
+CARTA_VER_UPGRADES,Clique para ver os upgrades novos
+CARTA_REGRA,"As manchas atacam em ondas. Estoure cada uma com o quadrado, sem deixar que encoste no centro dele. Cada estouro limpa o quadro à volta, e o que você limpa fica limpo."
+CARTA_COMECAR,Clique para começar
+MOEDA_PIXELS,%s pixels
+MOEDA_ANIL,%s de anil
+MOEDA_TINTA_1,%d tinta
+MOEDA_TINTA_N,%d tintas
+BANCADA_TELA,tela %d de %d
+BANCADA_LIMPO,%d%% limpo
+BANCADA_RUN,"Run %d, melhor onda %d"
+BANCADA_NO,O nó está acordado. Vença-o para terminar.
+BANCADA_PISTA,Pista escondida
+BOTAO_CONTINUAR,Continuar  [espaço]
+BOTAO_COMECAR_TELA,Começar esta tela  [espaço]
+BOTAO_COMECAR_QUADRO,Começar este quadro  [espaço]
+BOTAO_MENU,Voltar ao menu  [Esc]
+BILHETE_TITULO,Bilhete de Helena
+POTE_SOMBRA,Ainda não dá para ver
+POTE_DESCOBRIR,Compre %s para descobrir.
+POTE_RAMO,Ramo %s
+POTE_TINTA_DE,"%s, a tinta de %s"
+POTE_COMPRAR,Comprar por %s
+POTE_CHEIO,Cheio
+POTE_DEPOIS,Chega depois de %s
+POTE_ANTES,Compre %s primeiro
+POTE_ENCHA,Encha %s primeiro
+POTE_FALTAM,Faltam %s
+POTE_FALTA,Falta %s
+VITORIA_TELA,"%s, %s. Tela %d pronta na run %d."
+VITORIA_QUADRO,"%s, %s. Restaurado na run %d."
+VITORIA_CONTINUA,A cena continua à direita.
+VITORIA_TINTA,Você ganhou %s
+BOTAO_VER_QUADRO,Ver o quadro inteiro
+BOTAO_PROXIMA_TELA,Próxima tela
+BOTAO_PROXIMO_QUADRO,Próximo quadro
+FIM_TITULO,"A Praia, 1921"
+FIM_TELA,"Tela %d: runs: %d, %d min jogando, melhor onda %d"
+FIM_CONVITE,A árvore continua em O Batizado. Deu vontade de comprar o próximo pote?
+FIM_DE_NOVO,Jogar de novo desde o início
+POTE_CHEIO_CURTO,cheio
