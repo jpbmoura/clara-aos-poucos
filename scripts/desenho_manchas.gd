@@ -33,7 +33,10 @@ func desenhar(em: CanvasItem, m: Mancha) -> void:
 		_carimbar(em, folha, 0, coluna, m.p, maxf(0.2, 1.0 - falta), Color(1, 1, 1, 0.45))
 		_carimbar(em, folha, CONTORNO, coluna, m.p, 1.0 + falta * 1.3, Color(1, 1, 1, 0.9 - falta * 0.4))
 		return
-	if m.fechada:                     # atrás do vidro: só o vulto
+	if m.tipo == "no_colo" and m.fechada:      # encolhido, mas à vista: é preciso achá-lo para chegar perto
+		_carimbar(em, folha, _linha_da_vida(m), coluna, m.p, 0.72 + 0.2 * m.get("calma"), Color(0.62, 0.62, 0.78, 0.9))
+		return
+	if m.fechada:                     # atrás do vidro ou dentro do abrigo: só o vulto
 		_carimbar(em, folha, VIDAS - 1, coluna, m.p, 0.8, Color(0.6, 0.6, 0.75, 0.4))
 		return
 	if m.mira != Vector2.ZERO:
@@ -41,14 +44,26 @@ func desenhar(em: CanvasItem, m: Mancha) -> void:
 	if m.encalhe > 0.0:
 		# encalhada: contorno claro que se fecha enquanto dura
 		_carimbar(em, folha, CONTORNO, coluna, m.p, 1.12 + 0.08 * m.encalhe, Color(1.4, 1.4, 1.4, 0.75))
-	var vida := clampi(int(ceil(m.hp / m.cheio * VIDAS)), 1, VIDAS)
-	var tamanho := 1.0 - 0.16 * m.clarao
-	_carimbar(em, folha, VIDAS - vida, coluna, m.p, tamanho)
+	var tamanho := (1.0 - 0.16 * m.clarao) * m.escala
+	_carimbar(em, folha, _linha_da_vida(m), coluna, m.p, tamanho)
 	if m.clarao > 0.2:
 		# o nó apanha sem parar: clarão fraco, para o desenho dele não sumir
 		_carimbar(em, folha, CLARAO, coluna, m.p, tamanho, Color(1, 1, 1, m.clarao * m.clarao * (0.4 if m.firme else 0.8)))
 	if m.anel or m.ouro:
 		_orbitar(em, m)
+
+func _linha_da_vida(m: Mancha) -> int:
+	return VIDAS - clampi(int(ceil(m.hp / m.cheio * VIDAS)), 1, VIDAS)
+
+## O nó de O Colo, fechado: um círculo de contas marca até onde é perto, e outro se completa enquanto o cursor fica parado.
+func calma(em: CanvasItem, m: Mancha) -> void:
+	if not m.fechada:
+		return
+	var perto: float = m.campo.regras.tipos.no_colo.perto
+	for k in 48:
+		_gota(em, m.p + Vector2.from_angle(TAU * k / 48.0 + m.idade * 0.05) * perto, 2, m.cor, 0.35)
+	for k in int(32 * float(m.get("calma"))):
+		_gota(em, m.p + Vector2.from_angle(TAU * k / 32.0 - PI / 2.0) * (m.meia + 26.0), 3, Manchas.OURO, 0.95)
 
 ## O fio entre duas pontas: contas de tinta. Se uma ponta caiu, elas correm da que está de pé para ela.
 func ligar(em: CanvasItem, a: Mancha, b: Mancha) -> void:
@@ -122,6 +137,8 @@ func _variante(m: Mancha, folha: Texture2D) -> int:
 		if not m.par:
 			return 3 + int(absf(m.vgiro) * 1000.0) % 2      # perdeu o par: uma metade só
 		return _giro(m, (m.p + m.par.p) * 0.5)
+	if m.tipo == "no_colo":
+		return 0 if m.fechada else 1
 	if m.firme and quadro == 7:
 		return _giro(m, m.campo.casa_no)
 	if m.firme and m.par:

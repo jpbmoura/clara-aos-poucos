@@ -24,6 +24,8 @@ var molhada := false           ## debaixo da água: não ataca e o golpe não al
 var encalhe := 0.0             ## segundos presa na areia depois que a água desce; sofre o dobro
 var livre := false             ## pode sair da tela: a borda não a segura
 var fechada := false           ## coberta por algo do quadro: não fere nem é ferida
+var abrigo: Mancha             ## quem a guarda, em O Colo; enquanto isso é ela que a leva
+var escala := 1.0              ## para as que crescem: quantas vezes o desenho
 var quieta := false            ## não se mexe nem fere: a primeira mancha do jogo
 var ouro := false              ## Pepita: vale vinte
 var par: Mancha                ## a outra ponta do fio, nas que vêm ligadas

@@ -1,6 +1,7 @@
 """Quatro candidatas a tema. Uso: python3 temas.py PASTA_DAS_AMOSTRAS SAIDA [A B C D]
-Amostras (npm): @audio-samples/piano-mp3-velocity4/8/12 (Salamander Grand Piano, Alexander Holm, CC BY 3.0),
-tonejs-instrument-cello-mp3, -violin-mp3, -guitar-nylon-mp3, -contrabass-mp3 (ver a licença de cada pacote)."""
+Amostras, todas CC0 (domínio público, sem exigência de crédito). Clone na mesma pasta:
+github.com/sgossner/VCSL (piano Steinway B), github.com/sgossner/VSCO-2-CE (violino, violoncelos e contrabaixo)
+e github.com/freepats/spanish-classical-guitar (violão)."""
 import sys, re, json, wave, subprocess
 from pathlib import Path
 from functools import lru_cache
@@ -46,16 +47,28 @@ def harmonia(q):          # [(início, duração, baixo, fundamental, classes da
         for j, s in enumerate(cs): r.append((k*q['comp']+j*d, d, *cifra(s)))
     return r
 PAS = {}
+# instrumento: pasta, final do nome do arquivo e oitavas que faltam no nome da gravação
+FONTES = {
+'p4': ('vcsl/Chordophones/Zithers/Grand Piano, Steinway B/Sus', '_vl2_rr1', 0), 'p8': ('vcsl/Chordophones/Zithers/Grand Piano, Steinway B/Sus', '_vl3_rr1', 0),
+'p12': ('vcsl/Chordophones/Zithers/Grand Piano, Steinway B/Sus', '_vl4_rr1', 0), 'cello': ('vsco-2-ce/Strings/Cello Section/susvib', '_v1_1', 1),
+'violin': ('vsco-2-ce/Strings/Solo Violin/Arco Vib', '_f', 0), 'bass': ('vsco-2-ce/Strings/Solo Contrabass/SusVib', '_v1_rr1', 1),
+'guitar': ('spanish-classical-guitar/samples', '', 0)}
 def achar(base):
-    b = Path(base)
-    for nome, d, pad in (('p4','_audio-samples_piano-mp3-velocity4','v4'),('p8','_audio-samples_piano-mp3-velocity8','v8'),('p12','_audio-samples_piano-mp3-velocity12','v12'),('cello','tonejs-instrument-cello-mp3',''),('violin','tonejs-instrument-violin-mp3',''),('guitar','tonejs-instrument-guitar-nylon-mp3',''),('bass','tonejs-instrument-contrabass-mp3',''),('flute','tonejs-instrument-flute-mp3',''),('harmonium','tonejs-instrument-harmonium-mp3','')):
-        for f in (b/d/'package').rglob('*.mp3'):
-            m = re.match(r"([A-G][#s]?\d)"+pad+"$", f.stem)
-            if m: PAS.setdefault(nome, {})[nota(m[1])] = str(f)
+    for nome, (pasta, fim, oit) in FONTES.items():
+        for f in sorted((Path(base)/pasta).iterdir()):
+            m = re.search(r"(?:^|_)([A-G]#?\d)"+fim+"$", f.stem)
+            if m: PAS.setdefault(nome, {})[nota(m[1])+12*oit] = str(f)
+        assert nome in PAS, f"faltam as gravações de {nome} em {pasta}"
+# Ganho em dB por oitava (125 Hz a 8 kHz), para o equilíbrio de graves e agudos ficar igual ao da versão que Jota aprovou.
+EQ = {'p4': (2.9, .3, .6, -3, -5.9, -4.7, -4.7), 'p8': (2.8, .2, .8, -2.6, -4.4, -5.5, -6), 'p12': (2.5, .2, 1.1, -2.4, -2.9, -3.4, -6),
+'guitar': (-2, 0, 1, 7, 9, 7, 0), 'cello': (2, 2.7, -1, -1, 4.4, 6, 6)}
+def equilibra(inst, x):
+    if inst not in EQ: return x
+    n = len(x); f = np.fft.rfftfreq(n, 1/SR)[:,None]; g = np.interp(np.log2(np.maximum(f, 1)/125), range(7), EQ[inst]); return np.fft.irfft(np.fft.rfft(x, axis=0)*10**(g/20), n, axis=0)
 @lru_cache(None)
 def amostra(inst, m):
     raw = subprocess.run(['ffmpeg','-loglevel','error','-i',PAS[inst][m],'-f','f32le','-ac','2','-ar',str(SR),'-'], capture_output=True, check=True).stdout
-    x = np.frombuffer(raw, '<f4').reshape(-1, 2).astype(np.float64); a = np.abs(x).max(1); i = int(np.argmax(a > a.max()*.03)); x = x[max(0, i-60):]
+    x = equilibra(inst, np.frombuffer(raw, '<f4').reshape(-1, 2).astype(np.float64)); a = np.abs(x).max(1); i = int(np.argmax(a > a.max()*.03)); x = x[max(0, i-60):]
     cents = 0.
     if inst in ('cello','violin','bass','guitar','flute','harmonium'):          # corrige a afinação de cada gravação
         s = x[int(.15*SR):int(1.2*SR)].mean(1); N = 1 << 19; S = np.abs(np.fft.rfft(s*np.hanning(len(s)), N)); f0 = 440*2**((m-69)/12); best = (0, 0)

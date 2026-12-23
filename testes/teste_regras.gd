@@ -36,6 +36,8 @@ func _init() -> void:
 	_fila()
 	_rodas()
 	_trens()
+	_abrigos()
+	_pano()
 	_controle()
 	_no()
 	quit(1 if _falhas > 0 else 0)
@@ -158,7 +160,7 @@ func _licoes() -> void:
 	_abrir("casamento")
 	tique.call(2.0)
 	_confere("quem recomeça não vê a frase de novo", l.modulate.a == 0.0 and l._alvo != null)
-	for caso: Array in [["berco", "verniz"], ["praia1", ""], ["batizado1", "gemea"], ["quintal1", "balanco"], ["quintal2", ""], ["escola1", "fila"], ["baile1", "roda"], ["estacao1", "trem"]]:
+	for caso: Array in [["berco", "verniz"], ["praia1", ""], ["batizado1", "gemea"], ["quintal1", "balanco"], ["quintal2", ""], ["escola1", "fila"], ["baile1", "roda"], ["estacao1", "trem"], ["colo1", "abrigo"]]:
 		_abrir(caso[0])
 		j.manchas._proxima()
 		var fila: Array = j.manchas._fila.map(func(x: Array) -> String: return x[1])
@@ -261,6 +263,94 @@ func _trens() -> void:
 	j.manchas.ferir(c, 1000.0, 9)
 	_confere("a caminho da outra janela, não", not j.manchas.alcancavel(c) and c.hp == antes)
 
+func _abrigos() -> void:
+	_abrir("colo1")
+	var campo: Manchas = j.manchas
+	campo.alvo = Vector2(200, 900)
+	var a := campo.criar("abrigo", Vector2(1200, 500))
+	a.ao_nascer()
+	a.nasce = 0.0
+	var m := campo.criar("comum", Vector2(1200, 700))
+	m.nasce = 0.0
+	var longe := campo.criar("comum", Vector2(400, 200))
+	longe.nasce = 0.0
+	var andar := func(segundos: float) -> void:
+		for k in roundi(segundos / DT):
+			for o: Mancha in campo.lista.duplicate():
+				campo._molhar(o, DT)
+				campo._mover(o, DT)
+	var meia := a.meia
+	andar.call(3.0)
+	_confere("o abrigo guarda a pequena que está perto, e só ela", m.abrigo == a and longe.abrigo == null and a.p == Vector2(1200, 500))
+	_confere("com ela dentro, cresce", a.meia > meia)
+	var antes := m.hp
+	campo.ferir(m, 1.0, 9)
+	_confere("lá dentro ela não é ferida", m.hp == antes and not campo.alcancavel(m))
+	a.hp = 0.0
+	campo.ferir(a, 1.0, 9)
+	_confere("ao estourar, solta a pequena atordoada", a.morta and m.abrigo == null and m.encalhe > 1.0 and campo.alcancavel(m))
+	campo._limpar_mortas()
+	andar.call(2.5)
+	_confere("o atordoamento passa", m.encalhe <= 0.0 and m.v.length() > 10.0)
+	a = campo.criar("abrigo", m.p)
+	a.ao_nascer()
+	a.nasce = 0.0
+	andar.call(0.5)
+	for k in 9:
+		a.compasso(0)
+	_confere("em paz por tempo demais, abre sozinho", a.morta and m.abrigo == null and m.fere)
+	_abrir("colo3")
+	j._acordar_no()
+	var c := campo.chefe
+	c.nasce = 0.0
+	campo.batida = 0.0
+	campo.alvo = c.p + Vector2(250, 0)
+	for k in 60:
+		campo.alvo.x = c.p.x + 250.0 + (k % 2) * 30.0
+		campo._mover(c, DT)
+	_confere("com o cursor agitado, o nó de O Colo segue fechado", c.fechada)
+	for k in 120:
+		campo._mover(c, DT)
+	_confere("com o cursor parado perto, ele abre", not c.fechada)
+	campo.batida = 13.0
+	campo._mover(c, DT)
+	_confere("e depois se fecha", c.fechada)
+
+func _pano() -> void:
+	_abrir("colo1")
+	_confere("só O Ateliê tem pano", not j.pano.ativo)
+	_abrir("atelie3")
+	var campo: Manchas = j.manchas
+	var pano: Pano = j.pano
+	var meio := Vector2(pano.centro, 500)
+	campo.alvo = Vector2(meio.x, 900)
+	_confere("o pano esconde o que está longe do pincel", pano.ativo and pano.esconde(meio) and not pano.esconde(campo.alvo + Vector2(20, 0)))
+	_confere("e só o que está embaixo dele", not pano.esconde(Vector2(meio.x + pano.largura * 0.5 + 10.0, 500)))
+	for k in 4:
+		pano.compasso(0)
+	for k in roundi(4.0 / DT):
+		pano.passo(DT)
+	_confere("depois de alguns compassos, muda de lugar", absf(pano.centro - meio.x) > 200.0)
+	j._acordar_no()
+	var c := campo.chefe
+	c.nasce = 0.0
+	var fora := 0
+	for k in roundi(20.0 / DT):
+		if k % 90 == 0:
+			pano.compasso(0)
+		pano.passo(DT)
+		c.idade += DT
+		campo._mover(c, DT)
+		if k > 120 and not pano.cobre(c.p):
+			fora += 1
+	_confere("o nó de O Ateliê anda sob o pano", fora < 100, "%d quadros fora" % fora)
+	c.hp = c.cheio * 0.4
+	for k in roundi(4.0 / DT):
+		pano.passo(DT)
+	_confere("na segunda metade, o pano cobre metade da tela", is_equal_approx(pano.largura, 960.0))
+	pano.cair()
+	_confere("vencido o nó, o pano cai", not pano.ativo and not pano.esconde(c.p))
+
 func _controle() -> void:
 	_confere("alavanca solta não move o pincel", Controle.curva(Vector2(0.1, -0.1)) == Vector2.ZERO)
 	_confere("alavanca no fim anda na velocidade cheia, também na diagonal", is_equal_approx(Controle.curva(Vector2(0, 1)).length(), 1.0)
@@ -307,12 +397,13 @@ func _no() -> void:
 	verniz.cheio = 1e6
 	j.manchas.ferir(verniz, 1e7, 0)
 	_confere("a descarga do verniz não acaba com o nó", chefe.hp > chefe.cheio * 0.9, "resta %.2f" % (chefe.hp / chefe.cheio))
-	for id: String in ["casamento", "batizado2", "quintal3", "escola3", "baile3", "estacao4"]:
+	for id: String in ["casamento", "batizado2", "quintal3", "escola3", "baile3", "estacao4", "colo3", "atelie3"]:
 		j.prog.zerar()
 		_abrir(id)
 		j._acordar_no()
 		var c: Mancha = j.manchas.chefe
 		c.nasce = 0.0
+		c.fechada = false
 		var alvo := c.par if c.par else c
 		alvo.nasce = 0.0
 		j.manchas.ferir(alvo, c.cheio * 0.4, 0)
@@ -324,6 +415,7 @@ func _no() -> void:
 		_confere("o nó volta com o dano guardado em " + id, c != null and absf(c.hp / c.cheio - 0.6) < 0.001)
 		for m: Mancha in j.manchas.lista:
 			m.nasce = 0.0
+		c.fechada = false
 		j.fase = j.RUN
 		j.manchas.ferir(c.par if c.par else c, c.cheio, 0)
 		_confere("o nó vencido fecha a tela em " + id, j.fase == j.FECHANDO)

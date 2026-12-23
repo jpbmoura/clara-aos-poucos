@@ -241,6 +241,58 @@
 				2,
 				1
 			]
+		},
+		"abrigo": {
+			"meia": 40,
+			"vida": 4,
+			"veloz": 0,
+			"valor": 14,
+			"limpa": 2.4,
+			"chama": 330,
+			"cabem": 5,
+			"cresce": 0.12,
+			"engrossa": 0.15,
+			"maximo": 2.1,
+			"dura": 9,
+			"tonta": 1.8
+		},
+		"no_colo": {
+			"meia": 90,
+			"vida": 1,
+			"veloz": 0,
+			"valor": 0,
+			"limpa": 0,
+			"perto": 400,
+			"parado": 110,
+			"calma": 1.3,
+			"aberto": [
+				12,
+				18
+			]
+		},
+		"no_atelie": {
+			"meia": 90,
+			"vida": 1,
+			"veloz": 230,
+			"valor": 0,
+			"limpa": 0,
+			"tiros": [
+				8,
+				12
+			]
 		}
+	},
+	"pano": {
+		"largura": [
+			0.3,
+			0.34,
+			0.5
+		],
+		"fica": [
+			4,
+			2
+		],
+		"veloz": 520,
+		"mostra": 230
 	}
 }

@@ -20,7 +20,6 @@ Jogo incremental para a Steam (em inglês, "Clara, Little by Little"). O jogador
 - Antes de entregar, use a skill `conferir-jogo`.
 
 ## A resolver antes de publicar
-- Créditos (`dados/creditos.json`): as gravações CC BY 3.0 têm de continuar lá.
-- O final (tecla 9 no menu, no editor) ainda não está ligado ao quadro 10.
+- Gravações de instrumentos: só CC0, como as de hoje (lista no `LEIAME.md`), para não exigir crédito.
 - A Steam pede declaração do uso de IA na arte e na música.
 - Pesquisa de marca registrada do nome.

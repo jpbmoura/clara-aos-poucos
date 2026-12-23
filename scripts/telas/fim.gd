@@ -1,6 +1,6 @@
 class_name Fim
 extends Tela
-## Fim do que existe por enquanto: as telas do último quadro lado a lado, na parede da casa, e o convite para o próximo.
+## Fim de uma versão que para antes do quadro 10, como a demo: as telas do último quadro lado a lado, na parede da casa, e o convite para o próximo.
 
 signal menu
 signal creditos
