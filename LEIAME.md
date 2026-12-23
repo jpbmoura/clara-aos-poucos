@@ -8,14 +8,21 @@ Jogo incremental em Godot 4.8. Por enquanto, quadros 1 a 4. Regras de trabalho e
 - Árvore: `dados/arvore.json`, gerado de `ferramentas/arvore/` com `node ferramentas/exportar_arvore.js ferramentas/arvore`. Não editar à mão. Regras de compra e revelação em `scripts/progresso.gd`; desenho, câmera e clique em `scripts/bancada.gd`; ficha do pote em `scripts/atelie.gd`.
 - Cada efeito é lido por `prog.efeito("id")`, que já devolve porcentagem como fração. Todos os potes funcionam, menos o último (vermelho da fita), que é só da Despedida. Os das tintas do quadro 4 em diante só aparecem quando esses quadros existirem; para vê-los antes, use `--tem=vela:1,pendulo:1`.
 - Tinta: uma por quadro restaurado. Preços são os da árvore aprovada; o que foi ajustado para o ritmo bater com ela é `dureza` e `vida_no`, em `dados/quadros.json`.
-- Conferir uma tela parada: `-- --demo --ver=4 --saldo=900 --tem=forca:2,largura:1 --foto=<pasta>` (2 menu, 3 carta, 4 árvore, 5 vitória, 6 fim).
+- Conferir uma tela parada: `-- --demo --ver=4 --saldo=900 --tem=forca:2,largura:1 --foto=<pasta>` (2 menu, 3 carta, 4 árvore, 5 vitória, 6 fim, 7 final).
 - A maré alterna: um ciclo entra por baixo e o seguinte por cima, e cada run começa pelo lado oposto ao da anterior. `baixa` e `alta` são contadas a partir do lado seco. Testes: `--medo` (robô cauteloso), `--pobre` (metade da árvore) e a coluna `sujo=` (sujeira em cada sexto da parede, de cima para baixo).
 - Maré: `scripts/mare.gd` e `mare.gdshader`; números em `dados/quadros.json`, campo `mare` (batidas de cada fase, alturas em blocos, manchas trazidas, solvente que vaza por segundo). Cada tela é uma entrada em `quadros`; `atalho` é a árvore de quem começa direto na Praia.
 - Pinturas: 288x162 (3x3 pixels por bloco). O jogo aceita 96x54 ou 288x162. Trocar o PNG basta.
 - Música: Choro com refrão (lá menor, 80 bpm) em seis camadas que nunca param (`audio/choro-*.ogg`, `dados/musica.json`, volumes em `MISTURA`, `scripts/musica.gd`). A maré conta batidas da música (`musica.batida`) e `ritmo_ref`, em `dados/quadros.json`, guarda o andamento em que cada quadro foi ajustado, para o dano por segundo não mudar.
 - Menu: o mesmo tema, só no piano (camada `piano`, feita por `ferramentas/piano.py`). Run: com a batida. Árvore: abafado.
 - Créditos obrigatórios, CC BY 3.0: Salamander Grand Piano, de Alexander Holm; tonejs-instruments, de Nicholaus P. Brosowsky (violoncelo de flcellogrl, violão de quartertone, violino e contrabaixo da VSCO 2).
-- Tecla 4 no menu, só no editor: vai direto a O Batizado com a árvore típica (`atalho4`), sem gravar progresso.
+- Teclas no menu, só no editor, sem gravar progresso: 3 vai a A Praia, 4 a O Batizado, com a árvore típica (`atalho`, `atalho4`); 9 abre o final.
+- Telas fora da run: `scripts/telas/`, uma por arquivo, todas filhas de `Tela`. `atelie.gd` abre e fecha. Peças comuns: `letreiro.gd` (título que se limpa bloco a bloco), `escrita.gd` (texto letra a letra), `papel.gd` (carta), `plaqueta.gd` (nome e ano), `quadro.gd` (moldura e quadro como o jogador o deixou), `lista.gd` (opções por mouse, setas ou controle).
+- Nas telas, um clique termina a animação e o seguinte avança. Tamanho mínimo de letra: 34 (exigência do Steam Deck).
+- Opções: `scripts/telas/opcoes.gd`, gravadas em `opcoes.cfg`, fora do progresso.
+- Pausa: Esc ou perder o foco. A run congela, a música segue abafada e a volta conta até fechar um compasso, para a maré e o golpe forte não saírem do lugar.
+- Fundos das telas: `python3 arte-fonte/interface.py` (sala, mesa, envelope, luminária).
+- Final: `scripts/telas/final.gd`, uma carta (`dados/final.json`) e os créditos (`dados/creditos.json`). O desenho em `arte/rascunho-final/` é provisório.
+- Vídeo das telas: `<godot> --path . --write-movie saida/telas.avi --fixed-fps 30 -s res://testes/teste_telas.gd -- --devagar --so=abertura` (menu, abertura, pausa, carta, fim ou final).
 - Demãos: `demaos`, em `dados/quadros.json`, é quantas camadas de azul há por bloco; a última é a pintura nítida e as de cima são cal lisa, desenhada em `parede.gdshader`. O respingo cresce e o pixel por camada cai na mesma proporção, então a duração não muda.
 - Nó: guarda o dano entre as runs (`no_vida` no save). Duração alvo da luta, somadas as runs: 15, 18, 20 e 25 s nos quadros 1 a 4 (GDD); a coluna `luta=` das partidas simuladas mede.
 - Manchas em par (quadro 4, proposta sem aprovação): `scripts/manchas/gemea.gd`, números em `tipos.gemea` de `dados/ondas.json`.
@@ -24,9 +31,9 @@ Jogo incremental em Godot 4.8. Por enquanto, quadros 1 a 4. Regras de trabalho e
 - Abrir: importe `project.godot` no Godot 4.8 e aperte F5.
 - Regra: manchas saem da sujeira e atacam o cursor em ondas. Cada estouro limpa o quadro à volta, e o que foi limpo fica limpo. O solvente é a vida e o tempo da run. Com 92% limpo, o nó acorda como chefe.
 - `dados/ondas.json`: tipos de mancha (tamanho, vida, velocidade, valor, quanto limpa) e ritmo das ondas. `dados/quadros.json`: nomes, cartas, pistas, dureza e vida do nó.
-- `scripts/manchas.gd` ondas, física e dano; `scripts/manchas/` um arquivo por tipo, chefe incluído; `jogo.gd` regras e fases; `parede.gd` blocos limpos; `progresso.gd` árvore e arquivo salvo; `atelie.gd` telas entre as runs; `musica.gd` relógio e música.
+- `scripts/manchas.gd` ondas, física e dano; `scripts/manchas/` um arquivo por tipo, chefe incluído; `jogo.gd` regras e fases; `parede.gd` blocos limpos; `progresso.gd` árvore e arquivo salvo; `atelie.gd` bancada e troca de telas; `musica.gd` relógio e música.
 - `audio/` e a moldura são provisórios.
 - Simular: `ferramentas/simular.sh <godot> <pasta> [opções]`. Outras opções depois de `--`: `--demo`, `--forte`, `--limpo`, `--praia`, `--tela2`, `--quadro=1`, `--hab=1.6`, `--foto=<pasta>`.
 - Página: exporte Web e rode `python3 ferramentas/preparar_pagina.py <pasta>`.
-- Fonte: Jersey 15, licença OFL (`fontes/OFL.txt`).
+- Fontes: Jersey 15 (`fontes/OFL.txt`) e Kalam, na assinatura de Helena (`fontes/OFL-Kalam.txt`). As duas são OFL.
 - Arte: `arte-fonte/` guarda os `.aseprite` e os scripts que os geram; o Godot ignora essa pasta.

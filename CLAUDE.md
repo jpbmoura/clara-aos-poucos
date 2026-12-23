@@ -3,14 +3,14 @@
 Jogo incremental para a Steam (em inglês, "Clara, Little by Little"). O jogador restaura quadros de uma família movendo só o mouse. Godot 4.8, GDScript, renderizador Compatibility. Fale com Jota em português do Brasil.
 
 ## Como o projeto se organiza
-- `scripts/jogo.gd`: regras e fases da run. `manchas.gd`: ondas, física e dano; cada tipo em `scripts/manchas/`. `ferramentas.gd`: vela, pêndulo, giz, par, trilho, cantiga e obra. `parede.gd`: blocos limpos. `progresso.gd`: árvore e save. `atelie.gd` e `bancada.gd`: telas entre as runs. `musica.gd`: relógio e camadas. `moldura.gd`: moldura e conversão da tela para o mundo.
+- `scripts/jogo.gd`: regras e fases da run. `manchas.gd`: ondas, física e dano; cada tipo em `scripts/manchas/`. `ferramentas.gd`: vela, pêndulo, giz, par, trilho, cantiga e obra. `parede.gd`: blocos limpos. `progresso.gd`: árvore e save. `atelie.gd` e `bancada.gd`: a bancada e a troca de telas. `scripts/telas/`: menu, pausa, abertura, chegada e carta de cada quadro, fim, créditos e o final. `musica.gd`: relógio e camadas. `moldura.gd`: moldura e conversão da tela para o mundo.
 - `dados/`: `quadros.json`, `ondas.json`, `arvore.json` (gerado), `musica.json`, `textos.csv`.
 - `arte/` e `audio/`: o que o jogo lê. `arte-fonte/`: `.aseprite` e geradores, fora do Godot.
 - `ferramentas/` e `testes/`: não vão para o jogo exportado.
 
 ## Regras
 - Número de jogo fica em `dados/`, não no código.
-- Texto que o jogador lê fica em `dados/textos.csv` e entra por `tr("CHAVE")` escrito por extenso. Cartas, nomes de quadros e da árvore ficam nos JSON.
+- Texto que o jogador lê fica em `dados/textos.csv` e entra por `tr("CHAVE")` escrito por extenso. Cartas, nomes de quadros, da árvore, créditos e final ficam nos JSON.
 - Mundo: parede de 96x54 blocos de 20 unidades, desenhada a 90%, o que dá 18 pixels por bloco em 1080p. Posição do mouse passa por `Moldura.para_mundo`.
 - O save guarda telas pelo `id`. Mudou o formato: suba `VERSAO`, converta o antigo e teste. Nunca grave por posição na lista.
 - As partidas simuladas têm de sair iguais para a mesma semente. Efeito só visual não pode sortear número durante a simulação.
@@ -20,6 +20,7 @@ Jogo incremental para a Steam (em inglês, "Clara, Little by Little"). O jogador
 - Antes de entregar, use a skill `conferir-jogo`.
 
 ## A resolver antes de publicar
-- Tela de créditos: as gravações de piano e de instrumentos são CC BY 3.0 e exigem crédito no jogo (lista no `LEIAME.md`).
+- Créditos (`dados/creditos.json`): Jota precisa conferir os nomes. As gravações CC BY 3.0 têm de continuar lá.
+- O final (tecla 9 no menu, no editor) ainda não está ligado ao quadro 10, e o desenho em `arte/rascunho-final/` é provisório.
 - A Steam pede declaração do uso de IA na arte e na música.
 - Pesquisa de marca registrada do nome.

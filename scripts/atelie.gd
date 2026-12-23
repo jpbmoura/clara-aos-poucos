@@ -1,21 +1,21 @@
 class_name Atelie
 extends Control
-## Tudo que aparece entre as runs: carta, ficha da árvore, vitória e fim. A árvore em si está em bancada.gd.
+## O que aparece fora da run. Desenha a bancada com a ficha do pote e troca as outras telas, que ficam em scripts/telas/.
+## A árvore em si está em bancada.gd.
 
 signal comprou(u: Dictionary)
 signal seguir
 signal zerar
 signal menu
-signal direto                  ## começar já em A Praia
+signal opcao_mudou
 
-enum { NADA, ENTRADA, INICIO, CARTA, LOJA, VITORIA, FIM }
+enum { NADA, ENTRADA, INICIO, CARTA, LOJA, VITORIA, FIM, FINAL }
 
 const CREME := Color("fff1d6")
 const OURO := Color("ffd05c")
 const AGUA := Color("4fcdbf")
 const CINZA := Color(0.62, 0.62, 0.68)
 const FUNDO := Color(0.035, 0.035, 0.043)
-const PAINEL := Color(0.085, 0.085, 0.1)
 const FICHA := 1300.0          ## onde termina a bancada e começa a ficha do pote
 const XF := FICHA + 34.0       ## margem do texto da ficha
 const LF := 552.0              ## largura da ficha
@@ -33,8 +33,17 @@ var tem_salvo := false
 var _pixels := 0.0
 var bancada: Bancada
 var _papel: Control            ## bilhete de Helena sobre a mesa, abaixo da árvore
-var _telas: Array[Texture2D] = []   ## pinturas mostradas na tela final
-var _confirma := 0.0
+var musica: Musica
+var sem_telas := false         ## partidas simuladas: só o estado muda, nada é desenhado
+var menu_inicial := Menu.new()
+var abertura := Abertura.new()
+var chegada := Chegada.new()
+var carta_quadro := CartaQuadro.new()
+var fim := Fim.new()
+var final := Final.new()
+var creditos := Creditos.new()
+var _aberta: Tela              ## a tela de scripts/telas/ que está na frente
+var _cortina := ColorRect.new()
 var _fonte: Font = load("res://fontes/Jersey15-Regular.ttf")
 
 func _ready() -> void:
@@ -53,15 +62,39 @@ func _ready() -> void:
 	add_child(_papel)
 	_papel.draw.connect(_bilhete)
 	bancada.comprou.connect(func(u: Dictionary) -> void: comprou.emit(u))
-	for q in prog.quadros:
-		var im := (load(q.verdadeira) as Texture2D).get_image()
-		im.resize(840, 480, Image.INTERPOLATE_NEAREST)
-		_telas.append(ImageTexture.create_from_image(im))
+	for t: Tela in [menu_inicial, abertura, chegada, carta_quadro, fim, final, creditos]:
+		t.prog = prog
+		t.musica = musica
+		add_child(t)
+	_cortina.size = size
+	_cortina.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cortina.color = Color(FUNDO, 0.0)
+	add_child(_cortina)
+	for t: Tela in [menu_inicial, chegada, carta_quadro]:
+		t.seguir.connect(func() -> void: seguir.emit())
+	abertura.seguir.connect(func() -> void: _mostrar(chegada))
+	final.seguir.connect(func() -> void: _mostrar(creditos))
+	creditos.seguir.connect(func() -> void: menu.emit())
+	fim.menu.connect(func() -> void: menu.emit())
+	fim.creditos.connect(func() -> void: _mostrar(creditos))
+	menu_inicial.creditos.connect(func() -> void: _mostrar(creditos))
+	menu_inicial.zerar.connect(func() -> void: zerar.emit())
+	menu_inicial.opcao_mudou.connect(func() -> void: opcao_mudou.emit())
+
+func _mostrar(t: Tela) -> void:
+	if _aberta:
+		_aberta.fechar()
+	_aberta = null if sem_telas else t
+	if _aberta:
+		_aberta.abrir()
 
 func abrir(t: int) -> void:
 	tela = t
 	idade = 0.0
-	_confirma = 0.0
+	menu_inicial.tem_salvo = tem_salvo
+	_mostrar({ INICIO: menu_inicial, CARTA: abertura if prog.quadro == 0 else chegada, VITORIA: carta_quadro, FIM: fim, FINAL: final }.get(t))
+	if t in [INICIO, CARTA, LOJA, FIM, FINAL]:
+		_cortina.color.a = 1.0
 	_pixels = prog.pixels
 	bancada.visible = t == LOJA
 	_papel.visible = t == LOJA and carta != ""
@@ -74,7 +107,7 @@ func abrir(t: int) -> void:
 
 func _process(dt: float) -> void:
 	idade += dt
-	_confirma = maxf(0.0, _confirma - dt)
+	_cortina.color.a = maxf(0.0, _cortina.color.a - dt * 3.0)
 	_pixels = lerpf(_pixels, prog.pixels, minf(1.0, dt * 9.0))
 	if tela != NADA:
 		queue_redraw()
@@ -82,43 +115,45 @@ func _process(dt: float) -> void:
 # ---------- áreas clicáveis ----------
 
 func botao() -> Rect2:
-	match tela:
-		LOJA: return Rect2(XF, 938, LF, 84)
-		VITORIA: return Rect2(1330, 930, 480, 84)
-	return Rect2(660, 880, 600, 96)
-
-func botao_zerar() -> Rect2:
-	return Rect2(710, 996, 500, 56)
+	return Rect2(XF, 938, LF, 84)
 
 func botao_menu() -> Rect2:
 	return Rect2(XF, 1032, LF, 40)
 
 func clicar(p: Vector2) -> void:
-	if tela == LOJA and botao_menu().has_point(p):
+	if _aberta:
+		_aberta.clicar(p)
+	elif tela == ENTRADA:
+		seguir.emit()
+	elif tela != LOJA:
+		return
+	elif botao_menu().has_point(p):
 		menu.emit()
-		return
-	if tela == LOJA and p.x < FICHA and p.y > bancada.position.y:
+	elif p.x < FICHA and p.y > bancada.position.y:
 		bancada.apertar(p - bancada.position)
-		return
-	if tela == LOJA and _bt_comprar().has_point(p):
+	elif _bt_comprar().has_point(p):
 		bancada.tentar(bancada.sel)
-		return
-	if (tela == FIM or (tela == INICIO and tem_salvo)) and botao_zerar().has_point(p):
-		if _confirma > 0.0 or tela == FIM:
-			zerar.emit()
-		else:
-			_confirma = 4.0
-		return
-	if tela == INICIO and not tem_salvo:
-		if _bt_praia().has_point(p):
-			direto.emit()
-		elif _bt_comeco().has_point(p):
-			seguir.emit()
-		return
-	if tela == ENTRADA or tela == INICIO or (tela == CARTA and idade > 0.5):
+	elif botao().has_point(p) and idade > 0.35:
 		seguir.emit()
-	elif tela != FIM and botao().has_point(p) and idade > 0.35:
+
+func apontar(p: Vector2, apertado: bool) -> void:
+	if _aberta == menu_inicial:
+		menu_inicial.lista.mover(p - menu_inicial.lista.position, apertado)
+
+## Teclado e controle. Devolve true se a tela na frente usou a tecla.
+func tecla(ev: InputEvent) -> bool:
+	if _aberta and _aberta.tecla(ev):
+		return true
+	if not ev.is_action_pressed("ui_accept"):
+		return false
+	if _aberta:
+		if not _aberta.adiantar():
+			_aberta.seguir.emit()
+		return true
+	if (tela == LOJA or tela == ENTRADA) and idade > 0.6:
 		seguir.emit()
+		return true
+	return false
 
 func _bt_comprar() -> Rect2:
 	return Rect2(XF, 838, LF, 72)
@@ -152,52 +187,12 @@ func _botao(r: Rect2, s: String, cor := OURO) -> void:
 func _draw() -> void:
 	match tela:
 		ENTRADA: _entrada()
-		INICIO: _inicio()
-		CARTA: _carta()
 		LOJA: _loja()
-		VITORIA: _vitoria()
-		FIM: _fim()
-
-func _bt_praia() -> Rect2:
-	return Rect2(660, 776, 600, 76)
-
-func _bt_comeco() -> Rect2:
-	return Rect2(560, 640, 800, 110)
 
 func _entrada() -> void:
 	draw_rect(Rect2(0, 0, 1920, 1080), Color(FUNDO, 0.8))
 	_txt(tr("ENTRADA_CLIQUE"), 0, 560, 76, CREME, 1920, HORIZONTAL_ALIGNMENT_CENTER)
 	_txt(tr("ENTRADA_SOM"), 0, 630, 40, CINZA, 1920, HORIZONTAL_ALIGNMENT_CENTER)
-
-func _inicio() -> void:
-	_faixa(560, 520)
-	_txt(tr("TITULO"), 0, 380, 190, CREME, 1920, HORIZONTAL_ALIGNMENT_CENTER)
-	if tem_salvo:
-		_txt(tr("MENU_CONTINUAR"), 0, 720, 76, CREME, 1920, HORIZONTAL_ALIGNMENT_CENTER)
-		_txt(tr("MENU_APAGAR_CONFIRMA") if _confirma > 0.0 else tr("MENU_APAGAR"), 710, 1034, 30, OURO if _confirma > 0.0 else CINZA, 500, HORIZONTAL_ALIGNMENT_CENTER)
-	else:
-		_botao(_bt_comeco(), tr("MENU_COMECAR"))
-		_botao(_bt_praia(), tr("MENU_PRAIA"), CREME.darkened(0.3))
-	_txt(tr("MENU_COMO_JOGAR"), 0, 916, 36, CREME, 1920, HORIZONTAL_ALIGNMENT_CENTER)
-	_txt(tr("MENU_TECLAS"), 0, 968, 30, CINZA, 1920, HORIZONTAL_ALIGNMENT_CENTER)
-
-func _faixa(y: float, h: float) -> void:
-	draw_rect(Rect2(0, y, 1920, h), Color(FUNDO, 0.86))
-
-func _carta() -> void:
-	draw_rect(Rect2(0, 0, 1920, 1080), Color(FUNDO, 0.93))
-	var q := prog.atual()
-	if q.regra != "":
-		_txt("%s, %s" % [q.nome, q.ano], 460, 230, 72, OURO)
-		_paragrafo(tr("CARTA_ANTERIOR") % q.antes, 460, 310, 1000, 34, CINZA)
-		_paragrafo(q.regra, 460, 510, 1000, 46)
-		_txt(tr("CARTA_VER_UPGRADES"), 0, 950, 44, OURO, 1920, HORIZONTAL_ALIGNMENT_CENTER)
-		return
-	_txt(prog.abertura.titulo, 460, 200, 40, OURO)
-	_paragrafo(prog.abertura.texto, 460, 270, 1000, 42)
-	_paragrafo(prog.abertura.ps, 460, 610, 1000, 34)
-	_paragrafo(tr("CARTA_REGRA"), 460, 780, 1000, 36, CINZA)
-	_txt(tr("CARTA_COMECAR"), 0, 950, 44, OURO, 1920, HORIZONTAL_ALIGNMENT_CENTER)
 
 func _loja() -> void:
 	draw_rect(Rect2(0, 0, 1920, 1080), Bancada.BREU)
@@ -297,32 +292,3 @@ func _valor(u: Dictionary, v: float) -> String:
 		"tinta": return (tr("MOEDA_TINTA_1") if v == 1.0 else tr("MOEDA_TINTA_N")) % int(v)
 		"anil": return tr("MOEDA_ANIL") % Progresso.numero(v)
 	return tr("MOEDA_PIXELS") % Progresso.numero(v)
-
-func _vitoria() -> void:
-	if idade < 0.0:
-		return
-	var a := minf(1.0, idade * 2.0)
-	draw_rect(Rect2(0, 806, 1920, 274), Color(FUNDO, 0.93 * a))
-	var q: Dictionary = prog.quadros[prog.quadro - 1]
-	var f: Dictionary = prog.fichas[prog.quadro - 1]
-	var meio_quadro: bool = q.carta == ""
-	_txt(tr("VITORIA_TELA") % [q.nome, q.ano, q.tela[0], f.runs] if meio_quadro else tr("VITORIA_QUADRO") % [q.nome, q.ano, f.runs], 110, 872, 34, Color(OURO, a))
-	_paragrafo(tr("VITORIA_CONTINUA") if meio_quadro else "“%s”" % q.carta, 110, 924, 1160, 44 if meio_quadro else 34, Color(CREME, a))
-	if not meio_quadro:
-		var tinta: Dictionary = prog.tintas[int(q.quadro) - 1]
-		draw_circle(Vector2(1346, 862), 15, Color(tinta.cor))
-		_txt(tr("VITORIA_TINTA") % tinta.nome, 1376, 874, 38, Color(tinta.cor).lightened(0.15))
-	if idade > 0.6:
-		_botao(botao(), tr("BOTAO_VER_QUADRO") if prog.acabou() else (tr("BOTAO_PROXIMA_TELA") if meio_quadro else tr("BOTAO_PROXIMO_QUADRO")))
-
-func _fim() -> void:
-	draw_rect(Rect2(0, 0, 1920, 1080), FUNDO)
-	_txt(tr("FIM_TITULO"), 0, 120, 76, CREME, 1920, HORIZONTAL_ALIGNMENT_CENTER)
-	draw_rect(Rect2(108, 178, 1704, 504), OURO.darkened(0.35))
-	for i in 2:
-		var f: Dictionary = prog.fichas[prog.fichas.size() - 2 + i]
-		var r := Rect2(120 + i * 840, 190, 840, 480)
-		draw_texture_rect(_telas[_telas.size() - 2 + i], r, false)
-		_txt(tr("FIM_TELA") % [i + 1, f.runs, roundi(f.segundos / 60.0), f.onda], r.position.x, 732, 32, CINZA)
-	_txt(tr("FIM_CONVITE"), 0, 870, 48, OURO, 1920, HORIZONTAL_ALIGNMENT_CENTER)
-	_txt(tr("FIM_DE_NOVO"), 710, 1034, 34, CINZA, 500, HORIZONTAL_ALIGNMENT_CENTER)
