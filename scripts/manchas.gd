@@ -14,7 +14,6 @@ const AMBAR := Color("ffa62e")
 const ANIL := Color("6fa8ff")
 const LILAS := Color("c79bff")
 const OURO := Color("ffd05c")
-const LIMITE := 60
 const TIROS := 110             ## teto de pingos no ar
 const NUCLEO := 9.0            ## meio lado do ponto frágil no centro do cursor
 const PERTO := 420.0           ## alcance do Colo em volta do cursor
@@ -184,7 +183,7 @@ func _nascedouro() -> Vector2:
 ## A água entra e traz manchas com ela, já submersas.
 func trazer(n: int) -> void:
 	for k in n:
-		if lista.size() >= LIMITE:
+		if lista.size() >= int(regras.limite):
 			return
 		var s := randf()
 		var tipo := _sortear(regras.sorteio_mare, mare.voltas, s)
@@ -253,7 +252,7 @@ func passo(dt: float) -> void:
 			onda_limpa.emit(onda)
 			_proxima()
 		for i in range(_fila.size() - 1, -1, -1):
-			if _fila[i][0] <= _t_onda and lista.size() < LIMITE:
+			if _fila[i][0] <= _t_onda and lista.size() < int(regras.limite):
 				var nova := criar(_fila[i][1], _nascedouro())
 				nova.ouro = _fila[i][2]
 				nova.ao_nascer()
@@ -317,7 +316,10 @@ func _mover(m: Mancha, dt: float) -> void:
 			if o == m or not o.ocupa:
 				continue
 			var d := m.p - o.p
-			var falta := (m.meia + o.meia) * 1.15 - d.length()
+			var folga := (m.meia + o.meia) * 1.15
+			if absf(d.x) >= folga or absf(d.y) >= folga:      # longe: com a tela cheia, é quase sempre o caso
+				continue
+			var falta := folga - d.length()
 			if falta > 0.0:
 				m.p += (d.normalized() if d.length() > 0.1 else Vector2.from_angle(randf() * TAU)) * falta * minf(1.0, dt * 5.0)
 	m.p += m.v * dt * (1.0 - manso if manso > 0.0 and m.fere and m.ocupa and dist < PERTO else 1.0)

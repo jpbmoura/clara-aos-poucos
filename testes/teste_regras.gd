@@ -55,7 +55,7 @@ func _demaos() -> void:
 		p.sujar(guardado)
 		_confere("camadas guardadas e repostas em " + id, p.camadas() == guardado and is_equal_approx(p.progresso(), antes))
 		p.retratar()
-		p.varrer(c, 0.0, 200.0)
+		p.varrer(c, 200.0)
 		_confere("varrer limpa tudo em " + id, is_equal_approx(p.progresso(), 1.0), "%.3f" % p.progresso())
 
 func _par() -> Mancha:

@@ -887,10 +887,9 @@ func _venceu_no(p: Vector2) -> void:
 	_t_aviso = 0.0
 
 func _fechar(dt: float) -> void:
-	var antes := _raio
 	_raio += dt * 44.0
 	parede.param("onda", Vector3(_centro_onda.x, _centro_onda.y, _raio))
-	parede.varrer(_centro_onda, antes, _raio)
+	parede.varrer(_centro_onda, _raio)
 	_estourar(parede.quebrados, _centro_onda, 1.2)
 	if _raio > 125.0:
 		_procurar_pistas()

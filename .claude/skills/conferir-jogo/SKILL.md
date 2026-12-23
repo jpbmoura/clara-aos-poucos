@@ -6,6 +6,7 @@ description: Confere o jogo antes de entregar, commitar ou publicar uma mudança
 # Conferir o jogo
 
 1. Ache o Godot 4.8 (`godot --version`). No macOS costuma ser `/Applications/Godot.app/Contents/MacOS/Godot`. Sem ele, baixe o 4.8-stable das versões do GitHub `godotengine/godot`.
+   O `gdlint` é opcional: `pip install gdtoolkit` (regras em `.gdlintrc`). Sem ele, o script avisa e segue. Não rode `gdformat`: ele reescreve os arquivos inteiros.
 2. Rode, da raiz do projeto:
 
    | Mudou | Comando |

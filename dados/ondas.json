@@ -2,6 +2,7 @@
 	"quantas": 7,
 	"quantas_cresce": 1.5,
 	"duracao": 7.0,
+	"limite": 120,
 	"vida_cresce": 1.2,
 	"mestre_cada": 3,
 	"onda_limpa_solvente": 1.0,
