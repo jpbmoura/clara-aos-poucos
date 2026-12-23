@@ -55,6 +55,7 @@ void fragment() {
 	float cheio = camada == 0 ? 0.80 : 0.93;
 	float tam = mix(0.34, cheio, vida) * (1.0 - 0.20 * b_golpe);
 	if (dt_rev >= 0.0 && dt_rev < 1.0 && camada > 0) tam *= 1.0 - exp(-dt_rev * 9.0) * cos(dt_rev * 20.0);
+	if (camada == 2) tam = mix(tam, 1.08, smoothstep(0.9, 2.0, dt_rev) * smoothstep(0.9, 1.0, vida));   // limpo há um tempo: a fresta fecha e o quadro aparece inteiro
 	tam = mix(tam, 1.08, aberto);
 	vec2 q = abs(p) - tam * 0.5;
 	float w = fwidth(g.x);

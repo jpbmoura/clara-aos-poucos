@@ -7,7 +7,7 @@ description: Ajusta preços, dureza e ritmo da árvore de upgrades de Clara, aos
 
 A árvore (82 potes) foi aprovada por Jota. Mudar potes, efeitos ou preços pede a aprovação dele; **dureza da sujeira, vida do nó e valor do pixel, não**. Comece por estes.
 
-1. **Meça antes.** `sh ferramentas/conferir.sh <godot> completo`. Referência dos quadros 1 a 3: 27 a 29 minutos no total; O Casamento 6 a 7, O Berço 7 a 9, A Praia 13 a 14.
+1. **Meça antes.** `sh ferramentas/conferir.sh <godot> completo`. Referência dos quadros 1 a 3: 28 a 33 minutos no total, com a arte final. Por tela, compare com `testes/referencia`.
 2. **Ajuste em `dados/quadros.json`**, um número por vez:
 
    | Sintoma | Mexa em |

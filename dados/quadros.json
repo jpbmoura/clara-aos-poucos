@@ -17,38 +17,38 @@
 			"carta": "Um pincel! Procurei outra explicação, mas é um pincel mesmo, e no dia do casamento. Minha mãe passava as tardes lá em cima e dizia que ia costurar. Agora que penso nisso, nunca vi descer de lá nem uma barra de saia. Então foi ela quem pintou, e eu com esses quadros há quase cinquenta anos sem saber.",
 			"pistas": [
 				{
-					"nome": "Mãos dadas",
+					"nome": "A mão no braço dele",
 					"area": [
+						42,
 						45,
-						31,
-						7,
-						2
+						6,
+						4
 					]
 				},
 				{
 					"nome": "Tinta no vestido",
 					"area": [
-						57,
-						38,
-						4,
-						4
+						55,
+						45,
+						8,
+						7
 					]
 				},
 				{
 					"nome": "Uma flor na lapela",
 					"area": [
-						35,
-						27,
-						2,
-						2
+						31,
+						34,
+						5,
+						5
 					]
 				}
 			],
 			"no": [
-				60,
-				12,
-				9,
-				19
+				69,
+				7,
+				8,
+				31
 			],
 			"carta_metade": "O pacote chegou inteiro? O rapaz do correio largou o embrulho no balcão como se fosse saco de batata. Eu quase fui atrás dele.",
 			"vida_no": 60,
@@ -81,27 +81,27 @@
 					"nome": "Um coração entalhado",
 					"area": [
 						48,
-						31,
-						7,
+						33,
+						8,
 						6
 					]
 				},
 				{
 					"nome": "Uma pintura começada",
 					"area": [
-						82,
-						16,
-						9,
-						10
+						81,
+						14,
+						11,
+						14
 					]
 				},
 				{
 					"nome": "Enfeites no móbile",
 					"area": [
-						71,
-						10,
+						60,
+						6,
 						4,
-						3
+						5
 					]
 				}
 			],
@@ -160,21 +160,12 @@
 					]
 				},
 				{
-					"nome": "Um caranguejo",
-					"area": [
-						20,
-						35,
-						10,
-						8
-					]
-				},
-				{
 					"nome": "Um gato na sombra",
 					"area": [
 						15,
 						25,
 						6,
-						5
+						6
 					]
 				}
 			],
@@ -220,28 +211,10 @@
 				{
 					"nome": "Uma concha",
 					"area": [
-						13,
-						45,
-						4,
-						4
-					]
-				},
-				{
-					"nome": "Uma gaivota",
-					"area": [
-						21,
-						10,
-						7,
-						3
-					]
-				},
-				{
-					"nome": "O farol aceso",
-					"area": [
-						86,
-						4,
-						4,
-						4
+						12,
+						43,
+						5,
+						5
 					]
 				}
 			],
