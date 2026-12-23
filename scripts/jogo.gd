@@ -338,7 +338,7 @@ func _atalho(qual: Key) -> void:
 			Opcoes.ajuste = clampf(Opcoes.ajuste + (0.01 if qual == KEY_RIGHT else -0.01), -0.25, 0.25)
 			_guardar_opcoes()
 			_avisar(tr("AVISO_AJUSTE") % roundi(musica.ajuste * 1000.0))
-		KEY_3, KEY_4, KEY_5, KEY_6, KEY_7:  # só no editor: vai direto ao quadro 3 a 7, sem tocar no progresso salvo
+		KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8:  # só no editor: vai direto ao quadro 3 a 8, sem tocar no progresso salvo
 			if OS.is_debug_build() and atelie.tela == Atelie.INICIO:
 				prog.grava = false
 				atelie.bancada.esquecer()
@@ -640,7 +640,7 @@ func _process(dt: float) -> void:
 		_correr_mare(dt)
 	manchas.batida = musica.tempo / musica.batida - _batida0
 	manchas.passo(dt)
-	if fase == RUN and manchas.chefe and not manchas.chefe.molhada:
+	if fase == RUN and manchas.chefe and not manchas.chefe.molhada and not manchas.chefe.fechada:
 		_t_luta += dt
 	if fase == RUN:
 		ferramentas.forca = _forca

@@ -12,6 +12,7 @@ const PERIGO := Color("ff5d4d")
 const AGUA := Color("4fcdbf")
 const AMBAR := Color("ffa62e")
 const ANIL := Color("6fa8ff")
+const COBRE := Color("d9a066")
 const ROSA := Color("e88fa8")
 const GIZ := Color("e8e2c8")
 const VERDE := Color("7cc060")
@@ -131,7 +132,7 @@ func no_recreio() -> bool:
 
 ## A mancha pode ser ferida agora, por algo que não atravessa a água.
 func alcancavel(m: Mancha) -> bool:
-	return not m.morta and m.nasce <= 0.0 and not m.molhada and m.caida <= 0.0
+	return not m.morta and m.nasce <= 0.0 and not m.molhada and not m.fechada and m.caida <= 0.0
 
 func no_limpo(p: Vector2) -> bool:
 	var i := clampi(int(p.y / Parede.LADO), 0, Parede.ALT - 1) * Parede.LARG + clampi(int(p.x / Parede.LADO), 0, Parede.LARG - 1)
@@ -341,7 +342,7 @@ func _mover(m: Mancha, dt: float) -> void:
 			if falta > 0.0:
 				m.p += (d.normalized() if d.length() > 0.1 else Vector2.from_angle(randf() * TAU)) * falta * minf(1.0, dt * 5.0)
 	m.p += m.v * dt * (1.0 - manso if manso > 0.0 and m.fere and m.ocupa and dist < PERTO else 1.0)
-	if m.ocupa:
+	if m.ocupa and not m.livre:
 		var r := TELA.grow(-m.meia * 0.5)
 		if m.p.x < r.position.x or m.p.x > r.end.x: m.v.x = absf(m.v.x) * (1.0 if m.p.x < r.position.x else -1.0)
 		if m.p.y < r.position.y or m.p.y > r.end.y: m.v.y = absf(m.v.y) * (1.0 if m.p.y < r.position.y else -1.0)
@@ -380,7 +381,7 @@ func golpear(centro: Vector2, meia: float, dano: float) -> int:
 	return n
 
 func ferir(m: Mancha, dano: float, elo: int) -> void:
-	if m.caida > 0.0:
+	if m.caida > 0.0 or m.fechada:
 		return
 	dano = m.sofrer(dano)
 	if m.encalhe > 0.0:
@@ -444,6 +445,11 @@ func _draw() -> void:
 		draw_rect(Rect2(q[0] - Vector2(3, 34) * k, Vector2(6, 68) * k), Color(1, 0.94, 0.66, k))
 		draw_rect(Rect2(q[0] - Vector2(44, 44), Vector2(88, 88)), Color(OURO, k * 0.7), false, 4.0)
 	for m in lista:
+		if m.tipo == "trem" and m.puxa():
+			desenho.trilho(self, m)
+		if m.tipo == "no_janela":
+			for k in 4:
+				desenho.janela(self, m.janela(k), k == m.aberta, m.fechada)
 		if m.pino != Vector2.INF:
 			desenho.pendurar(self, m)
 		if m.par and m.tipo == "roda" and m.nasce <= 0.0:

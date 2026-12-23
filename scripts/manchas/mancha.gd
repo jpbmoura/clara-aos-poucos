@@ -22,6 +22,8 @@ var limpa := 1.0               ## quanto do quadro ela limpa ao estourar
 var morta := false
 var molhada := false           ## debaixo da água: não ataca e o golpe não alcança
 var encalhe := 0.0             ## segundos presa na areia depois que a água desce; sofre o dobro
+var livre := false             ## pode sair da tela: a borda não a segura
+var fechada := false           ## coberta por algo do quadro: não fere nem é ferida
 var quieta := false            ## não se mexe nem fere: a primeira mancha do jogo
 var ouro := false              ## Pepita: vale vinte
 var par: Mancha                ## a outra ponta do fio, nas que vêm ligadas
