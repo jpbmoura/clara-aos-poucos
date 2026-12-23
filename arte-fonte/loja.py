@@ -169,7 +169,7 @@ def sem_texto():
     p=Praia(); return {'biblioteca_fundo_3840x1240':familia(p,3840,1240,6,3.4,(1728,352),.5,.51,None,None,bl=4,m=10,azul_em=[(.42,.52,.42,.50),(.92,.60,.14,.42)],raio=(.10,.38),fagulhas=130,vao=(.735,.80)),'fundo_da_pagina_1438x810':fundo_da_pagina(p),'icone_atalho_512x512':icone(p,512,8,2.35),'icone_app_184x184':icone(p,184,4,3.2)}
 if __name__=='__main__':
     dest=Path(sys.argv[1])
-    for i in sys.argv[2:] or ['pt','en']:
+    for i in sys.argv[2:] or ['en']:
         (dest/i).mkdir(parents=True,exist_ok=True)
         if i=='sem-texto': continue
         for n,im in pecas(i).items(): Image.fromarray(im).save(dest/i/f'{n}.png')

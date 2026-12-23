@@ -4,7 +4,7 @@ import re, subprocess, sys
 from pathlib import Path
 import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'arte-fonte'))
-from loja import RAIZ, CREME, OURO, Praia, Image, ImageDraw, amplia, apara, familia, linha, logo_ate
+from loja import RAIZ, CREME, OURO, Image, ImageDraw, amplia, apara, linha, logo_ate
 
 W, H, FPS = 1920, 1080, 60
 COMP = 0.7531760204081632 * 4 * FPS                 # quadros por compasso da música
@@ -22,7 +22,7 @@ ROTEIRO = [
     ('no_praia', 1, 1, None, 0, 0),
     ('fecho_praia', 'q60', 2, 'quem', .75, 1.5),
 ]
-PARA = 421                                          # fecho_praia corta aqui, com o azul ainda se desfazendo: quem é, só jogando
+PARA = 290                                          # fecho_praia congela aqui, ainda azul: quem é, só jogando
 MEIO = {'bancada': .335}                             # centro da legenda na tela; na bancada, longe do botão de comprar
 FIM = 2                                             # compassos do cartão final
 TOTAL = sum(r[2] for r in ROTEIRO) + FIM
@@ -44,10 +44,13 @@ def legenda(texto, k=3, larg=W):
     p[::b], p[:, ::b] = (9, 8, 12, 235), (9, 8, 12, 235); y, x = (ph - h) // 2, (pw - w) // 2; s = p[y:y + h, x:x + w]; s[:] = np.where(a[..., 3:] > 0, a, s)
     return Image.fromarray(p)
 
-def cartao(idioma):
-    """o cartão final, sem e com o nome do jogo"""
-    a = familia(Praia(), W, H, 6, 3.45, (1522, 332), .695, .56, None, idioma, m=8, fagulhas=60); l = logo_ate(idioma, 14, 8, W * .53); b = a.copy(); y = (H - l.shape[0]) // 2; s = b[y:y + l.shape[0], 60:60 + l.shape[1]]; s[:] = np.where(l[..., 3:] > 0, l[..., :3], s)
-    return a, b
+def cartao(quadro):
+    """o cartão final, sem e com o nome do jogo: a pintura ainda azul, com a sujeira da parede à esquerda. O título é o inglês em todas as línguas (Jota)"""
+    p = np.array(Image.fromarray(quadro).crop((96, 53, 1824, 1025)).resize((W, H), 0)); a = np.zeros_like(p); a[:, 430:] = p[:, :W - 430]; b = 24
+    o = np.random.RandomState(5).rand(-(-H // b), 1) * 7 + np.random.RandomState(6).rand(-(-H // b), W // b) * 4 + np.arange(W // b)[None]
+    m = (o < 46).repeat(b, 0).repeat(b, 1)[:H]; g = np.full_like(p, (30, 28, 38)); g[::b], g[:, ::b] = (14, 13, 19), (14, 13, 19); a[m] = g[m]
+    l = logo_ate('en', 14, 8, W * .47); c = a.copy(); y = (H - l.shape[0]) // 2; s = c[y:y + l.shape[0], 60:60 + l.shape[1]]; s[:] = np.where(l[..., 3:] > 0, l[..., :3], s)
+    return a, c
 def troca(a, b, t, bl=24, semente=2):
     """a vira b bloco a bloco, da esquerda para a direita com um pouco de acaso; t de 0 a 1"""
     bh, bw = -(-H // bl), -(-W // bl); o = np.random.RandomState(semente).rand(bh, bw) * .45 + np.linspace(0, .55, bw)[None]
@@ -76,14 +79,14 @@ def monta(cap, dest, idioma):
     tmp = dest / f'.rascunho-{idioma}'; tmp.mkdir(parents=True, exist_ok=True); fr = FRASES[idioma]; b = 0; partes = []; tarefas = []
     for i, q in enumerate(ROTEIRO):
         n = f(b + q[2]) - f(b); ini = inicio(cap, q); ent = ['-ss', f'{ini / FPS:.5f}', '-i', cap / f'{q[0]}.avi']; v = f'[0:v]fps={FPS},tpad=stop_mode=clone:stop_duration=4,trim=end_frame={n},setpts=PTS-STARTPTS'
-        if q[0] == 'fecho_praia': ent = ['-ss', f'{ini / FPS:.5f}', '-to', f'{PARA / FPS:.5f}', '-i', cap / f'{q[0]}.avi']      # para antes de a carta chegar
+        if q[0] == 'fecho_praia': ent = ['-ss', f'{ini / FPS:.5f}', '-to', f'{PARA / FPS:.5f}', '-i', cap / f'{q[0]}.avi']      # congela no último quadro azul
         if q[3]:
             legenda(fr[q[3]]).save(tmp / f'{i}.png'); e, s = f(q[4]) / FPS, f(q[5]) / FPS
             ent += ['-loop', '1', '-framerate', FPS, '-t', f'{n / FPS:.4f}', '-i', tmp / f'{i}.png']; v += f'[v];[1:v]format=rgba,fade=in:st={e:.3f}:d=0.15:alpha=1,fade=out:st={s - .15:.3f}:d=0.15:alpha=1[l];[v][l]overlay=W*{MEIO.get(q[0], .5)}-w/2:H-h-96:eof_action=pass'
         p = tmp / f'{i}.mkv'; tarefas.append(['ffmpeg', '-v', 'error', '-y', *map(str, ent), '-filter_complex', v + ',format=yuv420p', '-an', '-frames:v', str(n), '-c:v', 'libx264', '-preset', 'ultrafast', '-qp', '8', '-threads', '2', str(p)]); partes.append(p); b += q[2]
     for i in range(0, len(tarefas), 3):
         ps = [subprocess.Popen(t) for t in tarefas[i:i + 3]]; assert not any(p.wait() for p in ps)
-    corre('-ss', (PARA - 2) / FPS, '-i', cap / 'fecho_praia.avi', '-frames:v', 1, tmp / 'ultimo.png'); ult = np.array(Image.open(tmp / 'ultimo.png').convert('RGB')); a, c = cartao(idioma); n = f(TOTAL) - f(b)
+    corre('-ss', (PARA - 2) / FPS, '-i', cap / 'fecho_praia.avi', '-frames:v', 1, tmp / 'ultimo.png'); ult = np.array(Image.open(tmp / 'ultimo.png').convert('RGB')); a, c = cartao(ult); n = f(TOTAL) - f(b)
     p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-vf', f'fade=out:st={(n - 40) / FPS:.3f}:d=0.6,format=yuv420p', '-c:v', 'libx264', '-preset', 'ultrafast', '-qp', '8', str(tmp / 'fim.mkv')], stdin=subprocess.PIPE)
     for k in range(n):
         im = troca(ult, a, k / 45) if k < 45 else troca(a, c, (k - 60) / 55) if 60 <= k < 116 else a if k < 60 else c
@@ -102,8 +105,8 @@ def provas(cap, dest, idioma):
                 if q[3] and q[4] < k + h < q[5]: l = legenda(FRASES[idioma][q[3]]); im.paste(l, (round(W * MEIO.get(q[0], .5)) - l.width // 2, H - l.height - 96), l)
                 fo.paste(im.resize((640, 360), 1), (i % 4 * 640, i // 4 * 360)); i += 1
         b += q[2]
-    a, c = cartao(idioma)
-    for im in (troca(np.array(Image.open(dest / 'p.png').convert('RGB')), a, .5), c): fo.paste(Image.fromarray(im).resize((640, 360), 1), (i % 4 * 640, i // 4 * 360)); i += 1
+    ult = np.array(Image.open(dest / 'p.png').convert('RGB')); a, c = cartao(ult)
+    for im in (troca(ult, a, .5), c): fo.paste(Image.fromarray(im).resize((640, 360), 1), (i % 4 * 640, i // 4 * 360)); i += 1
     fo.save(dest / f'provas_{idioma}.jpg', quality=88); (dest / 'p.png').unlink()
 
 if __name__ == '__main__':
