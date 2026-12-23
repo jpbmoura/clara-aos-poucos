@@ -1,7 +1,7 @@
 """4. O Batizado, 1922: uma cena só em duas telas vizinhas (0-1152 e 1152-2304)."""
 from motor import *
 def g(x,y,s,kx=1,ky=None): return f'<g transform="translate({x} {y}) scale({kx} {ky or abs(kx)})">'+''.join(s)+'</g>'
-CHAO,K=612,.9                                                     # linha dos pés e escala dos adultos
+CHAO,K=612,1.02                                                     # linha dos pés e escala dos adultos
 # ---------- igreja
 def coluna(x):
     s=[re(x-30,96,60,404,'cr2'),re(x-30,96,12,404,'cr'),re(x+14,96,16,404,'cr3'),re(x-12,96,4,404,'cr3'),re(x+2,96,4,404,'cr3')]
@@ -86,16 +86,17 @@ def bancos():
     return s+[poly('M2070 600 L2070 456 Q2070 440 2086 440 Q2102 440 2102 456 L2102 600Z','terra'),re(2070,450,8,150,'lar'),re(2094,450,8,150,'ferr'),re(2062,594,242,12,'vinho'),el(2086,470,9,9,'cr'),el(2086,470,4,4,'am'),poly('M2086 476 L2076 516 L2086 508 L2096 516Z','cr2')]
 # ---------- gente (coordenadas locais: pés em y=0, rosto em y=-450)
 def cabeca(c1='p1',c2='p2'):
-    return [re(-15,-414,30,38,'p3'),poly('M-44 -480 Q-48 -424 -26 -406 Q0 -388 26 -406 Q48 -424 44 -480 Q0 -520 -44 -480Z',c1),poly('M44 -480 Q48 -424 26 -406 Q12 -396 2 -395 Q28 -420 28 -486Z',c2),el(-46,-456,7,11,c1),el(46,-456,7,11,'p3')]
+    """abre o grupo da cabeça (corpo de cinco cabeças); quem chama fecha com '</g>'"""
+    return [re(-14,-424,28,40,'p2'),poly('M-14 -404 L14 -410 L14 -384 L4 -384 Q2 -398 -14 -398Z','p3'),'<g transform="translate(0 -403) scale(.76) translate(0 395)">',poly('M-44 -480 Q-48 -424 -26 -406 Q0 -388 26 -406 Q48 -424 44 -480 Q0 -546 -44 -480Z',c1),poly('M44 -480 Q48 -424 26 -406 Q12 -396 2 -395 Q28 -420 28 -486Z',c2),el(-46,-456,7,11,c1),el(46,-456,7,11,'p3')]
 def homem(c,c2,hi,cab,cabh,grav,bot='am'):
-    s=[el(6,4,80,11,'vinho'),poly('M-48 -230 L-46 -14 L-6 -14 L-1 -190 L6 -190 L14 -14 L54 -14 L48 -230Z',c),poly('M10 -190 L14 -14 L54 -14 L48 -230 L30 -230 L36 -40Z',c2),ln('M-26 -180 L-28 -20',hi,4),el(-32,-6,30,11,'preto'),el(38,-6,30,11,'preto'),ln('M-50 -9 L-34 -12 M20 -9 L36 -12','uva',4)]
-    s+= [poly('M-64 -368 Q-30 -392 0 -390 Q30 -392 64 -368 L60 -176 Q0 -162 -60 -176Z',c),poly('M22 -388 Q50 -384 64 -368 L60 -176 L26 -170 Q34 -280 22 -388Z',c2),ln('M0 -300 L2 -170',c2,4),ln('M-52 -350 Q-56 -260 -52 -184',hi,4)]
+    s=[el(6,4,80,11,'vinho'),poly('M-48 -230 L-46 -14 L-6 -14 L-1 -172 L6 -172 L14 -14 L54 -14 L48 -230Z',c),poly('M10 -172 L14 -14 L54 -14 L48 -230 L30 -230 L36 -40Z',c2),ln('M-26 -180 L-28 -20',hi,4),el(-32,-6,30,11,'preto'),el(38,-6,30,11,'preto'),ln('M-50 -9 L-34 -12 M20 -9 L36 -12','uva',4)]
+    s+= [poly('M-64 -368 Q-30 -392 0 -390 Q30 -392 64 -368 L58 -198 Q0 -186 -58 -198Z',c),poly('M22 -388 Q50 -384 64 -368 L58 -198 L26 -192 Q34 -280 22 -388Z',c2),ln('M0 -300 L2 -170',c2,4),ln('M-52 -350 Q-56 -270 -52 -206',hi,4)]
     s+= [poly('M-20 -392 L20 -392 L2 -292Z','cr'),poly('M4 -392 L20 -392 L2 -292Z','cr3'),poly('M-5 -380 L6 -380 L8 -314 L1 -302 L-6 -314Z',grav),poly('M-22 -394 L-38 -372 L-34 -344 L-24 -340 L0 -286 L-10 -340Z',hi),poly('M22 -394 L38 -372 L34 -344 L24 -340 L2 -286 L12 -340Z',hi),re(26,-330,18,5,'cr'),re(30,-338,8,8,'cr')]
-    s+= [el(3,y,4.4,4.4,bot) for y in(-268,-240,-212)]
-    return s+cabeca()+[poly('M-47 -462 Q-54 -526 -14 -532 Q40 -540 50 -500 Q52 -480 46 -462 Q40 -484 34 -494 L-22 -496 Q-40 -490 -47 -462Z',cab),poly('M-34 -506 Q-24 -526 14 -526 Q-8 -516 -24 -500Z',cabh)]
+    s+= [el(3,y,4.4,4.4,bot) for y in(-272,-248,-224)]
+    return s+cabeca()+[poly('M-47 -462 Q-54 -526 -14 -532 Q40 -540 50 -500 Q52 -480 46 -462 Q40 -484 34 -494 L-22 -496 Q-40 -490 -47 -462Z',cab),poly('M-34 -506 Q-24 -526 14 -526 Q-8 -516 -24 -500Z',cabh),'</g>']
 def braco(c,c2,d,mao=(-70,-200)):
     """braço caído do lado d (-1 esquerda, 1 direita)"""
-    X=lambda a:-d*a; return [ln(f'M{X(-54)} -352 Q{X(-82)} -290 {X(-74)} -226',c if d<0 else c2,29),ln(f'M{X(-64)} -346 Q{X(-90)} -290 {X(-84)} -230','uva' if c=='ameixa' else c,4) if d<0 else '',re(X(-73)-15,-226,30,9,'cr'),ln(f'M{X(-73)} -214 L{X(-70)} -196','p2',18),el(X(-70),-190,12,14,'p1' if d<0 else 'p2')]
+    X=lambda a:-d*a; return [ln(f'M{X(-54)} -352 Q{X(-82)} -290 {X(-74)} -226',c if d<0 else c2,29),ln(f'M{X(-64)} -346 Q{X(-90)} -290 {X(-84)} -230','uva' if c=='ameixa' else c,4) if d<0 else '',re(X(-73)-14,-220,28,6,'cr3'),ln(f'M{X(-73)} -206 L{X(-70)} -196','p2',18),el(X(-70),-190,12,14,'p1' if d<0 else 'p2')]
 def padre():
     s=[el(4,4,100,12,'vinho'),poly('M-58 -376 Q0 -404 58 -376 Q84 -200 92 -6 Q0 14 -92 -6 Q-84 -200 -58 -376Z','cr'),poly('M30 -390 L58 -376 Q84 -200 92 -6 Q64 4 40 6 Q50 -200 30 -390Z','cr3'),poly('M-58 -376 Q-84 -200 -92 -6 L-72 0 Q-62 -200 -46 -380Z','cr2')]
     s+= [ln(f'M{a} -170 Q{b} -80 {b} -8','cr3',4) for a,b in((-44,-56),(-20,-24),(20,26))]
@@ -104,7 +105,7 @@ def padre():
     for x in(-24,20): s+= [re(x-2,-150,6,30,'am'),re(x-9,-142,20,6,'am'),re(x-14,-76,28,5,'am'),re(x-14,-66,28,4,'am')]+[re(x+k-14,-60,4,10,'am') for k in(0,9,18,24)]
     s+= [re(-26,-360,8,8,'am'),re(18,-360,8,8,'am'),poly('M-20 -396 L20 -396 L12 -378 L-12 -378Z','ameixa'),re(-6,-396,12,8,'cr')]
     s+= [ln('M-54 -350 Q-88 -290 -62 -244 L-20 -250','cr2',32),ln('M-66 -340 Q-96 -290 -68 -236','cr3',4),re(-34,-268,14,34,'am'),el(-12,-252,15,14,'p1')]                       # mão no peito
-    s+=cabeca()+[poly('M-48 -452 Q-56 -500 -36 -508 Q-42 -484 -38 -452Z','cin'),poly('M48 -452 Q56 -500 36 -508 Q42 -484 38 -452Z','cin2'),poly('M-38 -500 Q-30 -530 0 -531 Q30 -530 38 -500 Q0 -518 -38 -500Z','p1'),ln('M-22 -516 Q-10 -524 4 -523','cr',4)]
+    s+=cabeca()+[poly('M-48 -452 Q-56 -500 -36 -508 Q-42 -484 -38 -452Z','cin'),poly('M48 -452 Q56 -500 36 -508 Q42 -484 38 -452Z','cin2'),poly('M-38 -500 Q-30 -530 0 -531 Q30 -530 38 -500 Q0 -518 -38 -500Z','p1'),ln('M-22 -516 Q-10 -524 4 -523','cr',4),'</g>']
     return s
 def braco_padre():
     """derrama a água da concha sobre a pia"""
@@ -121,7 +122,7 @@ def madrinha():
     s+= [ln(f'M{a} -196 L{b} -56',c2,4) for a,b in((-36,-54),(-12,-20),(12,16))]+[re(-54,-222,108,14,'cr2'),re(-54,-212,108,4,'cr3'),poly('M30 -216 L48 -216 L56 -150 L42 -158 L34 -146Z','cr2'),ln('M-72 -72 Q0 -50 74 -72',h,4)]
     s+= [poly('M-26 -390 L0 -340 L26 -390 L34 -376 L0 -318 L-34 -376Z','cr'),el(0,-330,6,6,'am')]+[el(a,b,4,4,'cr') for a,b in((-14,-366),(-7,-356),(7,-356),(14,-366))]
     s+=cabeca()+[el(-26,-440,9,6,'ros'),el(24,-440,9,6,'ros'),poly('M-50 -432 Q-54 -470 -42 -486 L42 -486 Q54 -470 50 -432 Q40 -440 40 -470 L-38 -470 Q-40 -440 -50 -432Z','preto')]
-    s+= [poly('M-54 -472 Q-58 -540 0 -542 Q58 -540 54 -472 Q0 -492 -54 -472Z','vinho'),poly('M16 -541 Q58 -536 54 -472 Q44 -478 32 -480 Q40 -516 16 -541Z','ameixa'),ln('M-53 -486 Q0 -504 53 -486','am',7),el(-34,-498,13,13,'pes'),el(-34,-498,6,6,'cr'),el(-46,-484,8,5,'gr2')]
+    s+= [poly('M-54 -472 Q-58 -540 0 -542 Q58 -540 54 -472 Q0 -492 -54 -472Z','vinho'),poly('M16 -541 Q58 -536 54 -472 Q44 -478 32 -480 Q40 -516 16 -541Z','ameixa'),ln('M-53 -486 Q0 -504 53 -486','am',7),el(-34,-498,13,13,'pes'),el(-34,-498,6,6,'cr'),el(-46,-484,8,5,'gr2'),'</g>']
     # segura um xale branco dobrado, para o bebê
     s+= [ln('M-46 -350 Q-74 -290 -44 -254 L-14 -252',c,26),ln('M46 -350 Q74 -290 44 -254 L16 -252',c2,26),poly('M-40 -276 L42 -276 L46 -232 L-44 -232Z','cr'),poly('M-44 -240 L46 -240 L46 -230 L-44 -230Z','cr3'),ln('M-40 -258 L42 -258','cr3',4)]+[re(k,-230,4,10,'cr') for k in range(-42,46,10)]
     return s+[el(-30,-262,12,12,'p1'),el(32,-262,12,12,'p2')]
@@ -129,19 +130,19 @@ def bebe():
     """Helena de camisola comprida de batizado, deitada no braço da mãe"""
     s=[poly('M-52 -318 Q-20 -336 40 -300 Q66 -276 58 -210 L50 -92 Q22 -78 -8 -92 L-16 -220 Q-50 -250 -52 -318Z','cr'),poly('M28 -306 Q66 -276 58 -210 L50 -92 Q36 -86 26 -84 Q40 -220 28 -306Z','cr3'),ln('M-4 -238 L4 -96 M14 -250 L22 -92','cr2',4.5)]
     s+= [el(x,y,6,5,'cr3') for x,y in((0,-116),(12,-112),(24,-110),(36,-112),(46,-116))]+[re(-2,-140,54,5,'ceu1')]+[re(x,-138,4,4,'cr') for x in range(2,50,10)]
-    x,y=-30,-322; s+= [el(x,y,43,41,'cr3'),el(x-2,y-2,41,39,'cr'),el(x-3,y+4,32,31,'p1'),poly(f'M{x+20} {y-16} Q{x+34} {y+6} {x+20} {y+26} Q{x+6} {y+38} {x-10} {y+35} Q{x+20} {y+20} {x+20} {y-16}Z','p2')]
+    x,y=-30,-322; s+= ['<g transform="translate(-32 -290) scale(.82) translate(30 292)">',el(x,y,43,41,'cr3'),el(x-2,y-2,41,39,'cr'),el(x-3,y+4,32,31,'p1'),poly(f'M{x+20} {y-16} Q{x+34} {y+6} {x+20} {y+26} Q{x+6} {y+38} {x-10} {y+35} Q{x+20} {y+20} {x+20} {y-16}Z','p2')]
     s+= [el(x-23,y+14,7,5,'ros'),el(x+16,y+14,7,5,'ros'),poly(f'M{x-12} {y-26} Q{x-2} {y-32} {x+8} {y-26} Q{x+2} {y-16} {x-3} {y-20}Z','ameixa')]         # um cachinho escuro, do pai
     s+= [el(x-3+38*math.cos(a),y+37*math.sin(a),6,6,'cr2') for a in [3.5+k*.36 for k in range(8)]]                       # babado da touca
-    return s+[poly(f'M{x-2} {y+36} L{x-20} {y+30} L{x-18} {y+46}Z','ceu1'),poly(f'M{x-2} {y+36} L{x+16} {y+30} L{x+14} {y+46}Z','ceu1'),re(x-5,y+33,7,7,'te2')]
-def bracinho(): return [ln('M-58 -284 Q-76 -276 -88 -266','cr2',17),re(-93,-276,7,15,'cr3'),el(-99,-262,11,11,'p1')]
+    return s+[poly(f'M{x-2} {y+36} L{x-20} {y+30} L{x-18} {y+46}Z','ceu1'),poly(f'M{x-2} {y+36} L{x+16} {y+30} L{x+14} {y+46}Z','ceu1'),re(x-5,y+33,7,7,'te2'),'</g>']
+def bracinho(): return [ln('M-58 -284 Q-76 -276 -86 -268','cr2',14),re(-90,-275,5,13,'cr3'),el(-97,-263,10,9,'p1')]
 def mae():
     c,c2,h='uva','vinho','lar'; s=[el(4,4,84,11,'vinho'),ln('M-18 -50 L-20 -14','cr3',15),ln('M20 -50 L24 -14','cr3',15),el(-24,-6,25,10,'ameixa'),el(28,-6,25,10,'preto')]
     s+= [poly('M-52 -370 Q0 -396 52 -370 L48 -216 Q74 -130 84 -48 Q0 -26 -84 -48 Q-74 -130 -48 -216Z',c),poly('M20 -388 Q42 -382 52 -370 L48 -216 Q74 -130 84 -48 Q60 -40 38 -38 Q42 -200 20 -388Z',c2)]+[ln(f'M{a} -200 L{b} -46',c2,4.5) for a,b in((-38,-60),(-18,-26),(8,8))]
     s+= [ln('M-80 -66 Q0 -42 82 -66','cr3',5),re(-50,-228,100,14,'ferr'),re(-50,-228,100,4,'terra')]+[el(x,-86+abs(x)*-.12,4,4,'pes') for x in range(-66,72,22)]
     s+= [poly('M-28 -390 L0 -352 L28 -390 L36 -374 L0 -330 L-36 -374Z','cr'),el(0,-346,6,6,'te')]
-    s+=cabeca()+[poly('M-54 -444 Q-64 -528 0 -532 Q64 -528 54 -444 Q50 -472 42 -484 Q14 -490 -4 -514 Q-20 -488 -42 -484 Q-50 -472 -54 -444Z','ferr'),poly('M-46 -488 Q-38 -524 -4 -526 Q-20 -510 -24 -498Z','terra'),el(6,-542,29,20,'ferr'),el(-3,-548,15,9,'terra'),ln('M10 -520 Q36 -512 46 -488','vinho',4),el(-27,-440,9,6,'ros'),el(25,-440,9,6,'ros')]
+    s+=cabeca()+[poly('M-54 -444 Q-64 -528 0 -532 Q64 -528 54 -444 Q50 -472 42 -484 Q14 -490 -4 -514 Q-20 -488 -42 -484 Q-50 -472 -54 -444Z','ferr'),poly('M-46 -488 Q-38 -524 -4 -526 Q-20 -510 -24 -498Z','terra'),el(6,-542,29,20,'ferr'),el(-3,-548,15,9,'terra'),ln('M10 -520 Q36 -512 46 -488','vinho',4),el(-27,-440,9,6,'ros'),el(25,-440,9,6,'ros'),'</g>']
     return s
-def ombros_mae(): return [ln('M50 -350 Q88 -300 66 -250','vinho',29),ln('M-48 -352 Q-88 -310 -74 -254','uva',28),ln('M-58 -346 Q-94 -306 -84 -256','pes' if 0 else 'uva',5)]
+def ombros_mae(): return [poly('M-50 -350 L-76 -254 L-20 -226 L20 -226 L20 -322 L-10 -322Z','uva'),poly('M20 -322 L50 -350 L70 -250 L20 -226Z','vinho'),ln('M50 -350 Q88 -300 66 -250','vinho',29),ln('M-48 -352 Q-88 -310 -74 -254','uva',28),ln('M-58 -346 Q-94 -306 -84 -256','uva',5)]
 def bracos_mae():
     s=[ln('M66 -252 Q44 -226 -14 -236','vinho',27),ln('M-76 -258 Q-56 -224 0 -230 L36 -238','uva',26),ln('M-70 -238 Q-50 -214 0 -218 L30 -224','vinho',4)]
     return s+[poly('M30 -254 L44 -256 L48 -224 L34 -222Z','cr'),el(58,-240,17,13,'p1'),ln('M54 -236 L70 -234 M54 -244 L71 -243','p3',3.7)]
@@ -150,30 +151,32 @@ def tinta():                                                      # pista: tinta
 def clara():
     """4 anos, de vestido de festa, com a mão levantada para a mão do bebê"""
     s=[el(0,4,60,9,'vinho'),ln('M-14 -60 L-17 -14','cr',17),ln('M14 -60 L18 -14','cr3',17),el(-20,-6,20,9,'ameixa'),el(22,-6,20,9,'preto'),re(-27,-22,19,5,'cr3')]
-    s+= [ln('M-27 -146 Q-52 -120 -52 -92','te2',18),el(-52,-78,9,10,'p2'),ln('M26 -150 Q48 -156 60 -186','te',18),ln('M60 -186 L70 -206','p1',14)]
+    s+= [ln('M-27 -146 Q-52 -120 -52 -92','te2',18),el(-52,-78,9,10,'p2'),ln('M24 -152 Q50 -150 58 -178','te',17),ln('M58 -178 L66 -198','p1',12)]
     s+= [poly('M-30 -160 Q-46 -90 -62 -50 Q0 -32 62 -50 Q46 -90 30 -160Z','te'),poly('M-30 -160 Q-46 -90 -62 -50 L-40 -44 Q-28 -100 -18 -160Z','te2'),ln('M-6 -118 L-12 -44 M16 -118 L26 -46','te2',5),poly('M-62 -58 Q0 -40 62 -58 L64 -47 Q0 -28 -64 -47Z','cr'),re(-34,-122,68,11,'cr'),re(-34,-115,68,4,'cr3'),poly('M-28 -164 Q0 -138 28 -164 L20 -172 L-20 -172Z','cr'),re(-9,-182,18,14,'p3')]+[el(x,y,4,4,'cr') for x,y in((-30,-76),(2,-88),(36,-78),(14,-62),(-14,-60))]
-    s+= ['<g transform="translate(0 -222)">',el(0,2,48,38,'p1'),poly('M-54 -8 Q-66 44 -46 56 L46 56 Q66 44 54 -8Z','ferr'),poly('M-47 -20 Q-48 28 -24 42 Q0 54 24 42 Q48 28 47 -20 Q0 -46 -47 -20Z','p1'),poly('M-42 -14 Q-46 28 -24 42 Q-14 48 -4 48 Q-30 26 -30 -24Z','p2'),poly('M-53 8 Q-60 -54 0 -58 Q60 -54 53 8 Q44 -14 38 -24 Q0 -32 -38 -24 Q-44 -14 -53 8Z','ferr'),poly('M-42 -24 Q-34 -50 0 -54 Q-22 -40 -24 -26Z','terra'),el(-24,16,9,6,'ros'),el(30,15,9,6,'ros'),laco(26,-50,.98,12),'</g>']
     return s
-def mao_clara(): return [el(72,-212,12,11,'p1'),ln('M66 -208 L78 -206','p3',3.7)]
+def cabeca_clara():
+    return [el(0,2,48,38,'p1'),poly('M-54 -8 Q-64 40 -48 52 Q-38 60 -22 54 L22 54 Q38 60 48 52 Q64 40 54 -8Z','ferr'),poly('M-47 -20 Q-48 28 -24 42 Q0 54 24 42 Q48 28 47 -20 Q0 -46 -47 -20Z','p1'),poly('M-42 -14 Q-46 28 -24 42 Q-14 48 -4 48 Q-30 26 -30 -24Z','p2'),poly('M-53 8 Q-60 -54 0 -58 Q60 -54 53 8 Q44 -14 38 -24 Q0 -32 -38 -24 Q-44 -14 -53 8Z','ferr'),poly('M-42 -24 Q-34 -50 0 -54 Q-22 -40 -24 -26Z','terra'),el(-24,16,9,6,'ros'),el(30,15,9,6,'ros'),laco(26,-50,.98,12)]
+def mao_clara(): return [el(68,-205,11,9,'p1'),ln('M62 -202 L74 -200','p3',3.4)]
 def sapatinho():                                                  # pista: um sapatinho no chão
     x,y=900,618; return [el(x+2,y+7,30,5,'vinho'),poly(f'M{x-24} {y+5} Q{x-28} {y-14} {x-14} {y-18} L{x} {y-17} Q{x+2} {y-8} {x+16} {y-7} Q{x+28} {y-4} {x+26} {y+5}Z','cr'),poly(f'M{x-24} {y+1} L{x+27} {y+1} L{x+26} {y+6} L{x-24} {y+6}Z','cr3'),re(x-14,y-18,14,5,'uva'),el(x+4,y-13,7,5,'ceu1'),re(x+2,y-15,4,4,'cr')]
-X=dict(padre=404,pia=606,madrinha=792,padrinho=1010,clara=1512,mae=1690,pai=1914)
-F=lambda n,s,k=K:(lambda:[g(X[n],CHAO,s(),k)])
+KC,YC=(1.0,1.27),252                                            # Clara: escala do corpo e altura do rosto
+X=dict(padre=404,pia=606,madrinha=792,padrinho=1010,clara=1514,mae=1690,pai=1914)
+F=lambda n,s,k=K,ky=None:(lambda:[g(X[n],CHAO,s(),k,ky)])
 C=[('parede',lambda:[]),('arcos, vitrais e santos',paredes),('azulejos',azulejos),('piso',lambda:[re(0,504,2304,144,'ferr')]),('bancos e tias',bancos),('mesa do altar',altar),('pista: duas velas acesas',velas),('copos-de-leite',lambda:flores(1170)+flores(1360)+flores(268)),
- ('padre',F('padre',padre)),('pia batismal',F('pia',pia,1)),('braço do padre',F('padre',braco_padre)),('madrinha',F('madrinha',madrinha)),('padrinho',F('padrinho',lambda:braco('ferr','vinho',1)+homem('ferr','vinho','terra','cin2','cin','te2')+braco('ferr','vinho',-1))),('pista: sapatinho no chão',sapatinho),
- ('Augusto',F('pai',lambda:braco('ameixa','preto',1)+homem('ameixa','preto','uva','ameixa','uva','te2')+braco('ameixa','preto',-1))),('Inês',F('mae',mae)),('Clara com a fita',F('clara',clara,1.12)),('ombros de Inês',F('mae',ombros_mae)),('Helena bebê',F('mae',bebe)),('braços de Inês',F('mae',bracos_mae)),('bracinho de Helena',F('mae',bracinho)),('pista: tinta na manga',F('mae',tinta)),('mão de Clara',F('clara',mao_clara,1.12))]
+ ('padre',F('padre',padre)),('pia batismal',F('pia',pia,1)),('braço do padre',F('padre',braco_padre)),('madrinha',F('madrinha',madrinha)),('padrinho',F('padrinho',lambda:braco('ferr','vinho',1)+homem('ferr','vinho','terra','cin2','cin','te2')+braco('ferr','vinho',-1),.94,K)),('pista: sapatinho no chão',sapatinho),
+ ('Augusto',F('pai',lambda:braco('ameixa','preto',1)+homem('ameixa','preto','uva','ameixa','uva','te2')+braco('ameixa','preto',-1),.94,K)),('Inês',F('mae',mae)),('Clara com a fita',lambda:[g(X['clara'],CHAO,clara(),*KC),g(X['clara'],CHAO-YC,cabeca_clara(),.7)]),('ombros de Inês',F('mae',ombros_mae)),('Helena bebê',F('mae',bebe)),('braços de Inês',F('mae',bracos_mae)),('bracinho de Helena',F('mae',bracinho)),('pista: tinta na manga',F('mae',tinta)),('mão de Clara',lambda:[g(X['clara'],CHAO,mao_clara(),*KC)])]
 nomes=[n for n,_ in C]; cor=dict(a='ameixa',w='cr',v='vinho',p='p3',r='ros',c='cin2',f='ferr')
 NO=[22,21,17,32]
 def face(L,x,tipo,dx=0):
     """olhos, sobrancelhas e boca, pixel a pixel; tipo: homem, mulher, padre"""
-    cx=(x-dx)//4; cy=(CHAO-int(450*K))//4; h=tipo!='mulher'; e=['wa','aa','aa']; d=['wa','aa','aa']
+    cx=(x-dx)//4; cy=(CHAO-int(443*K))//4; h=tipo!='mulher'; e=['wa','aa','aa']; d=['wa','aa','aa']
     if tipo=='mulher': e=['aaa','.wa','.aa']; d=['aaa','.wa','.aa']
     if not -20<cx<300: return
-    carimbo(L,e,cx-6-(not h),cy-4,cor); carimbo(L,d,cx+4-(not h),cy-4,cor)
-    if tipo=='homem': carimbo(L,['aaaa'],cx-8,cy-7,cor); carimbo(L,['aaaa'],cx+3,cy-7,cor); carimbo(L,['..aa.aa..','aaaaaaaaa','a.......a'],cx-5,cy+4,cor)
-    elif tipo=='grisalho': carimbo(L,['cccc'],cx-8,cy-7,cor); carimbo(L,['cccc'],cx+3,cy-7,cor); carimbo(L,['.cc.cc.','ccccccc'],cx-4,cy+4,cor); carimbo(L,['vvv'],cx-2,cy+7,cor)
-    elif tipo=='padre': carimbo(L,['ccc'],cx-7,cy-7,cor); carimbo(L,['ccc'],cx+4,cy-7,cor); carimbo(L,['f....f','.ffff.'],cx-3,cy+6,cor)
-    else: carimbo(L,['vvv'],cx-7,cy-7,cor); carimbo(L,['vvv'],cx+3,cy-7,cor); carimbo(L,['v...v','.vvv.'],cx-3,cy+6,cor)
+    carimbo(L,e,cx-5-(not h),cy-3,cor); carimbo(L,d,cx+3-(not h),cy-3,cor)
+    if tipo=='homem': carimbo(L,['aaaa'],cx-6,cy-5,cor); carimbo(L,['aaaa'],cx+3,cy-5,cor); carimbo(L,['..aa.aa..','aaaaaaaaa','a.......a'],cx-5,cy+4,cor)
+    elif tipo=='grisalho': carimbo(L,['cccc'],cx-6,cy-5,cor); carimbo(L,['cccc'],cx+3,cy-5,cor); carimbo(L,['.cc.cc.','ccccccc'],cx-4,cy+4,cor); carimbo(L,['vvv'],cx-2,cy+7,cor)
+    elif tipo=='padre': carimbo(L,['ccc'],cx-6,cy-5,cor); carimbo(L,['ccc'],cx+3,cy-5,cor); carimbo(L,['f....f','.ffff.'],cx-3,cy+6,cor)
+    else: carimbo(L,['vvv'],cx-6,cy-5,cor); carimbo(L,['vvv'],cx+2,cy-5,cor); carimbo(L,['v...v','.vvv.'],cx-3,cy+6,cor)
     carimbo(L,['p.','pp'],cx-1,cy,cor)
 def luz(X,Y):
     """luz que desce dos dois vitrais"""
@@ -194,8 +197,8 @@ if __name__=='__main__':
         for n,t in(('padre','padre'),('madrinha','mulher'),('padrinho','grisalho')): face(L[nomes.index(n)],X[n],t,dx)
         face(L[nomes.index('Inês')],X['mae'],'mulher',dx); face(L[nomes.index('Augusto')],X['pai'],'homem',dx)
         if i:
-            c=L[nomes.index('Clara com a fita')]; cx=(X['clara']-dx)//4; cy=(CHAO-int(222*1.12))//4
-            carimbo(c,['aaa','awa','aaa','.a.'],cx-6,cy-1,cor); carimbo(c,['aaa','awa','aaa','.a.'],cx+5,cy-1,cor); carimbo(c,['vvv'],cx-6,cy-4,cor); carimbo(c,['vvv'],cx+5,cy-4,cor); carimbo(c,['p'],cx+1,cy+4,cor); carimbo(c,['v...v','.vvv.'],cx-1,cy+7,cor)
-            b=L[nomes.index('Helena bebê')]; bx=(X['mae']-dx-int(33*K))//4; by=(CHAO-int(318*K))//4; carimbo(b,['aw','aa','aa'],bx-5,by-1,cor); carimbo(b,['aw','aa','aa'],bx+3,by-1,cor); carimbo(b,['v..v','.vv.'],bx-2,by+3,cor)
+            c=L[nomes.index('Clara com a fita')]; cx=(X['clara']-dx)//4; cy=(CHAO-YC)//4
+            carimbo(c,['wa','aa','aa'],cx-4,cy,cor); carimbo(c,['wa','aa','aa'],cx+4,cy,cor); carimbo(c,['vv'],cx-4,cy-2,cor); carimbo(c,['vv'],cx+4,cy-2,cor); carimbo(c,['p'],cx+1,cy+3,cor); carimbo(c,['v..v','.vv.'],cx-1,cy+5,cor)
+            b=L[nomes.index('Helena bebê')]; bx=(X['mae']-dx-int(36*K))//4; by=(CHAO-int(312*K))//4; carimbo(b,['wa','aa'],bx-4,by-1,cor); carimbo(b,['wa','aa'],bx+3,by-1,cor); carimbo(b,['v..v','.vv.'],bx-1,by+2,cor)
         so=('pista: duas velas acesas','pista: sapatinho no chão','pista: tinta na manga','Clara com a fita','mão de Clara')
         exporta(f'batizado{i+1}',1922,nomes,L,so,NO if i else None)
