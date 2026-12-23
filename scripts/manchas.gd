@@ -12,6 +12,7 @@ const PERIGO := Color("ff5d4d")
 const AGUA := Color("4fcdbf")
 const AMBAR := Color("ffa62e")
 const ANIL := Color("6fa8ff")
+const ROSA := Color("e88fa8")
 const GIZ := Color("e8e2c8")
 const VERDE := Color("7cc060")
 const LILAS := Color("d99adf")
@@ -445,7 +446,7 @@ func _draw() -> void:
 	for m in lista:
 		if m.pino != Vector2.INF:
 			desenho.pendurar(self, m)
-		if m.par and m.get_instance_id() < m.par.get_instance_id():
+		if m.par and m.tipo != "roda" and m.get_instance_id() < m.par.get_instance_id():
 			desenho.ligar(self, m, m.par)
 	for m in lista:
 		desenho.desenhar(self, m)

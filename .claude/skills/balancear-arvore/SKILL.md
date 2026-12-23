@@ -23,3 +23,5 @@ A árvore (82 potes) foi aprovada por Jota. Mudar potes, efeitos ou preços pede
 6. **Feche** com `sh ferramentas/conferir.sh <godot> completo --gravar` e diga os minutos de antes e depois.
 
 O jogador automático não se cansa nem se distrai. Ele serve para comparar versões, não para dizer se está divertido.
+
+**Beco sem saída.** Se `dureza` sobe rápido demais entre quadros, quem comprou menos não estoura nada, ganha 0 pixels por run e não sai do lugar. Procure `ganho=0` nas linhas RUN. Para alongar uma tela, prefira subir `adere` (cada estouro limpa menos) a subir `dureza`.

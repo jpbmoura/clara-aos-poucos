@@ -500,9 +500,9 @@
 			"nome": "A Escola",
 			"ano": "1929",
 			"sujeira": "17161a",
-			"adere": 11.0,
+			"adere": 22.0,
 			"ritmo_ref": 80,
-			"dureza": 600.0,
+			"dureza": 380.0,
 			"valor": 5.0,
 			"demaos": 3,
 			"alcance": 1.4,
@@ -546,9 +546,9 @@
 			"nome": "A Escola",
 			"ano": "1929",
 			"sujeira": "17161a",
-			"adere": 12.0,
+			"adere": 26.0,
 			"ritmo_ref": 80,
-			"dureza": 1150.0,
+			"dureza": 520.0,
 			"valor": 5.0,
 			"demaos": 3,
 			"alcance": 1.4,
@@ -598,9 +598,9 @@
 			"nome": "A Escola",
 			"ano": "1929",
 			"sujeira": "17161a",
-			"adere": 12.5,
+			"adere": 25.0,
 			"ritmo_ref": 80,
-			"dureza": 1130.0,
+			"dureza": 680.0,
 			"valor": 5.0,
 			"demaos": 3,
 			"alcance": 1.4,
@@ -610,7 +610,7 @@
 			],
 			"verdadeira": "res://arte/escola3_verdadeira.png",
 			"falsa": "res://arte/escola3_falsa.png",
-			"vida_no": 30000.0,
+			"vida_no": 46000.0,
 			"antes": "",
 			"regra": "",
 			"carta": "Passei a semana com isso na cabeça e acho que entendi. Naquele tempo, quando a vida apertava, se mandava filho para a casa de parente, e a criança crescia por lá. Então a Clara foi criada longe. Fiquei contente de ver que ela estudou. Depois me deu raiva e fui lavar louça. Por que ela, e não eu?",
@@ -649,6 +649,163 @@
 				36
 			],
 			"chefe": "no_fila"
+		},
+		{
+			"id": "baile1",
+			"tema": "tarde-2",
+			"quadro": 7,
+			"nome": "O Baile",
+			"ano": "1936",
+			"sujeira": "1b1613",
+			"adere": 52.0,
+			"ritmo_ref": 80,
+			"dureza": 1150.0,
+			"valor": 6.3,
+			"demaos": 3,
+			"alcance": 1.4,
+			"tela": [
+				1,
+				3
+			],
+			"verdadeira": "res://arte/baile1_verdadeira.png",
+			"falsa": "res://arte/baile1_falsa.png",
+			"vida_no": 0,
+			"antes": "“Passei a semana com isso na cabeça e acho que entendi. Naquele tempo, quando a vida apertava, se mandava filho para a casa de parente, e a criança crescia por lá. Então a Clara foi criada longe. Fiquei contente de ver que ela estudou. Depois me deu raiva e fui lavar louça. Por que ela, e não eu?”",
+			"regra": "",
+			"carta": "",
+			"carta_metade": "",
+			"manchas": [
+				"roda"
+			],
+			"sorteio": [
+				{
+					"tipo": "roda",
+					"desde": 1,
+					"ate": 0.3
+				}
+			],
+			"pistas": [
+				{
+					"nome": "Uma partitura vazia",
+					"area": [
+						56,
+						24,
+						7,
+						6
+					]
+				}
+			]
+		},
+		{
+			"id": "baile2",
+			"tema": "tarde-2",
+			"quadro": 7,
+			"nome": "O Baile",
+			"ano": "1936",
+			"sujeira": "1b1613",
+			"adere": 62.0,
+			"ritmo_ref": 80,
+			"dureza": 1600.0,
+			"valor": 6.3,
+			"demaos": 3,
+			"alcance": 1.4,
+			"tela": [
+				2,
+				3
+			],
+			"verdadeira": "res://arte/baile2_verdadeira.png",
+			"falsa": "res://arte/baile2_falsa.png",
+			"vida_no": 0,
+			"antes": "",
+			"regra": "",
+			"carta": "",
+			"carta_metade": "",
+			"manchas": [
+				"roda",
+				"fila"
+			],
+			"sorteio": [
+				{
+					"tipo": "roda",
+					"desde": 1,
+					"ate": 0.24
+				},
+				{
+					"tipo": "fila",
+					"desde": 3,
+					"ate": 0.31
+				}
+			],
+			"pistas": [
+				{
+					"nome": "As flores do casamento",
+					"area": [
+						58,
+						2,
+						38,
+						11
+					]
+				}
+			]
+		},
+		{
+			"id": "baile3",
+			"tema": "tarde-2",
+			"quadro": 7,
+			"nome": "O Baile",
+			"ano": "1936",
+			"sujeira": "1b1613",
+			"adere": 56.0,
+			"ritmo_ref": 80,
+			"dureza": 2000.0,
+			"valor": 6.3,
+			"demaos": 3,
+			"alcance": 1.4,
+			"tela": [
+				3,
+				3
+			],
+			"verdadeira": "res://arte/baile3_verdadeira.png",
+			"falsa": "res://arte/baile3_falsa.png",
+			"vida_no": 230000.0,
+			"antes": "",
+			"regra": "",
+			"carta": "Em 1936 eu tinha 14 anos e achava que sabia de tudo o que se passava naquela casa. Se ele ia ver a Clara, voltava e não dizia uma palavra. Eu teria ido junto, era só me chamar. E ele cobriu os dois, ela e ele mesmo. Não consigo imaginar do que tinha vergonha.",
+			"carta_metade": "Meu pai dizia que não sabia dançar. Nas festas ele ficava encostado na parede, tomando conta da bolsa da minha mãe.",
+			"manchas": [
+				"roda",
+				"verniz"
+			],
+			"sorteio": [
+				{
+					"tipo": "roda",
+					"desde": 1,
+					"ate": 0.26
+				},
+				{
+					"tipo": "verniz",
+					"desde": 2,
+					"ate": 0.45
+				}
+			],
+			"pistas": [
+				{
+					"nome": "Uma bolsa sozinha na cadeira",
+					"area": [
+						64,
+						35,
+						7,
+						7
+					]
+				}
+			],
+			"no": [
+				29,
+				8,
+				32,
+				45
+			],
+			"chefe": "no_roda"
 		}
 	],
 	"atalho": {
@@ -810,6 +967,73 @@
 				"benta": 2,
 				"pendulo": 1,
 				"peso": 1
+			}
+		},
+		"7": {
+			"pixels": 64,
+			"anil": 11,
+			"tinta": 1,
+			"niveis": {
+				"forca": 10,
+				"pulso": 6,
+				"largura": 8,
+				"trincha": 1,
+				"forte": 6,
+				"acorde": 1,
+				"certeiro": 8,
+				"dourado": 3,
+				"demao1": 4,
+				"demao2": 1,
+				"bisturi": 6,
+				"contratempo": 3,
+				"frasco": 10,
+				"garrafao": 2,
+				"luva": 5,
+				"reflexo": 1,
+				"folego": 2,
+				"embalo": 3,
+				"gotas": 6,
+				"contagotas": 5,
+				"tampa": 1,
+				"reaproveitar": 1,
+				"peneira": 10,
+				"fina": 1,
+				"premio": 6,
+				"veio": 2,
+				"chamariz": 1,
+				"enxame": 4,
+				"pepita": 5,
+				"dobra": 2,
+				"lupa": 1,
+				"respingo": 10,
+				"poca": 3,
+				"esponja": 5,
+				"corrente": 4,
+				"elo": 4,
+				"espirro": 1,
+				"pingos": 4,
+				"pingo2": 1,
+				"luz": 1,
+				"luzforte": 6,
+				"luzligeira": 5,
+				"luz3": 2,
+				"mare": 1,
+				"cheia": 6,
+				"ressaca": 2,
+				"sal": 5,
+				"rede": 5,
+				"vela": 1,
+				"pavio": 4,
+				"chama": 4,
+				"procissao": 2,
+				"benta": 3,
+				"pendulo": 1,
+				"peso": 3,
+				"corda": 3,
+				"impulso": 2,
+				"giz": 1,
+				"gizgrosso": 1,
+				"traco": 1
 			}
 		}
 	}

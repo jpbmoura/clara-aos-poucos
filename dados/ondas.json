@@ -180,6 +180,32 @@
 			"quantas": 8,
 			"espaco": 120,
 			"parado": 2
+		},
+		"roda": {
+			"meia": 28,
+			"vida": 3.2,
+			"veloz": 85,
+			"valor": 9,
+			"limpa": 1.5,
+			"raio": 130,
+			"volta": 3.3,
+			"junto": 1.0,
+			"premio": 2.0
+		},
+		"no_roda": {
+			"meia": 90,
+			"vida": 1,
+			"veloz": 0,
+			"valor": 0,
+			"limpa": 0,
+			"raios": [
+				430,
+				290
+			],
+			"volta": [
+				1.7,
+				2.4
+			]
 		}
 	}
 }

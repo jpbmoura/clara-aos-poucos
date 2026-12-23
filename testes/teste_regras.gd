@@ -34,6 +34,7 @@ func _init() -> void:
 	_balanco()
 	_licoes()
 	_fila()
+	_rodas()
 	_controle()
 	_no()
 	quit(1 if _falhas > 0 else 0)
@@ -156,7 +157,7 @@ func _licoes() -> void:
 	_abrir("casamento")
 	tique.call(2.0)
 	_confere("quem recomeça não vê a frase de novo", l.modulate.a == 0.0 and l._alvo != null)
-	for caso: Array in [["berco", "verniz"], ["praia1", ""], ["batizado1", "gemea"], ["quintal1", "balanco"], ["quintal2", ""], ["escola1", "fila"]]:
+	for caso: Array in [["berco", "verniz"], ["praia1", ""], ["batizado1", "gemea"], ["quintal1", "balanco"], ["quintal2", ""], ["escola1", "fila"], ["baile1", "roda"]]:
 		_abrir(caso[0])
 		j.manchas._proxima()
 		var fila: Array = j.manchas._fila.map(func(x: Array) -> String: return x[1])
@@ -195,6 +196,30 @@ func _fila() -> void:
 	c.hp = c.cheio * 0.4
 	c.mover(DT, Vector2.UP, 500.0)
 	_confere("ferido, a fila do nó se solta", c.frente == null and j.manchas.lista.all(func(o: Mancha) -> bool: return o == c or o.papel == 3))
+
+func _rodas() -> void:
+	_abrir("baile1")
+	var m: Mancha = j.manchas.criar("roda", Vector2(900, 540))
+	m.ao_nascer()
+	var o: Mancha = m.par
+	m.nasce = 0.0
+	o.nasce = 0.0
+	var giros := []
+	for k in 8 * 45:                             # dois compassos, 45 passos por batida
+		j.manchas.batida = k / 45.0
+		j.manchas._mover(m, 0.75 / 45.0)
+		j.manchas._mover(o, 0.75 / 45.0)
+		if k == 2 * 45 or k == 6 * 45:
+			giros.append(signf((m.p - o.p).cross(m.v - o.v)))
+	_confere("a roda troca de sentido a cada compasso", giros[0] == -giros[1] and giros[0] != 0.0, str(giros))
+	_confere("as duas ficam em lados opostos", absf(m.p.distance_to(o.p) - 260.0) < 30.0, str(m.p.distance_to(o.p)))
+	var antes := o.valor
+	m.hp = 0.0
+	j.manchas.ferir(m, 1.0, 9)
+	_confere("quem perde o par vale o dobro por um instante", m.morta and o.par == null and o.valor == antes * 2.0)
+	for k in 90:
+		o.mover(DT, Vector2.UP, 500.0)
+	_confere("depois volta ao valor de antes", o.valor == antes)
 
 func _controle() -> void:
 	_confere("alavanca solta não move o pincel", Controle.curva(Vector2(0.1, -0.1)) == Vector2.ZERO)
@@ -242,7 +267,7 @@ func _no() -> void:
 	verniz.cheio = 1e6
 	j.manchas.ferir(verniz, 1e7, 0)
 	_confere("a descarga do verniz não acaba com o nó", chefe.hp > chefe.cheio * 0.9, "resta %.2f" % (chefe.hp / chefe.cheio))
-	for id: String in ["casamento", "batizado2", "quintal3", "escola3"]:
+	for id: String in ["casamento", "batizado2", "quintal3", "escola3", "baile3"]:
 		j.prog.zerar()
 		_abrir(id)
 		j._acordar_no()
