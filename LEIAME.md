@@ -29,6 +29,8 @@ Jogo incremental em Godot 4.8. Por enquanto, quadros 1 a 6. Regras de trabalho e
 - Nó: guarda o dano entre as runs (`no_vida` no save). Duração alvo da luta, somadas as runs: 15, 18, 20 e 25 s nos quadros 1 a 4 (GDD); a coluna `luta=` das partidas simuladas mede, sem contar o tempo debaixo da água. `teto_no`, em `dados/ondas.json`, limita o que o verniz e a corrente tiram dele de uma vez.
 - Manchas em par (quadro 4, aprovada por Jota): `scripts/manchas/gemea.gd`, números em `tipos.gemea` de `dados/ondas.json`.
 - Controle: `scripts/controle.gd` move o pincel na run (alavanca esquerda; a direita, devagar), com a velocidade das opções. Testado só por código, sem controle de verdade.
+- Primeiros minutos: `scripts/licoes.gd`. A run 1 ensina por passos (`guiada` segura as ondas), só acaba com o preço da Força e cada frase aparece uma vez (`frases` no save). Do quadro 2 em diante, a mancha inédita vem sozinha na primeira onda (`estreia`); não é preciso texto de regra.
+- As partidas de referência só batem linha a linha em Linux x86. Num Mac ARM elas se separam depois de 20 e poucas runs, por arredondamento: compare só o tempo total.
 - Filas (quadro 6, proposta sem aprovação): `scripts/manchas/fila.gd` e `no_fila.gd`, números em `tipos.fila` e `tipos.no_fila`. O campo `papel` diz ao desenho quem é líder, meio, última ou solta.
 - Balanços (quadro 5, proposta sem aprovação): `scripts/manchas/balanco.gd` e `no_balanco.gd`, números em `tipos.balanco` e `tipos.no_balanco`. Uma tela pode ter chances próprias para cada mancha: campo `sorteio` em `dados/quadros.json`.
 - Teto de manchas na tela: `limite`, em `dados/ondas.json`. Com 60, Enxame, Nuvem e Salão cheio no máximo perdiam de 20 a 35% dos estouros; com 120, no máximo 6%. O que não cabe espera a vez.

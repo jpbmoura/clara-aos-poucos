@@ -30,6 +30,8 @@ var mare: Mare
 var onda := 0
 var dureza := 1.0
 var tipos: Array = []          ## tipos que esta tela sorteia, além da comum; ver dados/quadros.json
+var guiada := false            ## a run 1 ensina por passos: as ondas esperam
+var estreia := ""              ## mancha nova, que vem sozinha na primeira onda
 var sorteio: Array = []        ## chances de cada tipo; a tela pode ter as suas
 var batida := 0.0              ## batidas desde o começo da run, com fração
 var enxame := 1.0
@@ -109,6 +111,9 @@ func _proxima() -> void:
 	elif no_recreio():
 		n = roundi(n * float(regras.recreio.manchas))
 		texto(alvo + Vector2(0, -130), tr("RUN_RECREIO"), OURO)
+	if onda == 1 and estreia != "":
+		_fila.append([0.3, estreia, false])
+		n = 0
 	for i in n:
 		var tipo := _sortear(sorteio, onda, randf())
 		_fila.append([randf_range(0.0, 1.8), tipo, tipo == "comum" and randf() < pepita])
@@ -254,7 +259,7 @@ func passo(dt: float) -> void:
 	_textos = _textos.filter(func(t: Array) -> bool: return t[3] > 0.0)
 	_protegido -= dt
 	parada -= dt
-	if ativa:
+	if ativa and not guiada:
 		_t_onda += dt
 		if onda == 0 or _t_onda > regras.duracao:
 			_proxima()
@@ -300,6 +305,8 @@ func _mover(m: Mancha, dt: float) -> void:
 	var ate := alvo - m.p
 	var dist := maxf(1.0, ate.length())
 	var dir := ate / dist
+	if m.quieta:
+		return
 	if m.encalhe > 0.0:
 		m.v *= exp(-8.0 * dt)
 		return
@@ -340,7 +347,7 @@ func _mover(m: Mancha, dt: float) -> void:
 		m.p = m.p.clamp(r.position, r.end)
 
 func _encostar(m: Mancha) -> void:
-	if not m.fere or m.morta or _protegido > 0.0:
+	if not m.fere or m.quieta or m.morta or _protegido > 0.0:
 		return
 	var d := (alvo - m.p).abs()
 	if maxf(d.x, d.y) < m.meia * 0.85 + NUCLEO:

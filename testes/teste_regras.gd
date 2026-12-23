@@ -32,6 +32,7 @@ func _init() -> void:
 	_pares()
 	_segunda_metade()
 	_balanco()
+	_licoes()
 	_fila()
 	_controle()
 	_no()
@@ -126,6 +127,40 @@ func _segunda_metade() -> void:
 		if m.passo(b, 0.0):
 			subidas.append(b)
 	_confere("ferido, o nó de A Praia apressa a maré na virada do ciclo", subidas == [6.0, 22.0, 36.5, 48.5, 60.5, 72.5], str(subidas))
+
+func _licoes() -> void:
+	j.prog.zerar()
+	j.prog.frases = []
+	_abrir("casamento")
+	var l: Licoes = j.licoes
+	var tique := func(segundos: float) -> void:
+		for k in roundi(segundos / DT):
+			l.passo(DT)
+			j.manchas.passo(DT)
+	tique.call(2.0)
+	var m: Mancha = l._alvo
+	var antes := m.p
+	tique.call(3.0)
+	_confere("a run 1 começa com uma mancha parada, sozinha", j.manchas.lista == [m] and m.p == antes)
+	_confere("o solvente ainda não corre e a frase fica na tela", not l.castiga() and l.text == tr("LICAO_GOLPE") and l.modulate.a == 1.0)
+	m.morta = true
+	tique.call(3.0)
+	_confere("a segunda mancha avança", l._alvo != m and l._alvo.v.length() > 1.0 and l.text == tr("LICAO_CENTRO"))
+	l._alvo.morta = true
+	tique.call(0.1)
+	_confere("depois dela o solvente corre e as ondas vêm", l.castiga() and not j.manchas.guiada)
+	_confere("a run 1 só acaba com o preço da Força", l.segura(10.0) and not l.segura(30.0))
+	l.soltar()
+	_confere("encerrar pela pausa não fica preso", not l.segura(0.0))
+	j.prog.zerar()
+	_abrir("casamento")
+	tique.call(2.0)
+	_confere("quem recomeça não vê a frase de novo", l.modulate.a == 0.0 and l._alvo != null)
+	for caso: Array in [["berco", "verniz"], ["praia1", ""], ["batizado1", "gemea"], ["quintal1", "balanco"], ["quintal2", ""], ["escola1", "fila"]]:
+		_abrir(caso[0])
+		j.manchas._proxima()
+		var fila: Array = j.manchas._fila.map(func(x: Array) -> String: return x[1])
+		_confere("estreia em %s: %s" % [caso[0], caso[1] if caso[1] else "nenhuma"], fila == [caso[1]] if caso[1] else fila.size() > 3, str(fila))
 
 func _fila() -> void:
 	j.prog.zerar()

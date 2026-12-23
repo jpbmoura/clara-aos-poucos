@@ -28,6 +28,7 @@ var musica: Musica
 var pincel: Pincel
 var atelie: Atelie
 var pausa := Pausa.new()
+var licoes := Licoes.new()
 var _direcional := Direcional.new()
 var _cursor := Vector2.ZERO    ## o cursor levado pela alavanca, com a fração de pixel que o mouse não guarda
 var mundo: Node2D
@@ -80,6 +81,7 @@ var _hud: Control
 var _barra: ColorRect
 var _marca: ColorRect
 var _frasco: ColorRect
+var _fundo_frasco: ColorRect
 var _vida_no: ColorRect
 var _fundo_no: ColorRect
 var _nome_no: Label
@@ -178,6 +180,9 @@ func _ready() -> void:
 	manchas.onda_nova.connect(_onda_nova)
 	manchas.onda_limpa.connect(_onda_limpa)
 	_montar_interface()
+	licoes.prog = prog
+	licoes.manchas = manchas
+	add_child(licoes)
 	atelie = Atelie.new()
 	atelie.prog = prog
 	atelie.parede = parede
@@ -190,6 +195,7 @@ func _ready() -> void:
 	pausa.voltou.connect(_voltar_da_pausa)
 	pausa.encerrar.connect(func() -> void:
 		get_tree().paused = false
+		licoes.soltar()
 		solvente = 0.0
 		_folegos = 0
 		_comecou = true)
@@ -259,7 +265,7 @@ func _montar_interface() -> void:
 	_barra = _bloco(Rect2(60, 48, 0, 12), Color("ffd05c"))
 	_marca = _bloco(Rect2(60, 38, 5, 32), Color("fff1d6"))
 	_pct = _rotulo(Vector2(484, 18), 200, 52, HORIZONTAL_ALIGNMENT_LEFT)
-	_bloco(Rect2(694, 34, 532, 40), escuro)
+	_fundo_frasco = _bloco(Rect2(694, 34, 532, 40), escuro)
 	_frasco = _bloco(Rect2(700, 40, 520, 28), Color("4fcdbf"))
 	_pig = _rotulo(Vector2(1490, 10), 330, 64, HORIZONTAL_ALIGNMENT_RIGHT, Color("ffd05c"))
 	_pig.pivot_offset = Vector2(330, 48)
@@ -311,6 +317,7 @@ func _atalho(qual: Key) -> void:
 	match qual:
 		KEY_R:
 			if fase == RUN and _comecou:
+				licoes.soltar()
 				solvente = 0.0
 		KEY_S:
 			Opcoes.suave = not Opcoes.suave
@@ -568,6 +575,7 @@ func _nova_run() -> void:
 	manchas.manso = prog.efeito("colo")
 	manchas.alvo = _pos
 	manchas.comecar()
+	licoes.comecar()
 	ferramentas.meia = _meia * LADO
 	ferramentas.comecar(_pos)
 	manchas.visible = true
@@ -604,7 +612,8 @@ func _process(dt: float) -> void:
 	pincel.ouro *= exp(-6.0 * dt)
 	parede.agora = t_total
 	manchas.alvo = _pos
-	if fase == RUN and _comecou:
+	licoes.passo(dt if fase == RUN else 9.0)
+	if fase == RUN and _comecou and licoes.castiga():
 		_t_run += dt
 		solvente -= dt * _verbo.tampa
 		pincel.brasa = clampf(_verbo.embalo * _t_run * 1.6, 0.0, 1.0)
@@ -651,7 +660,7 @@ func _process(dt: float) -> void:
 
 	pincel.brilho = _brilho
 	pincel.luzes = _luzes
-	pincel.solvente = clampf(solvente / solvente_cheio, 0.0, 1.0)
+	pincel.solvente = clampf(solvente / solvente_cheio, 0.0, 1.0) if licoes.castiga() else 0.0
 	atelie.pulso = _brilho
 	parede.param("luz", cel if pincel.visible else Vector2(48, 27))
 	parede.param("pulso", _brilho)
@@ -792,6 +801,7 @@ func _estourou(m: Mancha) -> void:
 		"mestre":
 			var a := roundi(prog.efeito("veio"))
 			ganho_anil += a
+			licoes.dizer("anil")
 			manchas.texto(m.p, tr("RUN_ANIL") % a, Manchas.ANIL)
 			_faiscas(m.p, Manchas.ANIL, 40, 0)
 			if prog.niveis.reaproveitar > 0:
@@ -806,7 +816,7 @@ func _rende() -> float:
 	return float(prog.atual().valor) * prog.efeito("peneira") * prog.efeito("fina") * prog.efeito("poucos")
 
 func _tocou(m: Mancha) -> void:
-	if fase != RUN:
+	if fase != RUN or not licoes.castiga():
 		return
 	var s := prog.efeito("luva") * (1.5 if m.firme else 1.0)
 	solvente -= s
@@ -835,6 +845,7 @@ func _acordar_no() -> void:
 	var a: Array = prog.atual().no
 	manchas.soltar_no(Vector2(a[0] + a[2] * 0.5, a[1] + a[3] * 0.5) * LADO, prog.atual().vida_no, prog.atual().get("chefe", "no"), prog.ficha().no_vida)
 	_avisar(tr("RUN_NO_ACORDOU"), Manchas.ANIL)
+	licoes.dizer("no")
 	musica._som("estouro", -5.0, 0.4)
 
 func _virgula(v: float) -> String:
@@ -897,6 +908,7 @@ func _procurar_pistas() -> void:
 		if vistos >= a[2] * a[3] * 0.75:
 			f.pistas.append(i)
 			_pistas_novas.append(i)
+			licoes.dizer("pista")
 			var bonus := BONUS_PISTA * _rende()
 			ganho += bonus
 			_avisar("%s  +%d" % [lista[i].nome, roundi(bonus)], Color("4fcdbf"))
@@ -906,6 +918,10 @@ func _procurar_pistas() -> void:
 				part.soltar(c, Vector2.from_angle(randf() * TAU) * randf_range(200, 700), Color("4fcdbf") if k % 2 else Color("fff1d6"), randf_range(7, 14), randf_range(0.6, 1.2), k % 3 == 0)
 
 func _acabou_solvente() -> void:
+	if licoes.segura(ganho):
+		solvente = solvente_cheio * 0.2
+		_aperto = -1
+		return
 	if _folegos > 0:
 		_folegos -= 1
 		solvente = prog.efeito("folego")
@@ -948,7 +964,7 @@ func _secou() -> void:
 		s += tr("RESUMO_ANIL") % ganho_anil
 	if _bagagem > 0.0:
 		s += tr("RESUMO_BAGAGEM") % Progresso.numero(_bagagem)
-	atelie.resumo = s
+	atelie.resumo = s if prog.quadro > 0 or prog.ficha().runs > 1 else tr("LICAO_LIMPO")
 	prog.salvar()
 	musica.secou()
 	musica.modo = Musica.LOJA
@@ -1079,6 +1095,9 @@ func _atualizar_interface(dt: float) -> void:
 	_barra.size.x = lerpf(_barra.size.x, 400.0 * p, minf(1.0, dt * 12.0))
 	_pct.text = "%d%%" % floori(p * 100.0)
 	_onda.text = tr("RUN_ONDA") % maxi(1, manchas.onda)
+	_frasco.visible = licoes.castiga()
+	_fundo_frasco.visible = _frasco.visible
+	_onda.visible = _frasco.visible
 	_frasco.size.x = 520.0 * clampf(solvente / solvente_cheio, 0.0, 1.0)
 	_frasco.color = Color("4fcdbf").lerp(Manchas.PERIGO, pincel.ferido) if solvente > 6.0 else Color("ff8a4a").lerp(Color("fff1d6"), _brilho * 0.6)
 	_mostrado = lerpf(_mostrado, ganho, minf(1.0, dt * 6.0))

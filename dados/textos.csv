@@ -123,3 +123,11 @@ FIM_MENU,Voltar ao menu
 CREDITOS_SAIR,Sair  [Esc]
 CREDITOS_OBRIGADO,Obrigado por jogar.
 CREDITOS_LICENCA_GODOT,Licença do Godot Engine (MIT)
+LICAO_GOLPE,Passe por cima. O golpe sai sozinho.
+LICAO_CENTRO,Não deixe encostar no centro.
+LICAO_SOLVENTE,O solvente é o seu tempo.
+LICAO_LIMPO,O que você limpou fica limpo.
+LICAO_GOTA,Gotas devolvem tempo.
+LICAO_ANIL,Anil compra os potes especiais.
+LICAO_PISTA,Uma pista. Há três em cada quadro.
+LICAO_NO,"O nó guarda o dano, mesmo se o solvente acabar."

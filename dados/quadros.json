@@ -263,7 +263,7 @@
 			"verdadeira": "res://arte/batizado1_verdadeira.png",
 			"falsa": "res://arte/batizado1_falsa.png",
 			"vida_no": 0,
-			"regra": "Neste quadro as manchas vêm aos pares, presas por um fio. Se só uma estoura, a outra a refaz: acerte as duas quase juntas, quando o fio encurta. O azul também está mais grosso, com uma demão de cal lisa por cima da pintura.",
+			"regra": "",
 			"carta": "",
 			"carta_metade": "",
 			"manchas": [
@@ -357,7 +357,7 @@
 			"falsa": "res://arte/quintal1_falsa.png",
 			"vida_no": 0,
 			"antes": "“Desculpe a letra, estou com a mão tremendo. Sabe o papel colado atrás da tela? Embaixo dele está escrito, com a letra da minha mãe: Clara e Helena. Helena sou eu. Então a menina da fita se chama Clara, e eu tenho uma irmã. Setenta e três anos, e ninguém achou que era o caso de me contar.”",
-			"regra": "Neste quadro há manchas que balançam, presas ao alto por uma corda. No meio do arco elas passam depressa; nas pontas, param por um instante, bem na batida. Espere por elas ali, e saia do caminho quando voltarem.",
+			"regra": "",
 			"carta": "",
 			"carta_metade": "",
 			"manchas": [
@@ -514,7 +514,7 @@
 			"falsa": "res://arte/escola1_falsa.png",
 			"vida_no": 0,
 			"antes": "“Atrás deste está escrito: Clara cantando para a irmã. Li em voz alta, sozinha na cozinha. Foi o ano em que nos mudamos, e ela não veio junto. Puxo pela memória e só me vejo no colo da minha mãe, com poeira no olho. Para onde foi a Clara?”",
-			"regra": "Neste quadro há manchas que andam em fila atrás de uma líder. A última da fila vale o dobro. Se a líder cair, as outras se espalham correndo. Escolha: desfazer a fila pelo fim, com calma, ou acertar logo a líder.",
+			"regra": "",
 			"carta": "",
 			"carta_metade": "",
 			"manchas": [
