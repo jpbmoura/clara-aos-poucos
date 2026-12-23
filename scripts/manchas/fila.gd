@@ -2,6 +2,7 @@ extends Mancha
 ## Fila: uma líder e as outras atrás, cada uma seguindo a da frente. Sem a líder, as outras se espalham correndo.
 ## Enquanto a fila anda, a última vale mais: a escolha é desfazer do fim para o começo ou acertar logo a líder.
 ## PROPOSTA, sem aprovação de Jota. Tudo que dá para ajustar está em dados/ondas.json, em tipos.fila:
+##   ponta    meia da líder e da última, que são maiores que as outras
 ##   quantas  tamanho da fila, com a líder
 ##   espaco   distância entre uma e outra, em unidades do mundo
 ##   lider    quantas vezes a vida das outras
@@ -44,6 +45,7 @@ func entrar(quem: Mancha) -> void:
 	if papel == LIDER:
 		cheio *= _d.lider
 		hp = cheio
+		meia = _d.ponta
 
 func mover(dt: float, dir: Vector2, dist: float) -> void:
 	_seguida -= dt
@@ -71,11 +73,13 @@ func mover(dt: float, dir: Vector2, dist: float) -> void:
 				return
 			frente._seguida = 0.1
 			papel = MEIO if _seguida > 0.0 else ULTIMA
+			meia = _d.ponta if papel == ULTIMA else _d.meia
 			valor = _base * (float(_d.fim) if papel == ULTIMA else 1.0)
 			v = seguir(self, frente, _d.espaco)
 
 func soltar() -> void:
 	papel = SOLTA
+	meia = _d.meia
 	valor = _base
 	veloz *= float(_d.corre)
 	vgiro *= 0.3
