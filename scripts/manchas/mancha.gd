@@ -23,6 +23,7 @@ var morta := false
 var molhada := false           ## debaixo da água: não ataca e o golpe não alcança
 var encalhe := 0.0             ## segundos presa na areia depois que a água desce; sofre o dobro
 var ouro := false              ## Pepita: vale vinte
+var espera := {}               ## ferramenta -> hora em que ela pode ferir esta mancha de novo
 
 # o que cada tipo pode mudar no _init
 var cor := Manchas.PERIGO

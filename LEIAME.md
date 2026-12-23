@@ -6,7 +6,7 @@ Jogo incremental em Godot 4.8. Por enquanto, quadros 1 a 3. Regras de trabalho e
 - Progresso salvo: pasta `ClaraAosPoucos`, em `%APPDATA%` no Windows e `~/Library/Application Support` no macOS. Vai em `arvore.json`, com duas cópias; um arquivo estragado é guardado à parte.
 
 - Árvore: `dados/arvore.json`, gerado de `ferramentas/arvore/` com `node ferramentas/exportar_arvore.js ferramentas/arvore`. Não editar à mão. Regras de compra e revelação em `scripts/progresso.gd`; desenho, câmera e clique em `scripts/bancada.gd`; ficha do pote em `scripts/atelie.gd`.
-- Cada efeito é lido por `prog.efeito("id")`, que já devolve porcentagem como fração. 50 potes funcionam. Os 32 restantes, que dependem das tintas do quadro 4 em diante (Vela, Pêndulo, Giz...), estão nos dados, mas ainda não têm código nem podem ser comprados; a última tinta não aparece.
+- Cada efeito é lido por `prog.efeito("id")`, que já devolve porcentagem como fração. Todos os potes funcionam, menos o último (vermelho da fita), que é só da Despedida. Os das tintas do quadro 4 em diante só aparecem quando esses quadros existirem; para vê-los antes, use `--tem=vela:1,pendulo:1`.
 - Tinta: uma por quadro restaurado. Preços são os da árvore aprovada; o que foi ajustado para o ritmo bater com ela é `dureza` e `vida_no`, em `dados/quadros.json`.
 - Conferir uma tela parada: `-- --demo --ver=4 --saldo=900 --tem=forca:2,largura:1 --foto=<pasta>` (2 menu, 3 carta, 4 árvore, 5 vitória, 6 fim).
 - A maré alterna: um ciclo entra por baixo e o seguinte por cima, e cada run começa pelo lado oposto ao da anterior. `baixa` e `alta` são contadas a partir do lado seco. Testes: `--medo` (robô cauteloso), `--pobre` (metade da árvore) e a coluna `sujo=` (sujeira em cada sexto da parede, de cima para baixo).

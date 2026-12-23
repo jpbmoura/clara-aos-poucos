@@ -79,3 +79,8 @@ FIM_TELA,"Tela %d: runs: %d, %d min jogando, melhor onda %d"
 FIM_CONVITE,A árvore continua em O Batizado. Deu vontade de comprar o próximo pote?
 FIM_DE_NOVO,Jogar de novo desde o início
 POTE_CHEIO_CURTO,cheio
+RUN_GIRO,Giro
+RUN_APITO,Piuí!
+RUN_RECREIO,Recreio!
+RUN_OBRA,Obra inteira
+RESUMO_BAGAGEM,", com %s da bagagem"

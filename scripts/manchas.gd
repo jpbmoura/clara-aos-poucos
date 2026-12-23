@@ -16,6 +16,7 @@ const OURO := Color("ffd05c")
 const LIMITE := 60
 const TIROS := 110             ## teto de pingos no ar
 const NUCLEO := 9.0            ## meio lado do ponto frágil no centro do cursor
+const PERTO := 420.0           ## alcance do Colo em volta do cursor
 const TELA := Rect2(30, 120, 1860, 930)
 
 var lista: Array[Mancha] = []
@@ -41,6 +42,11 @@ var contra_no := 1.0           ## dano no nó
 var pingos := 0                ## pingos que cada estouro atira
 var pingo_dano := 0.0
 var pingo_fura := false
+var repassa := 0.0             ## Fila: parte do dano que vai para as outras do mesmo tipo
+var recreio := 0               ## ondas boas a cada cinco
+var manso := 0.0               ## Colo: quanto as manchas perto do cursor andam mais devagar
+var parada := 0.0              ## Apito: segundos em que ninguém se mexe
+var _repassando := false
 var pistas: Array = []         ## Lupa: [centro, força do brilho]
 var _aneis: Array = []         ## anéis que crescem: [centro, raio, dano, já atingidas, alcance, cor]
 var _tiros: Array = []         ## pingos: [pos, velocidade, vida, já atingidas]
@@ -65,6 +71,7 @@ func comecar() -> void:
 	onda = 0
 	_t_onda = 0.0
 	_protegido = 0.0
+	parada = 0.0
 	ativa = true
 
 func parar() -> void:
@@ -89,6 +96,9 @@ func _proxima() -> void:
 	var n := roundi(minf(regras.quantas + regras.quantas_cresce * (onda - 1), 26.0) * enxame)
 	if chefe:
 		n = roundi(regras.quantas * 0.8)
+	elif no_recreio():
+		n = roundi(n * float(regras.recreio.manchas))
+		texto(alvo + Vector2(0, -130), tr("RUN_RECREIO"), OURO)
 	for i in n:
 		var tipo := _sortear(regras.sorteio, onda, randf())
 		_fila.append([randf_range(0.0, 1.8), tipo, tipo == "comum" and randf() < pepita])
@@ -98,6 +108,18 @@ func _proxima() -> void:
 		for k in 1 + chamariz:
 			_fila.append([0.4 + k * 0.5, "mestre", false])
 	onda_nova.emit(onda)
+
+## Recreio: uma, duas ou três ondas boas em cada cinco.
+func no_recreio() -> bool:
+	return chefe == null and onda % 5 in [4, 2, 0].slice(0, recreio)
+
+## A mancha pode ser ferida agora, por algo que não atravessa a água.
+func alcancavel(m: Mancha) -> bool:
+	return not m.morta and m.nasce <= 0.0 and not m.molhada
+
+func no_limpo(p: Vector2) -> bool:
+	var i := clampi(int(p.y / Parede.LADO), 0, Parede.ALT - 1) * Parede.LARG + clampi(int(p.x / Parede.LADO), 0, Parede.LARG - 1)
+	return parede.estado[i * 4 + 1] > 1.5
 
 ## Tabela em ordem: vale a primeira linha cujo tipo está na tela, já na onda certa e com o número sorteado abaixo de "ate".
 func _sortear(tabela: Array, n: int, s: float) -> String:
@@ -117,8 +139,11 @@ func criar(tipo: String, p: Vector2) -> Mancha:
 	m.meia = d.meia
 	m.veloz = d.veloz * randf_range(0.85, 1.15)
 	m.cheio = d.vida * dureza * (pow(regras.vida_cresce, maxi(onda, 1) - 1) if not m.firme else 1.0)
-	m.hp = m.cheio
 	m.valor = d.valor
+	if m.inimiga and not m.firme and no_recreio():
+		m.cheio *= regras.recreio.vida
+		m.valor *= regras.recreio.valor
+	m.hp = m.cheio
 	m.limpa = d.limpa
 	m.giro = randf() * TAU
 	m.vgiro = randf_range(-1.6, 1.6)
@@ -215,6 +240,7 @@ func passo(dt: float) -> void:
 	_raios = _raios.filter(func(r: Array) -> bool: return r[2] > 0.0)
 	_textos = _textos.filter(func(t: Array) -> bool: return t[3] > 0.0)
 	_protegido -= dt
+	parada -= dt
 	if ativa:
 		_t_onda += dt
 		if onda == 0 or _t_onda > regras.duracao:
@@ -235,7 +261,8 @@ func passo(dt: float) -> void:
 			continue
 		if ativa:
 			_molhar(m, dt)
-			_mover(m, dt)
+			if parada <= 0.0 or not m.ocupa:
+				_mover(m, dt)
 			_encostar(m)
 	if ativa:
 		_girar_aneis(dt)
@@ -287,7 +314,7 @@ func _mover(m: Mancha, dt: float) -> void:
 			var falta := (m.meia + o.meia) * 1.15 - d.length()
 			if falta > 0.0:
 				m.p += (d.normalized() if d.length() > 0.1 else Vector2.from_angle(randf() * TAU)) * falta * minf(1.0, dt * 5.0)
-	m.p += m.v * dt
+	m.p += m.v * dt * (1.0 - manso if manso > 0.0 and m.fere and m.ocupa and dist < PERTO else 1.0)
 	if m.ocupa:
 		var r := TELA.grow(-m.meia * 0.5)
 		if m.p.x < r.position.x or m.p.x > r.end.x: m.v.x = absf(m.v.x) * (1.0 if m.p.x < r.position.x else -1.0)
@@ -306,7 +333,7 @@ func _encostar(m: Mancha) -> void:
 
 ## Chamado a cada batida, com 0 a 3 dentro do compasso.
 func compasso(tempo: int) -> void:
-	if not ativa:
+	if not ativa or parada > 0.0:
 		return
 	for m in lista.duplicate():
 		if m.nasce <= 0.0:
@@ -330,12 +357,12 @@ func ferir(m: Mancha, dano: float, elo: int) -> void:
 	dano = m.sofrer(dano)
 	if m.encalhe > 0.0:
 		dano *= 2.0
-	if sal > 1.0 and not m.firme:
-		var i := clampi(int(m.p.y / Parede.LADO), 0, Parede.ALT - 1) * Parede.LARG + clampi(int(m.p.x / Parede.LADO), 0, Parede.LARG - 1)
-		if parede.estado[i * 4 + 1] > 1.5:
-			dano *= sal
+	if sal > 1.0 and not m.firme and no_limpo(m.p):
+		dano *= sal
 	m.hp -= dano
 	m.clarao = 1.0
+	if repassa > 0.0 and not _repassando and m.ocupa:
+		_repassar(m, dano * repassa)
 	if m.hp > 0.001 or m.morta:
 		return
 	m.morta = true
@@ -352,6 +379,16 @@ func ferir(m: Mancha, dano: float, elo: int) -> void:
 				continue
 			raio(m.p, o.p)
 			ferir(o, dano * corrente_parte, elo + 1)
+
+## Fila: o que acontece por causa do repasse não é repassado de novo.
+func _repassar(m: Mancha, dano: float) -> void:
+	_repassando = true
+	for o in lista.duplicate():
+		if o != m and o.tipo == m.tipo and alcancavel(o):
+			if _raios.size() < 24:
+				raio(m.p, o.p)
+			ferir(o, dano, 9)
+	_repassando = false
 
 ## Faísca entre duas manchas, só desenho.
 func raio(de: Vector2, para: Vector2) -> void:

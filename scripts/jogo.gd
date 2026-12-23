@@ -7,6 +7,7 @@ const LADO := Parede.LADO
 const MEIA_BASE := 4.5          ## meio lado do quadrado sem upgrades, em blocos
 const FECHO := 0.92            ## quanto precisa estar limpo para o nó acordar
 const BONUS_PISTA := 60
+const EM_MOVIMENTO := 250.0    ## pixels por segundo a partir dos quais o Impulso vale
 const T_PAUSA := 2.0           ## a pintura acende e fica sozinha na tela depois da run
 
 enum { MENU, RUN, SECANDO, FECHANDO, NO, VENCEU, PASSANDO }
@@ -22,6 +23,7 @@ var _pago_golpe := 0.0
 var _t_vaza := 0.0
 var _t_no := 2.2               ## segundos para o nó se dissolver, no tempo da frase musical
 var part: Particulas
+var ferramentas: Ferramentas
 var musica: Musica
 var pincel: Pincel
 var atelie: Atelie
@@ -33,6 +35,7 @@ var solvente := 0.0
 var solvente_cheio := 1.0
 var ganho := 0.0               ## pixels desta run
 var ganho_anil := 0
+var _bagagem := 0.0            ## parte do ganho que veio do upgrade Bagagem, no fim da run
 var _comecou := false          ## o solvente só corre depois do primeiro golpe
 var _meia := 4.5               ## meio lado do quadrado, em blocos
 var _forca := 1.0
@@ -127,6 +130,13 @@ func _ready() -> void:
 	manchas.parede = parede
 	manchas.regras = prog.ondas
 	mundo.add_child(manchas)
+	ferramentas = Ferramentas.new()
+	ferramentas.manchas = manchas
+	ferramentas.prog = prog
+	mundo.add_child(ferramentas)
+	ferramentas.festa.connect(func() -> void:
+		_tremor = maxf(_tremor, 6.0)
+		musica.pista())
 	mare = Mare.new()
 	mundo.add_child(mare)
 	mare.preparar({})
@@ -395,13 +405,14 @@ func _por_quadro() -> void:
 	_aberto = 0.0
 	pincel.visible = false
 	manchas.visible = false
+	ferramentas.parar()
 	_hud.visible = false
 
 # ---------- a run ----------
 
 ## Quem bate mais devagar bate mais forte: o dano por segundo é o do ritmo em que cada quadro foi ajustado.
 func _calibrar_forca() -> void:
-	_forca = prog.efeito("forca") * prog.efeito("pulso") * prog.efeito("mestre") * musica.passo * float(prog.atual().ritmo_ref) / 60.0
+	_forca = prog.efeito("forca") * prog.efeito("pulso") * prog.efeito("mestre") * prog.efeito("poucos") * musica.passo * float(prog.atual().ritmo_ref) / 60.0
 
 func _nova_run() -> void:
 	part.limpar()
@@ -441,7 +452,7 @@ func _nova_run() -> void:
 	manchas.dureza = prog.atual().dureza
 	manchas.tipos = prog.atual().manchas
 	manchas.sal = 1.0 + prog.efeito("sal")
-	manchas.enxame = prog.efeito("enxame") * prog.efeito("nuvem")
+	manchas.enxame = prog.efeito("enxame") * prog.efeito("nuvem") * prog.efeito("salao")
 	manchas.chamariz = roundi(prog.efeito("chamariz"))
 	manchas.pepita = prog.efeito("pepita")
 	manchas.inteira = 1.0 + prog.efeito("demao1")
@@ -452,8 +463,13 @@ func _nova_run() -> void:
 	manchas.pingos = roundi(prog.efeito("pingos")) if prog.niveis.espirro > 0 else 0
 	manchas.pingo_dano = _forca * prog.efeito("pingo2")
 	manchas.pingo_fura = prog.niveis.pingo2 > 0
+	manchas.repassa = prog.efeito("fila")
+	manchas.recreio = roundi(prog.efeito("recreio"))
+	manchas.manso = prog.efeito("colo")
 	manchas.alvo = _pos
 	manchas.comecar()
+	ferramentas.meia = _meia * LADO
+	ferramentas.comecar(_pos)
 	manchas.visible = true
 	atelie.abrir(Atelie.NADA)
 	pincel.visible = true
@@ -504,6 +520,11 @@ func _process(dt: float) -> void:
 	if fase == RUN:
 		_correr_mare(dt)
 	manchas.passo(dt)
+	if fase == RUN:
+		ferramentas.forca = _forca
+		ferramentas.suave = suave
+		ferramentas.luzes = _luzes
+		ferramentas.passo(dt, _pos)
 	match fase:
 		PASSANDO: _deslizar()
 		SECANDO: _parando()
@@ -586,6 +607,7 @@ func _bater(passo: int, cel: Vector2) -> void:
 		_estouros_golpe = 0
 		manchas.soltar_anel(_pos, _forca * prog.efeito("cheia"), 480.0 + 50.0 * prog.niveis.cheia)
 	if fase == RUN:
+		ferramentas.batida(posmod(passo, 4), dano, manchas.no_limpo(_pos))
 		manchas.compasso(posmod(passo, 4))
 
 ## Golpeia com o quadrado e com as luzes. Devolve quantas manchas o quadrado acertou.
@@ -621,9 +643,14 @@ func _estourou(m: Mancha) -> void:
 		return
 	_estouros += 1
 	_estouros_golpe += 1
+	var no_limpo := manchas.no_limpo(m.p)
 	parede.respingar(m.p / LADO, roundi((prog.efeito("respingo") + prog.efeito("poca")) * m.limpa / float(prog.atual().adere)), mare)
 	_estourar(parede.quebrados, m.p / LADO, 0.8)
 	var pago := (m.valor * (20.0 if m.ouro else 1.0) + parede.camadas_golpe * 0.12) * _rende()
+	if ferramentas.vel > EM_MOVIMENTO:
+		pago *= 1.0 + prog.efeito("impulso")
+	if no_limpo:
+		pago *= 1.0 + prog.efeito("manta")
 	if randf() < prog.efeito("dobra"):
 		pago *= 2.0
 		if not m.ouro:
@@ -642,6 +669,10 @@ func _estourou(m: Mancha) -> void:
 			var s := prog.efeito("gotas")
 			solvente = minf(solvente + s, maxf(solvente_cheio, solvente))
 			manchas.texto(m.p, tr("RUN_MAIS_SEGUNDOS") % _virgula(s), Manchas.AGUA)
+			if prog.niveis.benta > 0:
+				var b := prog.efeito("benta") * _rende()
+				ganho += b
+				manchas.texto(m.p + Vector2(0, 40), "+%s" % Progresso.numero(roundf(b)), Manchas.OURO)
 			musica.pista()
 		"mestre":
 			var a := roundi(prog.efeito("veio"))
@@ -657,7 +688,7 @@ func _estourou(m: Mancha) -> void:
 
 ## Quanto cada pixel recolhido rende no quadro atual.
 func _rende() -> float:
-	return float(prog.atual().valor) * prog.efeito("peneira") * prog.efeito("fina")
+	return float(prog.atual().valor) * prog.efeito("peneira") * prog.efeito("fina") * prog.efeito("poucos")
 
 func _tocou(m: Mancha) -> void:
 	if fase != RUN:
@@ -772,6 +803,8 @@ func _acabou_solvente() -> void:
 func _encerrar() -> float:
 	var f := prog.ficha()
 	var p := parede.progresso()
+	_bagagem = roundf(ganho * prog.efeito("bagagem") * manchas.onda)
+	ganho += _bagagem
 	f.runs += 1
 	f.segundos += _t_run
 	f.onda = maxi(f.onda, manchas.onda)
@@ -795,6 +828,8 @@ func _secou() -> void:
 	var s := (tr("RESUMO_RECORDE") if manchas.onda > antes and antes > 0 else tr("RESUMO")) % [manchas.onda, _estouros, Progresso.numero(roundf(ganho))]
 	if ganho_anil > 0:
 		s += tr("RESUMO_ANIL") % ganho_anil
+	if _bagagem > 0.0:
+		s += tr("RESUMO_BAGAGEM") % Progresso.numero(_bagagem)
 	atelie.resumo = s
 	prog.salvar()
 	musica.secou()
@@ -810,6 +845,7 @@ func _secou() -> void:
 func _soltar_manchas() -> void:
 	manchas.parar()
 	manchas.visible = false
+	ferramentas.parar()
 	mare.recolher()
 	musica.mar(0.0)
 	pincel.visible = false
