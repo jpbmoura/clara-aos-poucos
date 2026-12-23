@@ -14,11 +14,15 @@ h=lambda s:tuple(int(s[i:i+2],16) for i in(1,3,5))
 AZUL=("#0b1220","#24427a","#4a7cc0","#b4d6f6"); NOITE=("#060b16","#1a3468","#3767a8","#9ccbf6")
 T=dict(comum=(5.6,3,AZUL),borrao=(9.8,2,AZUL),farpa=(6.4,16,("#24304a","#7f9fc8","#d6e8f8","#ffffff")),verniz=(7.4,2,("#3a1d12","#a3591d","#eba63c","#ffdf9a")),gota=(4.4,1,("#0c3540","#1f9a98","#6fe8d8","#dcfff8")),
  mestre=(11.4,1,("#1b0d33","#512a8c","#9a70e0","#dfcaff")),gemea=(6.2,2,("#2a1030","#7d3a86","#c983cf","#f6d2f4")),ouro=(5.6,2,("#4a2c10","#c98a24","#ffd05c","#fff3c4")),pingo=(2.6,1,("#1c3a68","#6fa8ff","#cfe4ff","#eef6ff")),
- no_1=(23,1,NOITE),no_2=(23,1,NOITE),no_3=(23,1,NOITE),no_4=(17.4,2,NOITE))
-VEIO=dict(no_1="#e3ad3c",no_2="#e6dcc4",no_3="#3fc4b8",no_4="#e2958f",mestre="#c4a4ff",borrao="#4a7cc0")      # nos nós, a cor da tinta do quadro
+ balanco=(7.4,3,("#0f2a1c","#2f7040","#7cc060","#dff5c4")),
+ no_1=(23,1,NOITE),no_2=(23,1,NOITE),no_3=(23,1,NOITE),no_4=(17.4,2,NOITE),no_5=(21.5,3,NOITE))
+VEIO=dict(no_1="#e3ad3c",no_2="#e6dcc4",no_3="#3fc4b8",no_4="#e2958f",no_5="#8fc46a",mestre="#c4a4ff",borrao="#4a7cc0")      # nos nós, a cor da tinta do quadro
+PENDE=('balanco','no_5')
 def corpo(tipo,r,var,fase,yy,xx):
     """devolve máscara, distância ao centro (1 na borda) e o rascunho usado para os veios"""
-    rs=np.random.RandomState(sum(map(ord,tipo))*7+var*13); t=fase/FASES*2*math.pi; a=np.arctan2(yy,xx); f=rs.uniform(0,6.28,8)
+    if tipo in PENDE: xx=xx+(var-1)*.42*yy; semente=0                            # variantes: indo para a esquerda, parada, indo para a direita
+    else: semente=var
+    rs=np.random.RandomState(sum(map(ord,tipo))*7+semente*13); t=fase/FASES*2*math.pi; a=np.arctan2(yy,xx); f=rs.uniform(0,6.28,8)
     w=1+.12*np.sin(3*a+f[0]+.35*math.sin(t))+.08*np.sin(5*a+f[1]+.5*math.cos(t))+.045*np.sin(8*a+f[2]+.6*math.sin(t+1))
     if tipo=='farpa':
         an=var/16*2*math.pi; u,v=xx*math.cos(an)+yy*math.sin(an),-xx*math.sin(an)+yy*math.cos(an); k=1+.08*math.sin(t)
@@ -34,7 +38,7 @@ def corpo(tipo,r,var,fase,yy,xx):
     d=np.hypot(xx,yy)/(r*w)
     if tipo=='no_4':                                                             # metades: o lado de dentro é um rasgo
         corte=r*.42+1.6*np.sin(yy*.9+f[4]); d=np.maximum(d,1+(-lado*xx-corte)/r*2.2)
-    m=d<=1; n=dict(no_1=3,no_2=6,no_3=3,no_4=3).get(tipo,max(1,int(r//5)))
+    m=d<=1; n=dict(no_1=3,no_2=6,no_3=3,no_4=3,no_5=4,balanco=2).get(tipo,max(1,int(r//5)))
     for i in range(n):                                                           # escorridos
         px=(-.72+1.44*(i+.5)/n)*r*.95+rs.uniform(-1,1) if n>2 else rs.uniform(-.6,.6)*r
         if tipo=='no_4' and -lado*px>r*.3: continue
@@ -45,12 +49,13 @@ def corpo(tipo,r,var,fase,yy,xx):
         if tipo=='no_4' and -lado*math.cos(b)>.3: continue
         e=np.hypot(xx-q*math.cos(b),yy-q*math.sin(b))<s; d=np.where(e&~m,.9,d); m|=e
     return m,d,f
-def veios(tipo,r,xx,yy,d,fase):
+def veios(tipo,r,xx,yy,d,fase,var=0):
     t=fase/FASES*2*math.pi
     if tipo=='no_1': return (abs(np.hypot(xx+r*.27,yy)-r*.40)<.95)|(abs(np.hypot(xx-r*.27,yy)-r*.40)<.95)
     if tipo=='no_2': return ((np.round(xx)%8==0)&(yy>-r*.35)&(d<.8))|((abs(yy+r*.38)<.9)&(d<.8))
     if tipo=='no_3': return (np.abs((yy+2.2*np.sin(xx*.42+t))%9-4.5)<.7)&(d<.82)
     if tipo=='no_4': return (np.abs(np.hypot(xx,yy+r*.1)%6.2-3)<.6)&(d<.8)
+    if tipo=='no_5': u=xx+(var-1)*.42*yy; return ((abs(abs(u)-r*.44)<.6)&(yy<r*.34)&(d<.84))|((abs(yy-r*.34)<1.2)&(abs(u)<r*.6))      # cordas e tábua
     if tipo in VEIO: return (np.sin((xx*.55+yy*1.1)*9/r+1)>.92)&(d<.78)
     return np.zeros_like(d,bool)
 def folha(tipo):
@@ -61,7 +66,7 @@ def folha(tipo):
         for fase in range(FASES):
             m,d,f=corpo(tipo,r,v,fase,yy,xx); e=np.pad(m,1); viz=lambda op:op(op(e[:-2,1:-1],e[2:,1:-1]),op(e[1:-1,:-2],e[1:-1,2:])); dentro=viz(np.logical_and); fora=viz(np.logical_or)&~m
             assert not(m[0].any() or m[-1].any() or m[:,0].any() or m[:,-1].any()),(tipo,'não cabe na célula')
-            ve=veios(tipo,r,xx,yy,d,fase); g=np.hypot(xx+r*.34,yy+r*.36)/(r*.36)
+            ve=veios(tipo,r,xx,yy,d,fase,v); g=np.hypot(xx+r*.34,yy+r*.36)/(r*.36)
             for k in range(VIDA+2):
                 q=np.zeros((lado,lado),np.uint8)
                 if k<VIDA:

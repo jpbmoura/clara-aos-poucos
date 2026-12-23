@@ -11,6 +11,7 @@ const CLARAO := 5
 const CONTORNO := 6
 const FASES := 4
 const RITMO := 5.0             ## fases do balanço por segundo
+const PARADO := 60.0          ## abaixo desta velocidade, o pêndulo está na ponta do arco
 const ESCURO := Color(0.02, 0.02, 0.03)
 
 var quadro := 1                ## escolhe o desenho do nó
@@ -72,6 +73,8 @@ func _variante(m: Mancha, folha: Texture2D) -> int:
 	var n := folha.get_width() * LINHAS / folha.get_height() / FASES
 	if m.tipo == "farpa":
 		return posmod(roundi((m.angulo() - PI / 4.0) / TAU * n), n)
+	if m.tipo == "balanco" or m.firme and quadro == 5:      # a tinta fica para trás do balanço
+		return 1 if absf(m.v.x) < PARADO else (0 if m.v.x < 0.0 else 2)
 	if m.firme and m.par:
 		return 0 if m.p.x < m.par.p.x else 1      # as metades ficam com o rasgo para dentro
 	return int(absf(m.vgiro) * 1000.0) % n
