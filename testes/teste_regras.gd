@@ -32,6 +32,7 @@ func _init() -> void:
 	_pares()
 	_segunda_metade()
 	_balanco()
+	_controle()
 	_no()
 	quit(1 if _falhas > 0 else 0)
 
@@ -124,6 +125,12 @@ func _segunda_metade() -> void:
 		if m.passo(b, 0.0):
 			subidas.append(b)
 	_confere("ferido, o nó de A Praia apressa a maré na virada do ciclo", subidas == [6.0, 22.0, 36.5, 48.5, 60.5, 72.5], str(subidas))
+
+func _controle() -> void:
+	_confere("alavanca solta não move o pincel", Controle.curva(Vector2(0.1, -0.1)) == Vector2.ZERO)
+	_confere("alavanca no fim anda na velocidade cheia, também na diagonal", is_equal_approx(Controle.curva(Vector2(0, 1)).length(), 1.0)
+		and is_equal_approx(Controle.curva(Vector2(1, 1)).length(), 1.0))
+	_confere("meia alavanca é mais fina", Controle.curva(Vector2(0.5, 0)).x < 0.4 and Controle.curva(Vector2(0.5, 0)).x > 0.1)
 
 func _balanco() -> void:
 	j.prog.zerar()

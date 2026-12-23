@@ -572,6 +572,8 @@ func _process(dt: float) -> void:
 	_t_sim += dt
 	if _demo:
 		_robo(dt)
+	elif fase == RUN:
+		_pos = (_pos + Controle.passo(dt)).clamp(Vector2.ZERO, parede.size)
 	elif atelie.tela != Atelie.NADA:
 		var passo_dir := _direcional.repetir(dt)
 		if passo_dir:
