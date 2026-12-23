@@ -37,6 +37,7 @@ func _init() -> void:
 	_rodas()
 	_trens()
 	_abrigos()
+	_pano()
 	_controle()
 	_no()
 	quit(1 if _falhas > 0 else 0)
@@ -315,6 +316,41 @@ func _abrigos() -> void:
 	campo._mover(c, DT)
 	_confere("e depois se fecha", c.fechada)
 
+func _pano() -> void:
+	_abrir("colo1")
+	_confere("só O Ateliê tem pano", not j.pano.ativo)
+	_abrir("atelie3")
+	var campo: Manchas = j.manchas
+	var pano: Pano = j.pano
+	var meio := Vector2(pano.centro, 500)
+	campo.alvo = Vector2(meio.x, 900)
+	_confere("o pano esconde o que está longe do pincel", pano.ativo and pano.esconde(meio) and not pano.esconde(campo.alvo + Vector2(20, 0)))
+	_confere("e só o que está embaixo dele", not pano.esconde(Vector2(meio.x + pano.largura * 0.5 + 10.0, 500)))
+	for k in 4:
+		pano.compasso(0)
+	for k in roundi(4.0 / DT):
+		pano.passo(DT)
+	_confere("depois de alguns compassos, muda de lugar", absf(pano.centro - meio.x) > 200.0)
+	j._acordar_no()
+	var c := campo.chefe
+	c.nasce = 0.0
+	var fora := 0
+	for k in roundi(20.0 / DT):
+		if k % 90 == 0:
+			pano.compasso(0)
+		pano.passo(DT)
+		c.idade += DT
+		campo._mover(c, DT)
+		if k > 120 and not pano.cobre(c.p):
+			fora += 1
+	_confere("o nó de O Ateliê anda sob o pano", fora < 100, "%d quadros fora" % fora)
+	c.hp = c.cheio * 0.4
+	for k in roundi(4.0 / DT):
+		pano.passo(DT)
+	_confere("na segunda metade, o pano cobre metade da tela", is_equal_approx(pano.largura, 960.0))
+	pano.cair()
+	_confere("vencido o nó, o pano cai", not pano.ativo and not pano.esconde(c.p))
+
 func _controle() -> void:
 	_confere("alavanca solta não move o pincel", Controle.curva(Vector2(0.1, -0.1)) == Vector2.ZERO)
 	_confere("alavanca no fim anda na velocidade cheia, também na diagonal", is_equal_approx(Controle.curva(Vector2(0, 1)).length(), 1.0)
@@ -361,7 +397,7 @@ func _no() -> void:
 	verniz.cheio = 1e6
 	j.manchas.ferir(verniz, 1e7, 0)
 	_confere("a descarga do verniz não acaba com o nó", chefe.hp > chefe.cheio * 0.9, "resta %.2f" % (chefe.hp / chefe.cheio))
-	for id: String in ["casamento", "batizado2", "quintal3", "escola3", "baile3", "estacao4", "colo3"]:
+	for id: String in ["casamento", "batizado2", "quintal3", "escola3", "baile3", "estacao4", "colo3", "atelie3"]:
 		j.prog.zerar()
 		_abrir(id)
 		j._acordar_no()

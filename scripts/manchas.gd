@@ -30,6 +30,7 @@ var lista: Array[Mancha] = []
 var regras: Dictionary         ## dados/ondas.json
 var parede: Parede
 var mare: Mare
+var pano: Pano
 var onda := 0
 var dureza := 1.0
 var tipos: Array = []          ## tipos que esta tela sorteia, além da comum; ver dados/quadros.json

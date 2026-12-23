@@ -1,7 +1,7 @@
 #!/bin/sh
 # Confere o jogo antes de entregar. Uso: conferir.sh <godot> [rapido|completo|exportar] [--gravar]
 #   rapido    importa, passa o gdlint e roda os testes de save, de textos, dos idiomas, de upgrades, de regras, das telas e de música (alguns segundos)
-#   completo  o mesmo, mais quatro partidas inteiras simuladas (hoje, perto de dez minutos), comparadas com testes/referencia
+#   completo  o mesmo, mais quatro partidas inteiras simuladas (hoje, uns vinte e cinco minutos), comparadas com testes/referencia
 #   exportar  o completo, mais as versões de Windows, macOS e web em saida/
 #   --gravar  troca a referência pelas partidas de agora; use só quando a mudança de ritmo é a intenção
 # Nada disto toca no progresso salvo do jogador.

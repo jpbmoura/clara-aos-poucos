@@ -330,7 +330,6 @@
   "refrao": {"nome": "Refrain", "texto": "Each note comes back and strikes again.", "unidade": "{} note|{} notes"},
   "manta": {"nome": "Blanket", "texto": "Bursting stains over clean paint yields more.", "unidade": "{}% over clean paint"},
   "obra": {"nome": "The Whole Work", "texto": "Light, swell, candle, pendulum, chalk, partner, train and song all strike together.", "unidade": "{} time every 4 bars"},
-  "poucos": {"nome": "Little by Little", "texto": "Everything gets a little better, until the last painting.", "unidade": "{}% to everything"},
-  "fita": {"nome": "The Last Paint", "texto": "It gives no strength at all. It is kept.", "unidade": ""}
+  "poucos": {"nome": "Little by Little", "texto": "Everything gets a little better, until the last painting.", "unidade": "{}% to everything"}
  }
 }
