@@ -34,14 +34,13 @@ var _pulo := {}                ## id: força do salto de compra
 var _nega := 0.0               ## treme quando não dá para comprar
 var _gotas: Array = []         ## [pos, vel, vida, cor]
 var _potes := {}
-var _fundo: ImageTexture
+var _fundo: Texture2D = load("res://arte/bancada.png")
 var _fonte: Font = load("res://fontes/Jersey15-Regular.ttf")
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	clip_contents = true
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_fundo = _pintar_mesa()
 
 ## Prepara a árvore para ser mostrada. Os potes novos desde a última visita nascem na tela.
 func abrir() -> void:
@@ -201,7 +200,7 @@ func _cor(u: Dictionary) -> Color:
 	return Color("c4683f")
 
 func _draw() -> void:
-	draw_texture_rect(_fundo, Rect2(Vector2.ZERO, Vector2(_fundo.get_size()) * 4.0), false)
+	draw_texture_rect_region(_fundo, Rect2(Vector2.ZERO, size), Rect2(position / 4.0, size / 4.0))
 	for u in prog.upgrades:
 		_fio(u)
 	for u in prog.upgrades:
@@ -297,6 +296,8 @@ func _figura(u: Dictionary, s: String) -> Texture2D:
 	_disco(im, r, Color("4d2c2e") if somb else Color("8a6652") if fechado else PAPEL)
 	_disco(im, r - 2.0, Color("3a2027") if somb else Color("5e4038") if fechado else Color("a98f72"))
 	_disco(im, r - 3.0, cor if vivo else Color("33191f") if somb else Color("452a2c"))
+	if not somb:
+		_luz_na_borda(im, r)
 	if vivo:
 		for q: Array in [[9, 5, 6, cor.lightened(0.28)], [7, 6, 3, cor.lightened(0.28)], [12, 22, 7, cor.darkened(0.25)], [17, 21, 3, cor.darkened(0.25)]]:
 			im.fill_rect(Rect2i(q[0], q[1], q[2], 1), q[3])
@@ -320,28 +321,18 @@ func _figura(u: Dictionary, s: String) -> Texture2D:
 	_potes[chave] = ImageTexture.create_from_image(im)
 	return _potes[chave]
 
+## A luz vem do alto, à esquerda: clareia esse lado da boca do pote e escurece o outro.
+func _luz_na_borda(im: Image, r: float) -> void:
+	for y in LADO_POTE:
+		for x in LADO_POTE:
+			var v := Vector2(x - 13.5, y - 13.5)
+			var lado := v.normalized().dot(Vector2(-0.6, -0.8))
+			if v.length() > r - 2.0 and v.length() <= r and absf(lado) > 0.55:
+				var c := im.get_pixel(x, y)
+				im.set_pixel(x, y, c.lightened(0.55) if lado > 0.0 else c.darkened(0.28))
+
 func _disco(im: Image, r: float, cor: Color, fora := Vector2.ZERO) -> void:
 	for y in LADO_POTE:
 		for x in LADO_POTE:
 			if Vector2(x - 13.5, y - 13.5).distance_to(fora) <= r:
 				im.set_pixel(x, y, cor)
-
-## Tábuas escuras com a luz da luminária no meio, em pontilhado.
-func _pintar_mesa() -> ImageTexture:
-	var l := ceili(size.x / 4.0)
-	var h := ceili(size.y / 4.0)
-	var im := Image.create_empty(l, h, false, Image.FORMAT_RGB8)
-	var trama := [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
-	var tons := [BREU, MESA, TABUA, Color("693b31"), Color("744334")]
-	for y in h:
-		for x in l:
-			var k: float = maxf(0.0, 1.0 - Vector2((x - l * 0.5) * 0.75, y - h * 0.45).length() / 190.0) * 3.0 + 0.7 + trama[(y & 3) * 4 + (x & 3)] / 16.0
-			im.set_pixel(x, y, tons[0] if y % 44 == 0 else tons[mini(4, int(k))])
-	var acaso := RandomNumberGenerator.new()
-	acaso.seed = 7
-	for i in 90:
-		var x := acaso.randi() % l
-		var y := acaso.randi() % h
-		for k in mini(acaso.randi_range(8, 48), l - x):
-			im.set_pixel(x + k, y, im.get_pixel(x + k, y).darkened(0.2))
-	return ImageTexture.create_from_image(im)

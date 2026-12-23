@@ -46,6 +46,8 @@ var creditos := Creditos.new()
 var parede_casa := ParedeCasa.new()
 var _aberta: Tela              ## a tela de scripts/telas/ que está na frente
 var _cortina := ColorRect.new()
+var _fundo: Texture2D = load("res://arte/bancada.png")
+var _folha: Texture2D = load("res://arte/bilhete.png")
 var _fonte: Font = load("res://fontes/Jersey15-Regular.ttf")
 
 func _ready() -> void:
@@ -237,7 +239,10 @@ func _paragrafo(s: String, x: float, y: float, larg: float, tam: int, cor := CRE
 
 func _botao(r: Rect2, s: String, cor := OURO) -> void:
 	var em := r.has_point(get_local_mouse_position())
+	draw_rect(Rect2(r.position + Vector2(0, 6), r.size), FUNDO)
 	draw_rect(r, cor if em else cor.darkened(0.12))
+	draw_rect(Rect2(r.position, Vector2(r.size.x, 4)), cor.lightened(0.45))
+	draw_rect(Rect2(r.position + Vector2(0, r.size.y - 6), Vector2(r.size.x, 6)), cor.darkened(0.35))
 	_txt(s, r.position.x, r.position.y + r.size.y * 0.5 + 15, 44, FUNDO, r.size.x, HORIZONTAL_ALIGNMENT_CENTER)
 
 func _draw() -> void:
@@ -251,7 +256,7 @@ func _entrada() -> void:
 	_txt(tr("ENTRADA_SOM"), 0, 630, 40, CINZA, 1920, HORIZONTAL_ALIGNMENT_CENTER)
 
 func _loja() -> void:
-	draw_rect(Rect2(0, 0, 1920, 1080), Bancada.BREU)
+	draw_texture_rect(_fundo, Rect2(0, 0, 1920, 1080), false)
 	var q := prog.atual()
 	var f := prog.ficha()
 	# em cima: as três moedas
@@ -264,26 +269,23 @@ func _loja() -> void:
 		draw_circle(Vector2(846, 42), 17, cor)
 		_txt((tr("MOEDA_TINTA_1") if prog.tinta == 1 else tr("MOEDA_TINTA_N")) % prog.tinta, 880, 62, 54, cor.lightened(0.15))
 	# direita, no alto: o quadro como está agora
-	draw_rect(Rect2(FICHA, 0, 620, 1080), Bancada.MESA)
-	draw_rect(Rect2(FICHA, 0, 6, 1080), Bancada.BREU)
 	_txt("%s, %s" % [q.nome, q.ano], XF, 56, 48)
 	if q.tela[1] > 1:
 		_txt(tr("BANCADA_TELA") % [q.tela[0], q.tela[1]], XF, 54, 30, Bancada.AREIA, LF, HORIZONTAL_ALIGNMENT_RIGHT)
 	var r := Rect2(XF, 74, LF, 310.5)
-	draw_rect(r.grow(6), Color("8a5a35"))
 	draw_texture_rect(parede.retrato, r, false)
 	# barra: o que já estava limpo e, em dourado, o que esta run limpou
 	var novo: float = lerpf(fracao_antes, f.limpo, smoothstep(0.2, 1.0, idade))
-	draw_rect(Rect2(XF, 400, LF, 14), Bancada.BREU)
-	draw_rect(Rect2(XF, 400, LF * novo, 14), OURO)
-	draw_rect(Rect2(XF, 400, LF * fracao_antes, 14), CREME.darkened(0.25))
+	draw_rect(Rect2(XF, 404, LF, 12), Bancada.TABUA)
+	draw_rect(Rect2(XF, 404, LF * novo, 12), OURO)
+	draw_rect(Rect2(XF, 404, LF * fracao_antes, 12), CREME.darkened(0.25))
 	var dif := floori(f.limpo * 100.0) - floori(fracao_antes * 100.0)
 	_txt(tr("BANCADA_LIMPO") % floori(f.limpo * 100.0) + ("  (+%d)" % dif if dif > 0 else ""), XF, 446, 30)
 	_txt(tr("BANCADA_RUN") % [f.runs, f.onda] if f.runs > 0 else "", XF, 446, 30, Bancada.AREIA, LF, HORIZONTAL_ALIGNMENT_RIGHT)
 	_txt(resumo if not f.no else tr("BANCADA_NO"), XF, 482, 28, OURO if not f.no else Bancada.ANIL, LF)
 	for i in q.pistas.size():
 		var achou: bool = i in f.pistas
-		draw_rect(Rect2(XF, 502 + i * 30, 18, 18), AGUA if achou else Bancada.BREU)
+		draw_rect(Rect2(XF, 502 + i * 30, 18, 18), AGUA if achou else Bancada.TABUA)
 		_txt(q.pistas[i].nome if achou else tr("BANCADA_PISTA"), XF + 30, 520 + i * 30, 26, (AGUA if i in pistas_novas else CREME) if achou else Bancada.AREIA)
 	_ficha()
 	var comeca := tr("BOTAO_CONTINUAR") if f.runs > 0 else (tr("BOTAO_COMECAR_TELA") if q.tela[1] > 1 else tr("BOTAO_COMECAR_QUADRO"))
@@ -291,9 +293,7 @@ func _loja() -> void:
 	_txt(_com_tecla(tr("BOTAO_MENU"), "Esc", "B", tr("BOTAO_CIRCULO")), XF, 1062, 28, CREME if botao_menu().has_point(get_local_mouse_position()) else Bancada.AREIA, LF, HORIZONTAL_ALIGNMENT_CENTER)
 
 func _bilhete() -> void:
-	var r := Rect2(70, 884, 1160, 164)
-	_papel.draw_rect(Rect2(r.position + Vector2(8, 10), r.size), Color(Bancada.BREU, 0.6))
-	_papel.draw_rect(r, Color("f3e6cb"))
+	_papel.draw_texture_rect(_folha, Rect2(Vector2(68, 884), _folha.get_size() * 4.0), false)
 	_papel.draw_string(_fonte, Vector2(100, 926), tr("BILHETE_TITULO"), HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color("9c4323"))
 	_papel.draw_multiline_string(_fonte, Vector2(100, 966), carta, HORIZONTAL_ALIGNMENT_LEFT, 1100, 34, -1, Color("3a2430"))
 
@@ -302,7 +302,6 @@ func _ficha() -> void:
 	var u := prog.u(bancada.sel)
 	var s := prog.estado(u)
 	var n: int = prog.niveis[u.id]
-	draw_rect(Rect2(XF, 602, LF, 4), Bancada.TABUA)
 	var pai: String = prog.u(u.pai).nome if u.pai != "" else ""
 	if s == "sombra":
 		_txt(tr("POTE_SOMBRA"), XF, 654, 44, Bancada.AREIA)
@@ -319,7 +318,7 @@ func _ficha() -> void:
 	_txt(ramo, XF, 686, 26, Bancada.AREIA)
 	_paragrafo(u.texto, XF, 722, LF, 30)
 	for i in int(u.max):
-		draw_rect(Rect2(XF + i * 20, 772 + 0, 15, 15), cor if i < n else Bancada.BREU)
+		draw_rect(Rect2(XF + i * 20, 772 + 0, 15, 15), cor if i < n else Bancada.TABUA)
 	_txt(prog.descreve(u.id, maxi(1, n)) if u.max == 1 or prog.no_teto(u) else "%s > %s" % [prog.descreve(u.id, n), prog.descreve(u.id, n + 1)], XF, 822, 32, CREME)
 	var b := _bt_comprar()
 	if prog.pode(u):
