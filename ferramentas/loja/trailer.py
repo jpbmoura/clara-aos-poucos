@@ -11,7 +11,8 @@ COMP = 0.7531760204081632 * 4 * FPS                 # quadros por compasso da m�
 FRASES = {                                          # palavras do "Sobre este jogo", que Jota aprovou; sem explicar controles nem o que se descobre jogando
     'pt': dict(manchas='Estoure as manchas.', limpo='O que você limpou continua limpo.', pixels='Junte pixels e compre upgrades.', dez='Dez quadros, uma família.', quem='Quem é Clara?'),
     'en': dict(manchas='Pop the stains.', limpo='What you clean stays clean.', pixels='Collect pixels. Buy upgrades.', dez='Ten paintings, one family.', quem='Who is Clara?'),
-    'es': dict(manchas='Revienta las manchas.', limpo='Lo que limpias sigue limpio.', pixels='Junta píxeles y compra mejoras.', dez='Diez cuadros, una familia.', quem='¿Quién es Clara?'),
+    'es': dict(manchas='Revienta las manchas.', limpo='Lo que limpias queda limpio.', pixels='Junta píxeles y compra mejoras.', dez='Diez cuadros, una familia.', quem='¿Quién es Clara?'),
+    'zh': dict(manchas='打破污渍。', limpo='擦干净的，不会再脏。', pixels='收集像素，购买升级。', dez='十幅画，一家人。', quem='Clara 是谁？'),
 }
 # (captura, compasso ou quadro de onde parte, quantos compassos, frase, quando a frase entra e sai em compassos)
 ROTEIRO = [
@@ -37,16 +38,17 @@ def inicio(cap, r):
     m = marcas(cap, r[0]); return m[0] + round(r[1] * COMP) if r[1] % 1 else m[int(r[1])]
 def corre(*a): subprocess.run(['ffmpeg', '-v', 'error', '-y', *map(str, a)], check=True)
 
-def legenda(texto, k=3, larg=W):
+def legenda(texto, k=3):
     """frase sobre uma faixa de blocos sujos, como a parede"""
-    a = amplia(apara(linha(texto, CREME)), k); h, w = a.shape[:2]; b = 18
+    chines = any(ord(c) > 0x2E80 for c in texto)        # a fonte do jogo não tem ideogramas
+    a = amplia(apara(linha(texto, CREME, RAIZ / 'fontes/FusionPixel12-SC.woff2', 12) if chines else linha(texto, CREME)), 5 if chines else k); h, w = a.shape[:2]; b = 18
     pw, ph = -(-(w + 60) // b) * b, -(-(h + 44) // b) * b; p = np.zeros((ph, pw, 4), np.uint8); p[...] = (22, 19, 27, 235)
     p[::b], p[:, ::b] = (9, 8, 12, 235), (9, 8, 12, 235); y, x = (ph - h) // 2, (pw - w) // 2; s = p[y:y + h, x:x + w]; s[:] = np.where(a[..., 3:] > 0, a, s)
     return Image.fromarray(p)
 
 def cartao(quadro):
     """o cartão final, sem e com o nome do jogo: a pintura ainda azul, com a sujeira da parede à esquerda. O título é o inglês em todas as línguas (Jota)"""
-    p = np.array(Image.fromarray(quadro).crop((96, 53, 1824, 1025)).resize((W, H), 0)); a = np.zeros_like(p); a[:, 430:] = p[:, :W - 430]; b = 24
+    p = np.array(Image.fromarray(quadro).crop((96, 54, 1824, 1026)).resize((W, H), 0)); a = np.zeros_like(p); a[:, 430:] = p[:, :W - 430]; b = 24
     o = np.random.RandomState(5).rand(-(-H // b), 1) * 7 + np.random.RandomState(6).rand(-(-H // b), W // b) * 4 + np.arange(W // b)[None]
     m = (o < 46).repeat(b, 0).repeat(b, 1)[:H]; g = np.full_like(p, (30, 28, 38)); g[::b], g[:, ::b] = (14, 13, 19), (14, 13, 19); a[m] = g[m]
     l = logo_ate('en', 14, 8, W * .47); c = a.copy(); y = (H - l.shape[0]) // 2; s = c[y:y + l.shape[0], 60:60 + l.shape[1]]; s[:] = np.where(l[..., 3:] > 0, l[..., :3], s)
