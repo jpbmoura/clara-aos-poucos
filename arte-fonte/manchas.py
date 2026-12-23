@@ -15,8 +15,9 @@ AZUL=("#0b1220","#24427a","#4a7cc0","#b4d6f6"); NOITE=("#060b16","#1a3468","#376
 T=dict(comum=(5.6,3,AZUL),borrao=(9.8,2,AZUL),farpa=(6.4,16,("#24304a","#7f9fc8","#d6e8f8","#ffffff")),verniz=(7.4,2,("#3a1d12","#a3591d","#eba63c","#ffdf9a")),gota=(4.4,1,("#0c3540","#1f9a98","#6fe8d8","#dcfff8")),
  mestre=(11.4,1,("#1b0d33","#512a8c","#9a70e0","#dfcaff")),gemea=(6.2,2,("#2a1030","#7d3a86","#c983cf","#f6d2f4")),ouro=(5.6,2,("#4a2c10","#c98a24","#ffd05c","#fff3c4")),pingo=(2.6,1,("#1c3a68","#6fa8ff","#cfe4ff","#eef6ff")),
  balanco=(7.4,3,("#0f2a1c","#2f7040","#7cc060","#dff5c4")),
- no_1=(23,1,NOITE),no_2=(23,1,NOITE),no_3=(23,1,NOITE),no_4=(17.4,2,NOITE),no_5=(21.5,3,NOITE))
-VEIO=dict(no_1="#e3ad3c",no_2="#e6dcc4",no_3="#3fc4b8",no_4="#e2958f",no_5="#8fc46a",mestre="#c4a4ff",borrao="#4a7cc0")      # nos nós, a cor da tinta do quadro
+ fila=(6.2,4,("#2b2a2e","#8d8672","#d9d1b4","#fffbe8")),
+ no_1=(23,1,NOITE),no_2=(23,1,NOITE),no_3=(23,1,NOITE),no_4=(17.4,2,NOITE),no_5=(21.5,3,NOITE),no_6=(20.6,1,NOITE))
+VEIO=dict(no_1="#e3ad3c",no_2="#e6dcc4",no_3="#3fc4b8",no_4="#e2958f",no_5="#8fc46a",no_6="#dba45a",mestre="#c4a4ff",borrao="#4a7cc0")      # nos nós, a cor da tinta do quadro
 PENDE=('balanco','no_5')
 def corpo(tipo,r,var,fase,yy,xx):
     """devolve máscara, distância ao centro (1 na borda) e o rascunho usado para os veios"""
@@ -38,13 +39,20 @@ def corpo(tipo,r,var,fase,yy,xx):
     d=np.hypot(xx,yy)/(r*w)
     if tipo=='no_4':                                                             # metades: o lado de dentro é um rasgo
         corte=r*.42+1.6*np.sin(yy*.9+f[4]); d=np.maximum(d,1+(-lado*xx-corte)/r*2.2)
-    m=d<=1; n=dict(no_1=3,no_2=6,no_3=3,no_4=3,no_5=4,balanco=2).get(tipo,max(1,int(r//5)))
+    if tipo=='fila':                                                             # papel: líder em estrela, meio redonda, última dentro de um anel, solta espichada
+        if var==0: d=np.hypot(xx,yy)/(r*(1.12+.40*np.cos(5*(a+math.pi/2)+.25*math.sin(t))))
+        if var==1: d=np.hypot(xx,yy)/(r*.86*(1+.05*math.sin(t)))
+        if var==2: q=np.hypot(xx,yy)/r; k=1.36+.05*math.sin(t); d=np.where(q<.80,q/.80,1+np.maximum(abs(q-k)-.19,-.15))
+        if var==3: d=np.hypot(xx*(.80+.1*math.sin(t)),yy*(1.35-.1*math.sin(t)))/(r*w)
+    m=d<=1
+    if tipo=='fila' and var==2: m=(q<=.80)|(abs(q-k)<=.19); d=np.where(q<=.80,d,.9)
+    n=dict(no_1=3,no_2=6,no_3=3,no_4=3,no_5=4,no_6=5,balanco=2,fila=(0,1,0,3)[var]).get(tipo,max(1,int(r//5)))
     for i in range(n):                                                           # escorridos
-        px=(-.72+1.44*(i+.5)/n)*r*.95+rs.uniform(-1,1) if n>2 else rs.uniform(-.6,.6)*r
+        px=(-.72+1.44*(i+.5)/n)*r*.95+rs.uniform(-1,1) if n>2 else (0 if tipo=='fila' else rs.uniform(-.6,.6)*r)
         if tipo=='no_4' and -lado*px>r*.3: continue
         L=r*rs.uniform(*((1.15,1.5) if tipo=='no_2' else (.95,1.3)))+max(1,r*.07)*math.sin(t+i*1.7); lw=.8+r/17
         e=((abs(xx-px)<lw)&(yy>0)&(yy<L))|(np.hypot(xx-px,yy-L)<lw+.75); d=np.where(e&~m,.9,d); m|=e
-    for i in range(max(2,int(r//5))):                                            # respingos soltos
+    for i in range(0 if tipo=='fila' and var<3 else max(2,int(r//5))):                                            # respingos soltos
         b=rs.uniform(0,6.28); q=r*(rs.uniform(1.3,1.45)+.06*math.sin(t+i*2)); s=rs.uniform(.75,1.05+r/18)
         if tipo=='no_4' and -lado*math.cos(b)>.3: continue
         e=np.hypot(xx-q*math.cos(b),yy-q*math.sin(b))<s; d=np.where(e&~m,.9,d); m|=e
@@ -56,6 +64,7 @@ def veios(tipo,r,xx,yy,d,fase,var=0):
     if tipo=='no_3': return (np.abs((yy+2.2*np.sin(xx*.42+t))%9-4.5)<.7)&(d<.82)
     if tipo=='no_4': return (np.abs(np.hypot(xx,yy+r*.1)%6.2-3)<.6)&(d<.8)
     if tipo=='no_5': u=xx+(var-1)*.42*yy; return ((abs(abs(u)-r*.44)<.6)&(yy<r*.34)&(d<.84))|((abs(yy-r*.34)<1.2)&(abs(u)<r*.6))      # cordas e tábua
+    if tipo=='no_6': return ((abs(np.hypot(xx,yy)%6.4-3.2)<.75)&(d<.82))&(np.sin(np.arctan2(yy,xx)*6+t*.5)>-.6)                      # roda de giz
     if tipo in VEIO: return (np.sin((xx*.55+yy*1.1)*9/r+1)>.92)&(d<.78)
     return np.zeros_like(d,bool)
 def folha(tipo):
