@@ -497,6 +497,8 @@ func _process(dt: float) -> void:
 	_t_sim += dt
 	if _demo:
 		_robo(dt)
+	elif fase == RUN:
+		_pos = (_pos + Controle.passo(dt)).clamp(Vector2.ZERO, parede.size)
 	pincel.mover(_pos)
 	var cel := _pos / LADO
 	_brilho *= exp(-7.0 * dt)

@@ -19,6 +19,7 @@ Jogo incremental em Godot 4.8. Por enquanto, quadros 1 a 5. Regras de trabalho e
 - Demãos: `demaos`, em `dados/quadros.json`, é quantas camadas de azul há por bloco; a última é a pintura nítida e as de cima são cal lisa, desenhada em `parede.gdshader`. O respingo cresce e o pixel por camada cai na mesma proporção, então a duração não muda.
 - Nó: guarda o dano entre as runs (`no_vida` no save). Duração alvo da luta, somadas as runs: 15, 18, 20 e 25 s nos quadros 1 a 4 (GDD); a coluna `luta=` das partidas simuladas mede, sem contar o tempo debaixo da água. `teto_no`, em `dados/ondas.json`, limita o que o verniz e a corrente tiram dele de uma vez.
 - Manchas em par (quadro 4, aprovada por Jota): `scripts/manchas/gemea.gd`, números em `tipos.gemea` de `dados/ondas.json`.
+- Controle: `scripts/controle.gd` move o pincel na run (alavanca esquerda ou direcional). Testado só por código, sem controle de verdade.
 - Balanços (quadro 5, proposta sem aprovação): `scripts/manchas/balanco.gd` e `no_balanco.gd`, números em `tipos.balanco` e `tipos.no_balanco`. Uma tela pode ter chances próprias para cada mancha: campo `sorteio` em `dados/quadros.json`.
 - Teto de manchas na tela: `limite`, em `dados/ondas.json`. Com 60, Enxame, Nuvem e Salão cheio no máximo perdiam de 20 a 35% dos estouros; com 120, no máximo 6%. O que não cabe espera a vez.
 - Tecla G: um ou dois golpes por batida.
