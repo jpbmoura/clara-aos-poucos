@@ -14,7 +14,7 @@ var tintas: Array             ## uma por quadro: nome e cor
 var _por_id := {}
 var ondas: Dictionary
 var abertura: Dictionary
-var atalho4: Dictionary        ## o mesmo, para quem testa a partir de O Batizado
+var atalhos: Dictionary        ## o mesmo, para quem testa a partir de um quadro seguinte
 var atalho: Dictionary         ## árvore e moedas de quem começa direto em A Praia
 
 var quadro := 0
@@ -31,7 +31,7 @@ func _init() -> void:
 	quadros = q.quadros
 	abertura = q.abertura
 	atalho = q.atalho
-	atalho4 = q.atalho4
+	atalhos = q.atalhos
 	var a: Dictionary = (load("res://dados/arvore.json") as JSON).data
 	upgrades = a.upgrades
 	tintas = a.tintas

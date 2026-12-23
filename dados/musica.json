@@ -171,532 +171,6 @@
    }
   ]
  },
- "casamento": {
-  "nome": "O Casamento",
-  "batida": 0.7531760204081632,
-  "batidas": 64.0,
-  "compasso": 4,
-  "golpes_por_batida": 1,
-  "camadas": {
-   "melodia": "res://audio/casamento-melodia.ogg",
-   "harmonia": "res://audio/casamento-harmonia.ogg",
-   "batida": "res://audio/casamento-batida.ogg",
-   "brilho": "res://audio/casamento-brilho.ogg",
-   "abafada": "res://audio/casamento-abafada.ogg",
-   "piano": "res://audio/choro-piano.ogg"
-  },
-  "acordes": [
-   {
-    "em": 0.0,
-    "notas": [
-     0,
-     4,
-     5,
-     9
-    ]
-   },
-   {
-    "em": 4.0,
-    "notas": [
-     0,
-     4,
-     7,
-     11
-    ]
-   },
-   {
-    "em": 8.0,
-    "notas": [
-     0,
-     4,
-     7,
-     9
-    ]
-   },
-   {
-    "em": 12.0,
-    "notas": [
-     2,
-     5,
-     7,
-     11
-    ]
-   },
-   {
-    "em": 16.0,
-    "notas": [
-     0,
-     2,
-     4,
-     5,
-     9
-    ]
-   },
-   {
-    "em": 20.0,
-    "notas": [
-     4,
-     5,
-     7,
-     9,
-     11
-    ]
-   },
-   {
-    "em": 24.0,
-    "notas": [
-     0,
-     4,
-     7,
-     11
-    ]
-   },
-   {
-    "em": 28.0,
-    "notas": [
-     2,
-     5,
-     7,
-     11
-    ]
-   },
-   {
-    "em": 32.0,
-    "notas": [
-     0,
-     2,
-     4,
-     5,
-     9
-    ]
-   },
-   {
-    "em": 36.0,
-    "notas": [
-     0,
-     4,
-     7,
-     11
-    ]
-   },
-   {
-    "em": 40.0,
-    "notas": [
-     2,
-     5,
-     7,
-     11
-    ]
-   },
-   {
-    "em": 44.0,
-    "notas": [
-     2,
-     4,
-     7,
-     11
-    ]
-   },
-   {
-    "em": 48.0,
-    "notas": [
-     0,
-     4,
-     5,
-     9
-    ]
-   },
-   {
-    "em": 52.0,
-    "notas": [
-     0,
-     2,
-     4,
-     5,
-     9
-    ]
-   },
-   {
-    "em": 56.0,
-    "notas": [
-     0,
-     4,
-     7,
-     11
-    ]
-   },
-   {
-    "em": 58.0,
-    "notas": [
-     2,
-     5,
-     7,
-     11
-    ]
-   },
-   {
-    "em": 60.0,
-    "notas": [
-     0,
-     4,
-     7,
-     11
-    ]
-   }
-  ]
- },
- "berco": {
-  "nome": "O Berço",
-  "batida": 0.7531760204081632,
-  "batidas": 64.0,
-  "compasso": 4,
-  "golpes_por_batida": 1,
-  "camadas": {
-   "melodia": "res://audio/berco-melodia.ogg",
-   "harmonia": "res://audio/berco-harmonia.ogg",
-   "batida": "res://audio/berco-batida.ogg",
-   "brilho": "res://audio/berco-brilho.ogg",
-   "abafada": "res://audio/berco-abafada.ogg",
-   "piano": "res://audio/choro-piano.ogg"
-  },
-  "acordes": [
-   {
-    "em": 0.0,
-    "notas": [
-     0,
-     4,
-     7,
-     9
-    ]
-   },
-   {
-    "em": 4.0,
-    "notas": [
-     2,
-     4,
-     7,
-     11
-    ]
-   },
-   {
-    "em": 8.0,
-    "notas": [
-     0,
-     4,
-     7
-    ]
-   },
-   {
-    "em": 12.0,
-    "notas": [
-     2,
-     7,
-     11
-    ]
-   },
-   {
-    "em": 16.0,
-    "notas": [
-     0,
-     4,
-     5,
-     9
-    ]
-   },
-   {
-    "em": 20.0,
-    "notas": [
-     0,
-     2,
-     5,
-     9
-    ]
-   },
-   {
-    "em": 22.0,
-    "notas": [
-     2,
-     5,
-     7,
-     11
-    ]
-   },
-   {
-    "em": 24.0,
-    "notas": [
-     0,
-     4,
-     7
-    ]
-   },
-   {
-    "em": 28.0,
-    "notas": [
-     2,
-     5,
-     7,
-     11
-    ]
-   },
-   {
-    "em": 32.0,
-    "notas": [
-     0,
-     4,
-     5,
-     9
-    ]
-   },
-   {
-    "em": 36.0,
-    "notas": [
-     0,
-     4,
-     7
-    ]
-   },
-   {
-    "em": 40.0,
-    "notas": [
-     0,
-     2,
-     5,
-     9
-    ]
-   },
-   {
-    "em": 44.0,
-    "notas": [
-     2,
-     4,
-     7,
-     11
-    ]
-   },
-   {
-    "em": 48.0,
-    "notas": [
-     0,
-     4,
-     7,
-     9
-    ]
-   },
-   {
-    "em": 52.0,
-    "notas": [
-     0,
-     2,
-     5,
-     8
-    ]
-   },
-   {
-    "em": 56.0,
-    "notas": [
-     0,
-     4,
-     7
-    ]
-   },
-   {
-    "em": 58.0,
-    "notas": [
-     2,
-     5,
-     7,
-     11
-    ]
-   },
-   {
-    "em": 60.0,
-    "notas": [
-     0,
-     2,
-     4,
-     7,
-     11
-    ]
-   }
-  ]
- },
- "praia": {
-  "nome": "A Praia",
-  "batida": 0.7531760204081632,
-  "batidas": 64.0,
-  "compasso": 4,
-  "golpes_por_batida": 1,
-  "camadas": {
-   "melodia": "res://audio/praia-melodia.ogg",
-   "harmonia": "res://audio/praia-harmonia.ogg",
-   "batida": "res://audio/praia-batida.ogg",
-   "brilho": "res://audio/praia-brilho.ogg",
-   "abafada": "res://audio/praia-abafada.ogg",
-   "piano": "res://audio/choro-piano.ogg"
-  },
-  "acordes": [
-   {
-    "em": 0.0,
-    "notas": [
-     0,
-     4,
-     5,
-     9
-    ]
-   },
-   {
-    "em": 4.0,
-    "notas": [
-     2,
-     4,
-     7,
-     11
-    ]
-   },
-   {
-    "em": 8.0,
-    "notas": [
-     0,
-     4,
-     7,
-     9
-    ]
-   },
-   {
-    "em": 12.0,
-    "notas": [
-     4,
-     5,
-     7,
-     9,
-     11
-    ]
-   },
-   {
-    "em": 16.0,
-    "notas": [
-     0,
-     2,
-     4,
-     5,
-     9
-    ]
-   },
-   {
-    "em": 20.0,
-    "notas": [
-     4,
-     5,
-     7,
-     9,
-     11
-    ]
-   },
-   {
-    "em": 24.0,
-    "notas": [
-     0,
-     2,
-     4,
-     7,
-     11
-    ]
-   },
-   {
-    "em": 28.0,
-    "notas": [
-     4,
-     5,
-     7,
-     9,
-     11
-    ]
-   },
-   {
-    "em": 32.0,
-    "notas": [
-     0,
-     4,
-     5,
-     9
-    ]
-   },
-   {
-    "em": 36.0,
-    "notas": [
-     2,
-     4,
-     7,
-     11
-    ]
-   },
-   {
-    "em": 40.0,
-    "notas": [
-     0,
-     2,
-     5,
-     9
-    ]
-   },
-   {
-    "em": 44.0,
-    "notas": [
-     2,
-     4,
-     7,
-     11
-    ]
-   },
-   {
-    "em": 48.0,
-    "notas": [
-     0,
-     4,
-     5,
-     9
-    ]
-   },
-   {
-    "em": 52.0,
-    "notas": [
-     0,
-     2,
-     4,
-     5,
-     9
-    ]
-   },
-   {
-    "em": 56.0,
-    "notas": [
-     0,
-     4,
-     7,
-     11
-    ]
-   },
-   {
-    "em": 58.0,
-    "notas": [
-     2,
-     5,
-     7,
-     11
-    ]
-   },
-   {
-    "em": 60.0,
-    "notas": [
-     0,
-     2,
-     4,
-     7,
-     11
-    ]
-   }
-  ]
- },
  "batizado": {
   "nome": "O Batizado",
   "batida": 0.7531760204081632,
@@ -859,6 +333,1457 @@
      4,
      7,
      9
+    ]
+   }
+  ]
+ },
+ "poeira-1": {
+  "nome": "Poeira de luz",
+  "batida": 0.7531760204081632,
+  "batidas": 64,
+  "compasso": 4,
+  "golpes_por_batida": 1,
+  "camadas": {
+   "melodia": "res://audio/poeira-1-melodia.ogg",
+   "harmonia": "res://audio/poeira-1-harmonia.ogg",
+   "batida": "res://audio/poeira-1-batida.ogg",
+   "brilho": "res://audio/poeira-1-brilho.ogg",
+   "abafada": "res://audio/poeira-1-abafada.ogg",
+   "piano": "res://audio/choro-piano.ogg"
+  },
+  "acordes": [
+   {
+    "em": 0.0,
+    "notas": [
+     0,
+     4,
+     7,
+     9,
+     11
+    ]
+   },
+   {
+    "em": 4.0,
+    "notas": [
+     0,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 8.0,
+    "notas": [
+     0,
+     2,
+     4,
+     7,
+     11
+    ]
+   },
+   {
+    "em": 12.0,
+    "notas": [
+     2,
+     7,
+     11
+    ]
+   },
+   {
+    "em": 16.0,
+    "notas": [
+     0,
+     4,
+     7,
+     9,
+     11
+    ]
+   },
+   {
+    "em": 20.0,
+    "notas": [
+     0,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 24.0,
+    "notas": [
+     0,
+     2,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 28.0,
+    "notas": [
+     2,
+     4,
+     9,
+     11
+    ]
+   },
+   {
+    "em": 30.0,
+    "notas": [
+     2,
+     4,
+     8,
+     11
+    ]
+   },
+   {
+    "em": 32.0,
+    "notas": [
+     0,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 36.0,
+    "notas": [
+     2,
+     7,
+     11
+    ]
+   },
+   {
+    "em": 40.0,
+    "notas": [
+     2,
+     4,
+     7,
+     11
+    ]
+   },
+   {
+    "em": 44.0,
+    "notas": [
+     0,
+     4,
+     7,
+     9,
+     11
+    ]
+   },
+   {
+    "em": 48.0,
+    "notas": [
+     0,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 52.0,
+    "notas": [
+     0,
+     2,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 56.0,
+    "notas": [
+     2,
+     4,
+     9,
+     11
+    ]
+   },
+   {
+    "em": 58.0,
+    "notas": [
+     2,
+     4,
+     8,
+     11
+    ]
+   },
+   {
+    "em": 60.0,
+    "notas": [
+     0,
+     4,
+     7,
+     9,
+     11
+    ]
+   }
+  ]
+ },
+ "poeira-2": {
+  "nome": "Poeira de luz",
+  "batida": 0.7531760204081632,
+  "batidas": 64,
+  "compasso": 4,
+  "golpes_por_batida": 1,
+  "camadas": {
+   "melodia": "res://audio/poeira-2-melodia.ogg",
+   "harmonia": "res://audio/poeira-2-harmonia.ogg",
+   "batida": "res://audio/poeira-2-batida.ogg",
+   "brilho": "res://audio/poeira-2-brilho.ogg",
+   "abafada": "res://audio/poeira-2-abafada.ogg",
+   "piano": "res://audio/choro-piano.ogg"
+  },
+  "acordes": [
+   {
+    "em": 0.0,
+    "notas": [
+     0,
+     4,
+     7,
+     9,
+     11
+    ]
+   },
+   {
+    "em": 4.0,
+    "notas": [
+     2,
+     4,
+     7,
+     11
+    ]
+   },
+   {
+    "em": 8.0,
+    "notas": [
+     0,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 12.0,
+    "notas": [
+     2,
+     4,
+     8,
+     11
+    ]
+   },
+   {
+    "em": 16.0,
+    "notas": [
+     0,
+     4,
+     7,
+     9,
+     11
+    ]
+   },
+   {
+    "em": 20.0,
+    "notas": [
+     0,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 24.0,
+    "notas": [
+     0,
+     2,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 28.0,
+    "notas": [
+     2,
+     4,
+     8,
+     11
+    ]
+   },
+   {
+    "em": 32.0,
+    "notas": [
+     0,
+     2,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 36.0,
+    "notas": [
+     2,
+     4,
+     7,
+     11
+    ]
+   },
+   {
+    "em": 40.0,
+    "notas": [
+     0,
+     2,
+     4,
+     7,
+     11
+    ]
+   },
+   {
+    "em": 44.0,
+    "notas": [
+     0,
+     4,
+     7,
+     9,
+     11
+    ]
+   },
+   {
+    "em": 48.0,
+    "notas": [
+     0,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 52.0,
+    "notas": [
+     0,
+     2,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 56.0,
+    "notas": [
+     2,
+     4,
+     9,
+     11
+    ]
+   },
+   {
+    "em": 58.0,
+    "notas": [
+     2,
+     4,
+     8,
+     11
+    ]
+   },
+   {
+    "em": 60.0,
+    "notas": [
+     0,
+     4,
+     7,
+     9,
+     11
+    ]
+   }
+  ]
+ },
+ "poeira-3": {
+  "nome": "Poeira de luz",
+  "batida": 0.7531760204081632,
+  "batidas": 64,
+  "compasso": 4,
+  "golpes_por_batida": 1,
+  "camadas": {
+   "melodia": "res://audio/poeira-3-melodia.ogg",
+   "harmonia": "res://audio/poeira-3-harmonia.ogg",
+   "batida": "res://audio/poeira-3-batida.ogg",
+   "brilho": "res://audio/poeira-3-brilho.ogg",
+   "abafada": "res://audio/poeira-3-abafada.ogg",
+   "piano": "res://audio/choro-piano.ogg"
+  },
+  "acordes": [
+   {
+    "em": 0.0,
+    "notas": [
+     0,
+     4,
+     7,
+     9,
+     11
+    ]
+   },
+   {
+    "em": 4.0,
+    "notas": [
+     0,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 8.0,
+    "notas": [
+     0,
+     2,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 12.0,
+    "notas": [
+     2,
+     7,
+     11
+    ]
+   },
+   {
+    "em": 16.0,
+    "notas": [
+     0,
+     4,
+     7,
+     9,
+     11
+    ]
+   },
+   {
+    "em": 20.0,
+    "notas": [
+     0,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 24.0,
+    "notas": [
+     0,
+     2,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 28.0,
+    "notas": [
+     2,
+     4,
+     8,
+     11
+    ]
+   },
+   {
+    "em": 32.0,
+    "notas": [
+     0,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 36.0,
+    "notas": [
+     2,
+     4,
+     7,
+     11
+    ]
+   },
+   {
+    "em": 40.0,
+    "notas": [
+     2,
+     4,
+     7,
+     11
+    ]
+   },
+   {
+    "em": 44.0,
+    "notas": [
+     0,
+     4,
+     9
+    ]
+   },
+   {
+    "em": 48.0,
+    "notas": [
+     0,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 52.0,
+    "notas": [
+     0,
+     2,
+     5,
+     8
+    ]
+   },
+   {
+    "em": 56.0,
+    "notas": [
+     2,
+     4,
+     9,
+     11
+    ]
+   },
+   {
+    "em": 58.0,
+    "notas": [
+     2,
+     4,
+     8,
+     11
+    ]
+   },
+   {
+    "em": 60.0,
+    "notas": [
+     0,
+     4,
+     7,
+     9,
+     11
+    ]
+   }
+  ]
+ },
+ "recado-1": {
+  "nome": "Recado",
+  "batida": 0.7531760204081632,
+  "batidas": 64,
+  "compasso": 4,
+  "golpes_por_batida": 1,
+  "camadas": {
+   "melodia": "res://audio/recado-1-melodia.ogg",
+   "harmonia": "res://audio/recado-1-harmonia.ogg",
+   "batida": "res://audio/recado-1-batida.ogg",
+   "brilho": "res://audio/recado-1-brilho.ogg",
+   "abafada": "res://audio/recado-1-abafada.ogg",
+   "piano": "res://audio/choro-piano.ogg"
+  },
+  "acordes": [
+   {
+    "em": 0.0,
+    "notas": [
+     0,
+     4,
+     7,
+     9,
+     11
+    ]
+   },
+   {
+    "em": 4.0,
+    "notas": [
+     0,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 8.0,
+    "notas": [
+     0,
+     2,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 12.0,
+    "notas": [
+     2,
+     4,
+     9,
+     11
+    ]
+   },
+   {
+    "em": 14.0,
+    "notas": [
+     2,
+     4,
+     8,
+     11
+    ]
+   },
+   {
+    "em": 16.0,
+    "notas": [
+     0,
+     4,
+     7,
+     9,
+     11
+    ]
+   },
+   {
+    "em": 20.0,
+    "notas": [
+     0,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 24.0,
+    "notas": [
+     0,
+     2,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 28.0,
+    "notas": [
+     2,
+     4,
+     8,
+     11
+    ]
+   },
+   {
+    "em": 32.0,
+    "notas": [
+     0,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 36.0,
+    "notas": [
+     2,
+     7,
+     11
+    ]
+   },
+   {
+    "em": 40.0,
+    "notas": [
+     2,
+     4,
+     7,
+     11
+    ]
+   },
+   {
+    "em": 44.0,
+    "notas": [
+     0,
+     4,
+     7,
+     9,
+     11
+    ]
+   },
+   {
+    "em": 48.0,
+    "notas": [
+     0,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 52.0,
+    "notas": [
+     0,
+     2,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 56.0,
+    "notas": [
+     2,
+     5,
+     9,
+     11
+    ]
+   },
+   {
+    "em": 58.0,
+    "notas": [
+     2,
+     4,
+     8,
+     11
+    ]
+   },
+   {
+    "em": 60.0,
+    "notas": [
+     0,
+     4,
+     7,
+     9,
+     11
+    ]
+   }
+  ]
+ },
+ "recado-2": {
+  "nome": "Recado",
+  "batida": 0.7531760204081632,
+  "batidas": 64,
+  "compasso": 4,
+  "golpes_por_batida": 1,
+  "camadas": {
+   "melodia": "res://audio/recado-2-melodia.ogg",
+   "harmonia": "res://audio/recado-2-harmonia.ogg",
+   "batida": "res://audio/recado-2-batida.ogg",
+   "brilho": "res://audio/recado-2-brilho.ogg",
+   "abafada": "res://audio/recado-2-abafada.ogg",
+   "piano": "res://audio/choro-piano.ogg"
+  },
+  "acordes": [
+   {
+    "em": 0.0,
+    "notas": [
+     0,
+     4,
+     7,
+     9,
+     11
+    ]
+   },
+   {
+    "em": 4.0,
+    "notas": [
+     0,
+     4,
+     7,
+     9
+    ]
+   },
+   {
+    "em": 8.0,
+    "notas": [
+     0,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 12.0,
+    "notas": [
+     2,
+     4,
+     9,
+     11
+    ]
+   },
+   {
+    "em": 14.0,
+    "notas": [
+     2,
+     4,
+     8,
+     11
+    ]
+   },
+   {
+    "em": 16.0,
+    "notas": [
+     0,
+     4,
+     7,
+     9,
+     11
+    ]
+   },
+   {
+    "em": 20.0,
+    "notas": [
+     0,
+     4,
+     7,
+     9
+    ]
+   },
+   {
+    "em": 24.0,
+    "notas": [
+     0,
+     2,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 28.0,
+    "notas": [
+     2,
+     4,
+     8,
+     11
+    ]
+   },
+   {
+    "em": 32.0,
+    "notas": [
+     0,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 36.0,
+    "notas": [
+     2,
+     5,
+     7,
+     11
+    ]
+   },
+   {
+    "em": 40.0,
+    "notas": [
+     2,
+     4,
+     7,
+     11
+    ]
+   },
+   {
+    "em": 44.0,
+    "notas": [
+     0,
+     4,
+     7,
+     9,
+     11
+    ]
+   },
+   {
+    "em": 48.0,
+    "notas": [
+     0,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 52.0,
+    "notas": [
+     0,
+     2,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 56.0,
+    "notas": [
+     2,
+     5,
+     9,
+     11
+    ]
+   },
+   {
+    "em": 58.0,
+    "notas": [
+     2,
+     4,
+     8,
+     11
+    ]
+   },
+   {
+    "em": 60.0,
+    "notas": [
+     0,
+     4,
+     7,
+     9,
+     11
+    ]
+   }
+  ]
+ },
+ "tarde-1": {
+  "nome": "Fim de tarde",
+  "batida": 0.7531760204081632,
+  "batidas": 64,
+  "compasso": 4,
+  "golpes_por_batida": 1,
+  "camadas": {
+   "melodia": "res://audio/tarde-1-melodia.ogg",
+   "harmonia": "res://audio/tarde-1-harmonia.ogg",
+   "batida": "res://audio/tarde-1-batida.ogg",
+   "brilho": "res://audio/tarde-1-brilho.ogg",
+   "abafada": "res://audio/tarde-1-abafada.ogg",
+   "piano": "res://audio/choro-piano.ogg"
+  },
+  "acordes": [
+   {
+    "em": 0.0,
+    "notas": [
+     0,
+     4,
+     7,
+     9,
+     11
+    ]
+   },
+   {
+    "em": 4.0,
+    "notas": [
+     0,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 8.0,
+    "notas": [
+     0,
+     2,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 12.0,
+    "notas": [
+     2,
+     4,
+     7,
+     11
+    ]
+   },
+   {
+    "em": 16.0,
+    "notas": [
+     0,
+     4,
+     7,
+     9,
+     11
+    ]
+   },
+   {
+    "em": 20.0,
+    "notas": [
+     0,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 24.0,
+    "notas": [
+     0,
+     2,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 28.0,
+    "notas": [
+     2,
+     4,
+     9,
+     11
+    ]
+   },
+   {
+    "em": 30.0,
+    "notas": [
+     2,
+     4,
+     8,
+     11
+    ]
+   },
+   {
+    "em": 32.0,
+    "notas": [
+     0,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 36.0,
+    "notas": [
+     0,
+     4,
+     7
+    ]
+   },
+   {
+    "em": 40.0,
+    "notas": [
+     0,
+     2,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 44.0,
+    "notas": [
+     0,
+     4,
+     7,
+     9,
+     11
+    ]
+   },
+   {
+    "em": 48.0,
+    "notas": [
+     0,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 52.0,
+    "notas": [
+     0,
+     2,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 56.0,
+    "notas": [
+     2,
+     4,
+     9,
+     11
+    ]
+   },
+   {
+    "em": 58.0,
+    "notas": [
+     2,
+     4,
+     8,
+     11
+    ]
+   },
+   {
+    "em": 60.0,
+    "notas": [
+     0,
+     4,
+     7,
+     9,
+     11
+    ]
+   }
+  ]
+ },
+ "tarde-2": {
+  "nome": "Fim de tarde",
+  "batida": 0.7531760204081632,
+  "batidas": 64,
+  "compasso": 4,
+  "golpes_por_batida": 1,
+  "camadas": {
+   "melodia": "res://audio/tarde-2-melodia.ogg",
+   "harmonia": "res://audio/tarde-2-harmonia.ogg",
+   "batida": "res://audio/tarde-2-batida.ogg",
+   "brilho": "res://audio/tarde-2-brilho.ogg",
+   "abafada": "res://audio/tarde-2-abafada.ogg",
+   "piano": "res://audio/choro-piano.ogg"
+  },
+  "acordes": [
+   {
+    "em": 0.0,
+    "notas": [
+     0,
+     4,
+     7,
+     9,
+     11
+    ]
+   },
+   {
+    "em": 4.0,
+    "notas": [
+     0,
+     4,
+     7,
+     9
+    ]
+   },
+   {
+    "em": 8.0,
+    "notas": [
+     0,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 12.0,
+    "notas": [
+     2,
+     4,
+     8,
+     11
+    ]
+   },
+   {
+    "em": 16.0,
+    "notas": [
+     0,
+     4,
+     7,
+     9,
+     11
+    ]
+   },
+   {
+    "em": 20.0,
+    "notas": [
+     0,
+     4,
+     7,
+     9
+    ]
+   },
+   {
+    "em": 24.0,
+    "notas": [
+     0,
+     2,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 28.0,
+    "notas": [
+     2,
+     4,
+     9,
+     11
+    ]
+   },
+   {
+    "em": 30.0,
+    "notas": [
+     2,
+     4,
+     8,
+     11
+    ]
+   },
+   {
+    "em": 32.0,
+    "notas": [
+     0,
+     2,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 36.0,
+    "notas": [
+     2,
+     4,
+     7,
+     11
+    ]
+   },
+   {
+    "em": 40.0,
+    "notas": [
+     0,
+     2,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 44.0,
+    "notas": [
+     0,
+     4,
+     7,
+     9,
+     11
+    ]
+   },
+   {
+    "em": 48.0,
+    "notas": [
+     0,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 52.0,
+    "notas": [
+     0,
+     2,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 56.0,
+    "notas": [
+     2,
+     4,
+     9,
+     11
+    ]
+   },
+   {
+    "em": 58.0,
+    "notas": [
+     2,
+     4,
+     8,
+     11
+    ]
+   },
+   {
+    "em": 60.0,
+    "notas": [
+     0,
+     4,
+     7,
+     9,
+     11
+    ]
+   }
+  ]
+ },
+ "tarde-3": {
+  "nome": "Fim de tarde",
+  "batida": 0.7531760204081632,
+  "batidas": 64,
+  "compasso": 4,
+  "golpes_por_batida": 1,
+  "camadas": {
+   "melodia": "res://audio/tarde-3-melodia.ogg",
+   "harmonia": "res://audio/tarde-3-harmonia.ogg",
+   "batida": "res://audio/tarde-3-batida.ogg",
+   "brilho": "res://audio/tarde-3-brilho.ogg",
+   "abafada": "res://audio/tarde-3-abafada.ogg",
+   "piano": "res://audio/choro-piano.ogg"
+  },
+  "acordes": [
+   {
+    "em": 0.0,
+    "notas": [
+     0,
+     4,
+     7,
+     9,
+     11
+    ]
+   },
+   {
+    "em": 4.0,
+    "notas": [
+     0,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 8.0,
+    "notas": [
+     0,
+     2,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 12.0,
+    "notas": [
+     2,
+     4,
+     8,
+     11
+    ]
+   },
+   {
+    "em": 16.0,
+    "notas": [
+     0,
+     4,
+     7,
+     9,
+     11
+    ]
+   },
+   {
+    "em": 20.0,
+    "notas": [
+     0,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 24.0,
+    "notas": [
+     0,
+     2,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 28.0,
+    "notas": [
+     2,
+     4,
+     8,
+     11
+    ]
+   },
+   {
+    "em": 32.0,
+    "notas": [
+     0,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 36.0,
+    "notas": [
+     0,
+     4,
+     7
+    ]
+   },
+   {
+    "em": 40.0,
+    "notas": [
+     0,
+     2,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 44.0,
+    "notas": [
+     0,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 48.0,
+    "notas": [
+     0,
+     2,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 52.0,
+    "notas": [
+     0,
+     4,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 56.0,
+    "notas": [
+     2,
+     4,
+     9,
+     11
+    ]
+   },
+   {
+    "em": 58.0,
+    "notas": [
+     2,
+     4,
+     8,
+     11
+    ]
+   },
+   {
+    "em": 60.0,
+    "notas": [
+     0,
+     4,
+     7,
+     9,
+     11
     ]
    }
   ]

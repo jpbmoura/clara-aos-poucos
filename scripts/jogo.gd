@@ -27,6 +27,8 @@ var ferramentas: Ferramentas
 var musica: Musica
 var pincel: Pincel
 var atelie: Atelie
+var pausa := Pausa.new()
+var _direcional := Direcional.new()
 var mundo: Node2D
 
 var suave := false
@@ -122,6 +124,9 @@ func _ready() -> void:
 				prog.ficha().camadas[i] = 1 if no else 2
 	_demo = _demo or simula
 	prog.grava = not _demo
+	Opcoes.grava = not _demo
+	Opcoes.carregar()
+	Direcional.ligar_botoes()
 	mundo = Node2D.new()
 	mundo.scale = Vector2.ONE * Moldura.ESCALA
 	add_child(mundo)
@@ -158,6 +163,10 @@ func _ready() -> void:
 	musica.simula = simula
 	add_child(musica)
 	musica.abrir_tema("choro")
+	musica.ajuste = Opcoes.ajuste
+	Opcoes.aplicar()
+	if Opcoes.golpes == 2:
+		musica.mudar_golpes(2)
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--golpes="): musica.mudar_golpes(arg.trim_prefix("--golpes=").to_int())
 	part.chegou.connect(func() -> void:
@@ -171,14 +180,30 @@ func _ready() -> void:
 	atelie = Atelie.new()
 	atelie.prog = prog
 	atelie.parede = parede
+	atelie.musica = musica
+	atelie.sem_telas = simula
 	add_child(atelie)
+	pausa.prog = prog
+	pausa.musica = musica
+	add_child(pausa)
+	pausa.voltou.connect(_voltar_da_pausa)
+	pausa.encerrar.connect(func() -> void:
+		get_tree().paused = false
+		solvente = 0.0
+		_folegos = 0
+		_comecou = true)
+	pausa.opcao_mudou.connect(_aplicar_opcoes)
+	Input.joy_connection_changed.connect(func(_qual: int, ligado: bool) -> void:
+		if not ligado and Direcional.no_controle and fase == RUN and not _demo:
+			_pausar())
 	atelie.comprou.connect(_comprou)
 	atelie.seguir.connect(_seguir)
 	atelie.zerar.connect(_zerar)
-	atelie.direto.connect(_direto)
+	atelie.opcao_mudou.connect(_aplicar_opcoes)
 	atelie.menu.connect(_menu)
 	prog.carregar()
 	_por_quadro()
+	_aplicar_opcoes()
 	# o navegador só libera som depois de um clique; no computador a música já começa no menu
 	if OS.has_feature("web"):
 		atelie.abrir(Atelie.ENTRADA)
@@ -186,6 +211,7 @@ func _ready() -> void:
 		musica.comecar()
 		_menu()
 	move_child(_aviso, -1)
+	move_child(pausa, -1)
 	if _demo:
 		if not musica.tocando:
 			musica.comecar()
@@ -195,6 +221,7 @@ func _ready() -> void:
 			if _ver == Atelie.LOJA and prog.quadro > 0:
 				atelie.carta = prog.quadros[1].carta_metade
 				atelie.resumo = "Onda 6, 48 manchas, +1.342 pixels, +2 de anil"
+			atelie.final.automatico = true
 			atelie.abrir(_ver)
 
 # ---------- interface ----------
@@ -255,53 +282,107 @@ func _avisar(texto: String, cor := Color(1, 0.95, 0.84)) -> void:
 
 # ---------- entrada ----------
 
-# ---------- entrada ----------
-
 func _unhandled_input(ev: InputEvent) -> void:
+	Direcional.anotar(ev)
 	if (ev is InputEventMouseMotion or ev is InputEventMouseButton) and not _demo:
 		_pos = Moldura.para_mundo(ev.position).clamp(Vector2.ZERO, parede.size)
 	if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT and atelie.tela != Atelie.NADA:
 		atelie.clicar(ev.position)
 	if atelie.tela == Atelie.LOJA:
 		_mexer_bancada(ev)
-	if ev is InputEventKey and ev.pressed and not ev.echo:
-		match ev.keycode:
-			KEY_SPACE, KEY_ENTER:
-				if atelie.tela != Atelie.NADA and atelie.tela != Atelie.FIM and atelie.idade > 0.6:
-					_seguir()
-			KEY_R:
-				if fase == RUN and _comecou:
-					solvente = 0.0
-			KEY_S:
-				suave = not suave
-				parede.param("efeito", 0.45 if suave else 1.0)
-				_avisar(tr("AVISO_SUAVE_LIGADO") if suave else tr("AVISO_SUAVE_DESLIGADO"))
-			KEY_M:
-				var mudo := not AudioServer.is_bus_mute(0)
-				AudioServer.set_bus_mute(0, mudo)
-				_avisar(tr("AVISO_SOM_DESLIGADO") if mudo else tr("AVISO_SOM_LIGADO"))
-			KEY_F:
-				var cheia := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
-				DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if cheia else DisplayServer.WINDOW_MODE_FULLSCREEN)
-			KEY_4:                    # só no editor: vai direto a O Batizado, sem tocar no progresso salvo
-				if OS.is_debug_build() and atelie.tela == Atelie.INICIO:
-					prog.grava = false
-					atelie.bancada.esquecer()
-					prog.ir_para(4, prog.atalho4)
-					_por_quadro()
-					musica.modo = Musica.LOJA
-					atelie.abrir(Atelie.CARTA)
-			KEY_ESCAPE:
-				if atelie.tela == Atelie.LOJA:
-					_menu()
-			KEY_G:
-				musica.mudar_golpes(3 - musica.golpes)
-				_passo = floori(musica.tempo / musica.passo * 2.0)
-				_calibrar_forca()
-				_avisar((tr("AVISO_GOLPE_1") if musica.golpes == 1 else tr("AVISO_GOLPE_2")))
-			KEY_LEFT, KEY_RIGHT:
-				musica.ajuste = clampf(musica.ajuste + (0.01 if ev.keycode == KEY_RIGHT else -0.01), -0.25, 0.25)
-				_avisar(tr("AVISO_AJUSTE") % roundi(musica.ajuste * 1000.0))
+	elif ev is InputEventMouseMotion:
+		atelie.apontar(ev.position, ev.button_mask & MOUSE_BUTTON_MASK_LEFT)
+	if atelie.tela != Atelie.NADA and not _demo:
+		var lido := _direcional.ler(ev)
+		if lido == null or atelie.tecla(lido) or lido != ev:
+			return
+	if ev.is_action_pressed("ui_cancel"):
+		if atelie.tela == Atelie.LOJA or atelie.tela == Atelie.FINAL:
+			_menu()
+		elif fase == RUN:
+			_pausar()
+	elif ev is InputEventJoypadButton and ev.pressed and ev.button_index == JOY_BUTTON_START and fase == RUN:
+		_pausar()
+	elif ev is InputEventKey and ev.pressed and not ev.echo:
+		_atalho(ev.keycode)
+
+func _atalho(qual: Key) -> void:
+	match qual:
+		KEY_R:
+			if fase == RUN and _comecou:
+				solvente = 0.0
+		KEY_S:
+			Opcoes.suave = not Opcoes.suave
+			_guardar_opcoes()
+			_avisar(tr("AVISO_SUAVE_LIGADO") if suave else tr("AVISO_SUAVE_DESLIGADO"))
+		KEY_M:
+			var mudo := not AudioServer.is_bus_mute(0)
+			AudioServer.set_bus_mute(0, mudo)
+			_avisar(tr("AVISO_SOM_DESLIGADO") if mudo else tr("AVISO_SOM_LIGADO"))
+		KEY_F:
+			Opcoes.tela_cheia = DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_FULLSCREEN
+			_guardar_opcoes()
+		KEY_G:
+			Opcoes.golpes = 3 - musica.golpes
+			_guardar_opcoes()
+			_avisar((tr("AVISO_GOLPE_1") if musica.golpes == 1 else tr("AVISO_GOLPE_2")))
+		KEY_LEFT, KEY_RIGHT:
+			Opcoes.ajuste = clampf(Opcoes.ajuste + (0.01 if qual == KEY_RIGHT else -0.01), -0.25, 0.25)
+			_guardar_opcoes()
+			_avisar(tr("AVISO_AJUSTE") % roundi(musica.ajuste * 1000.0))
+		KEY_3, KEY_4, KEY_5, KEY_6:  # só no editor: vai direto ao quadro 3, 4, 5 ou 6, sem tocar no progresso salvo
+			if OS.is_debug_build() and atelie.tela == Atelie.INICIO:
+				prog.grava = false
+				atelie.bancada.esquecer()
+				if qual == KEY_3:
+					prog.ir_para_praia()
+				else:
+					prog.ir_para(qual - KEY_0, prog.atalhos[str(qual - KEY_0)])
+				_por_quadro()
+				musica.modo = Musica.LOJA
+				atelie.abrir(Atelie.CARTA)
+		KEY_9:                    # só no editor: o final
+			if OS.is_debug_build() and atelie.tela == Atelie.INICIO:
+				atelie.abrir(Atelie.FINAL)
+
+func _guardar_opcoes() -> void:
+	Opcoes.salvar()
+	_aplicar_opcoes()
+
+## Leva para o jogo o que foi escolhido nas opções ou por um atalho.
+func _aplicar_opcoes() -> void:
+	Opcoes.aplicar()
+	suave = Opcoes.suave
+	parede.param("efeito", 0.45 if suave else 1.0)
+	musica.ajuste = Opcoes.ajuste
+	if musica.golpes != Opcoes.golpes and Opcoes.grava:
+		musica.mudar_golpes(Opcoes.golpes)
+		_calibrar_forca()
+	_passo = floori(musica.tempo / musica.passo * 2.0)
+
+# ---------- pausa ----------
+
+func _notification(o_que: int) -> void:
+	if o_que == NOTIFICATION_APPLICATION_FOCUS_OUT and fase == RUN and not _demo:
+		_pausar()
+
+func _pausar() -> void:
+	if pausa.visible:
+		return
+	pausa.parou_em = musica.tempo / musica.batida
+	musica.modo = Musica.LOJA
+	pausa.abrir()
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	get_tree().paused = true
+
+func _voltar_da_pausa() -> void:
+	get_tree().paused = false
+	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+	_batida0 += pausa.batidas_paradas()
+	if not Direcional.no_controle:         # no controle, o pincel volta de onde parou
+		_pos = Moldura.para_mundo(get_viewport().get_mouse_position()).clamp(Vector2.ZERO, parede.size)
+	# as batidas que passaram durante a pausa não viram golpes atrasados
+	_passo = floori(musica.tempo / musica.passo * 2.0) - 1
 
 ## Roda aproxima, botão direito ou do meio arrasta, botão esquerdo apertado compra em sequência.
 func _mexer_bancada(ev: InputEvent) -> void:
@@ -313,7 +394,9 @@ func _mexer_bancada(ev: InputEvent) -> void:
 			b.zoom(1.12, ev.position - b.position)
 		elif ev.pressed and ev.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			b.zoom(1.0 / 1.12, ev.position - b.position)
-	elif ev is InputEventMouseMotion and ev.button_mask & (MOUSE_BUTTON_MASK_RIGHT | MOUSE_BUTTON_MASK_MIDDLE):
+	elif ev is InputEventMouseMotion:
+		b.pelo_mouse = true
+	if ev is InputEventMouseMotion and ev.button_mask & (MOUSE_BUTTON_MASK_RIGHT | MOUSE_BUTTON_MASK_MIDDLE):
 		b.arrastar(ev.relative)
 
 func _comprou(_u: Dictionary) -> void:
@@ -391,21 +474,13 @@ func _deslizar() -> void:
 		fase = MENU
 		_abrir_loja(tr("BANCADA_CENA_CONTINUA"))
 
-func _direto() -> void:
-	atelie.bancada.esquecer()
-	prog.ir_para_praia()
-	prog.salvar()
-	_por_quadro()
-	fase = MENU
-	musica.modo = Musica.LOJA
-	atelie.abrir(Atelie.CARTA)
-
 func _zerar() -> void:
 	prog.zerar()
 	atelie.bancada.esquecer()
 	prog.salvar()
 	_por_quadro()
 	_menu()
+	_seguir()                      # quem apagou quer começar: vai direto para a abertura
 
 func _por_quadro() -> void:
 	musica.abrir_tema(prog.atual().tema)
@@ -462,6 +537,7 @@ func _nova_run() -> void:
 	manchas.dureza = prog.atual().dureza
 	manchas.desenho.quadro = prog.quadro_num()
 	manchas.tipos = prog.atual().manchas
+	manchas.sorteio = prog.atual().get("sorteio", prog.ondas.sorteio)
 	manchas.sal = 1.0 + prog.efeito("sal")
 	manchas.enxame = prog.efeito("enxame") * prog.efeito("nuvem") * prog.efeito("salao")
 	manchas.chamariz = roundi(prog.efeito("chamariz"))
@@ -485,6 +561,7 @@ func _nova_run() -> void:
 	atelie.abrir(Atelie.NADA)
 	pincel.visible = true
 	_hud.visible = true
+	_direcional.parar()
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 	fase = RUN
 	if prog.ficha().no:
@@ -496,6 +573,12 @@ func _process(dt: float) -> void:
 	_t_sim += dt
 	if _demo:
 		_robo(dt)
+	elif fase == RUN:
+		_pos = (_pos + Controle.passo(dt)).clamp(Vector2.ZERO, parede.size)
+	elif atelie.tela != Atelie.NADA:
+		var passo_dir := _direcional.repetir(dt)
+		if passo_dir:
+			atelie.tecla(passo_dir)
 	pincel.mover(_pos)
 	var cel := _pos / LADO
 	_brilho *= exp(-7.0 * dt)
@@ -530,6 +613,7 @@ func _process(dt: float) -> void:
 		musica.lugar = parede.sob_o_pincel(cel, _meia)
 	if fase == RUN:
 		_correr_mare(dt)
+	manchas.batida = musica.tempo / musica.batida - _batida0
 	manchas.passo(dt)
 	if fase == RUN and manchas.chefe and not manchas.chefe.molhada:
 		_t_luta += dt
@@ -1045,7 +1129,8 @@ func _robo(dt: float) -> void:
 		alvo = (bom.p + bom.par.p) * 0.5      # entre as duas, para acertar as duas
 	elif bom:
 		var longe := _meia * LADO * 0.8 + bom.meia * 0.5
-		alvo = bom.p + (_pos - bom.p).normalized() * longe
+		var onde := bom.onde_bater()
+		alvo = onde + (_pos - onde).normalized() * longe
 	alvo += fuga
 	if mare.ativa():                # recua da água, com um atraso de pessoa
 		var foge := (3.5 if mare.estado != Mare.DESCE else 1.0)

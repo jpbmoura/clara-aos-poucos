@@ -13,7 +13,7 @@ func _testar() -> void:
 	m.comecar()
 	m.modo = Musica.RUN
 	await create_timer(1.5).timeout
-	for nome in ["casamento", "berco", "praia", "batizado", "choro"]:
+	for nome in ["poeira-1", "tarde-1", "batizado", "recado-1", "poeira-2", "choro"]:
 		var antes := m.tempo
 		var laco := m.laco
 		m.abrir_tema(nome)

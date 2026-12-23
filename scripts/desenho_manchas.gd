@@ -11,6 +11,7 @@ const CLARAO := 5
 const CONTORNO := 6
 const FASES := 4
 const RITMO := 5.0             ## fases do balanço por segundo
+const PARADO := 60.0          ## abaixo desta velocidade, o pêndulo está na ponta do arco
 const ESCURO := Color(0.02, 0.02, 0.03)
 
 var quadro := 1                ## escolhe o desenho do nó
@@ -60,6 +61,12 @@ func ligar(em: CanvasItem, a: Mancha, b: Mancha) -> void:
 		var cede := Vector2(0, sin(PI * k / n) * 14.0)
 		_gota(em, a.p.lerp(b.p, k / float(n)) + cede, 4 if corre else 2, a.cor.lerp(Color.WHITE, 0.6 if corre else 0.2), forca)
 
+## A corda de quem balança: contas de tinta do pino até a mancha.
+func pendurar(em: CanvasItem, m: Mancha) -> void:
+	var n := maxi(3, int(m.p.distance_to(m.pino) / 26.0))
+	for k in n:
+		_gota(em, m.pino.lerp(m.p, k / float(n)), 2, m.cor.lerp(Color.WHITE, 0.2), 0.35 if m.nasce > 0.0 else 0.8)
+
 func _folha(nome: String) -> Texture2D:
 	if not _folhas.has(nome):
 		var arq := "res://arte/manchas/%s.png" % nome
@@ -72,6 +79,10 @@ func _variante(m: Mancha, folha: Texture2D) -> int:
 	var n := folha.get_width() * LINHAS / folha.get_height() / FASES
 	if m.tipo == "farpa":
 		return posmod(roundi((m.angulo() - PI / 4.0) / TAU * n), n)
+	if m.tipo == "balanco" or m.firme and quadro == 5:      # a tinta fica para trás do balanço
+		return 1 if absf(m.v.x) < PARADO else (0 if m.v.x < 0.0 else 2)
+	if m.tipo == "fila":
+		return m.get("papel")      # líder em estrela, meio, última no anel, solta
 	if m.firme and m.par:
 		return 0 if m.p.x < m.par.p.x else 1      # as metades ficam com o rasgo para dentro
 	return int(absf(m.vgiro) * 1000.0) % n

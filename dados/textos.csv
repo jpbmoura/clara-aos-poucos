@@ -32,14 +32,10 @@ RESUMO_ANIL,", +%d anil"
 RUN_ONDA,Onda %d
 ENTRADA_CLIQUE,Clique para entrar
 ENTRADA_SOM,Use som ou fone.
-MENU_CONTINUAR,Clique para continuar
-MENU_APAGAR_CONFIRMA,Clique de novo para apagar tudo
-MENU_APAGAR,Apagar o progresso
-MENU_COMECAR,Começar do primeiro quadro
-MENU_PRAIA,Começar em A Praia
+MENU_CONTINUAR,Continuar
+MENU_COMECAR,Começar
 MENU_COMO_JOGAR,"Só mova o mouse. O quadrado golpeia sozinho, na batida. Fuja com o centro dele."
-MENU_TECLAS,S modo suave    M som    F tela cheia    R encerra a run    G um ou dois golpes por batida
-CARTA_ANTERIOR,"Helena, sobre o quadro anterior: %s"
+MENU_TECLAS,Atalhos:  Esc pausa    S modo suave    M som    F tela cheia    R encerra a run
 CARTA_VER_UPGRADES,Clique para ver os upgrades novos
 CARTA_REGRA,"As manchas atacam em ondas. Estoure cada uma com o quadrado, sem deixar que encoste no centro dele. Cada estouro limpa o quadro à volta, e o que você limpa fica limpo."
 CARTA_COMECAR,Clique para começar
@@ -52,10 +48,11 @@ BANCADA_LIMPO,%d%% limpo
 BANCADA_RUN,"Run %d, melhor onda %d"
 BANCADA_NO,O nó está acordado. Vença-o para terminar.
 BANCADA_PISTA,Pista escondida
-BOTAO_CONTINUAR,Continuar  [espaço]
-BOTAO_COMECAR_TELA,Começar esta tela  [espaço]
-BOTAO_COMECAR_QUADRO,Começar este quadro  [espaço]
-BOTAO_MENU,Voltar ao menu  [Esc]
+BOTAO_CONTINUAR,Continuar
+BOTAO_COMECAR_TELA,Começar esta tela
+BOTAO_COMECAR_QUADRO,Começar este quadro
+BOTAO_MENU,Voltar ao menu
+TECLA_ESPACO,espaço
 BILHETE_TITULO,Bilhete de Helena
 POTE_SOMBRA,Ainda não dá para ver
 POTE_DESCOBRIR,Compre %s para descobrir.
@@ -68,20 +65,51 @@ POTE_ANTES,Compre %s primeiro
 POTE_ENCHA,Encha %s primeiro
 POTE_FALTAM,Faltam %s
 POTE_FALTA,Falta %s
-VITORIA_TELA,"%s, %s. Tela %d pronta na run %d."
-VITORIA_QUADRO,"%s, %s. Restaurado na run %d."
 VITORIA_CONTINUA,A cena continua à direita.
-VITORIA_TINTA,Você ganhou %s
 BOTAO_VER_QUADRO,Ver o quadro inteiro
 BOTAO_PROXIMA_TELA,Próxima tela
 BOTAO_PROXIMO_QUADRO,Próximo quadro
-FIM_TITULO,"O Batizado, 1922"
+FIM_TITULO,"A Escola, 1929"
 FIM_TELA,"Tela %d: runs: %d, %d min jogando, melhor onda %d"
-FIM_CONVITE,A árvore continua em O Quintal. Deu vontade de comprar o próximo pote?
-FIM_DE_NOVO,Jogar de novo desde o início
+FIM_CONVITE,A árvore continua em O Baile. Deu vontade de comprar o próximo pote?
 POTE_CHEIO_CURTO,cheio
 RUN_GIRO,Giro
 RUN_APITO,Piuí!
 RUN_RECREIO,Recreio!
 RUN_OBRA,Obra inteira
 RESUMO_BAGAGEM,", com %s da bagagem"
+MENU_NOVO,Novo jogo
+MENU_OPCOES,Opções
+MENU_CREDITOS,Créditos
+MENU_SAIR,Sair
+MENU_VOLTAR,Voltar
+MENU_APAGAR_AVISO,Começar de novo apaga os quadros já limpos e todos os potes da bancada.
+MENU_APAGAR_NAO,"Não, voltar"
+MENU_APAGAR_SIM,"Sim, apagar e começar"
+MENU_TESTE,Só no editor:  3 A Praia    4 O Batizado    9 final
+OPCAO_MUSICA,Música
+OPCAO_EFEITOS,Efeitos
+OPCAO_TELA_CHEIA,Tela cheia
+OPCAO_SUAVE,Modo suave
+OPCAO_GOLPES,Golpes por batida
+OPCAO_TEXTO,Texto das cartas
+OPCAO_TEXTO_ANIMADO,Escrito aos poucos
+OPCAO_TEXTO_NA_HORA,De uma vez
+OPCAO_SIM,Sim
+OPCAO_NAO,Não
+PAUSA_TITULO,Pausa
+PAUSA_VOLTAR,Voltar à run
+PAUSA_ENCERRAR,Encerrar a run
+ABERTURA_ANO,1995
+ABERTURA_LUGAR,Ateliê de restauração
+ABERTURA_ABRIR,Clique para abrir o envelope
+CARTA_GUARDAR,Clique para guardar a carta
+CARTA_TITULO,Carta de Helena
+ASSINATURA,Helena
+CHEGADA_NUMERO,Quadro %d
+PLACA_TELA,Tela %d pronta na run %d
+PLACA_PRONTO,Restaurado na run %d
+FIM_MENU,Voltar ao menu
+CREDITOS_SAIR,Sair  [Esc]
+CREDITOS_OBRIGADO,Obrigado por jogar.
+CREDITOS_LICENCA_GODOT,Licença do Godot Engine (MIT)

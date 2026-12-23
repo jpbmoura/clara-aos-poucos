@@ -11,8 +11,9 @@ const MISTURA := {
 	"run": { "melodia": 1.0, "harmonia": 1.0, "batida": 1.0 },
 	"loja": { "abafada": 0.95 },
 	"segredo": { "melodia": 1.0, "harmonia": 0.3 },
+	"silencio": {},                                       # só na revelação de O Ateliê
 }
-const SITUACAO := { MENU: "menu", RUN: "run", LOJA: "loja", SEGREDO: "segredo", COMPLETO: "completo" }
+const SITUACAO := { MENU: "menu", RUN: "run", LOJA: "loja", SEGREDO: "segredo", COMPLETO: "completo", SILENCIO: "silencio" }
 const T_TROCA := 0.9         ## segundos para uma camada entrar ou sair
 const T_BATIDA := 0.25       ## a batida entra mais rápido, para o primeiro golpe já ter chão
 const EFEITOS := -4.0        ## dB: os efeitos ficam abaixo do tema
@@ -28,7 +29,7 @@ var tempo := 0.0             ## segundos de música que o jogador está ouvindo
 var ajuste := 0.0            ## correção manual de atraso, em segundos
 var tocando := false
 var energia := 0.0
-enum { MENU, RUN, LOJA, SEGREDO, COMPLETO }
+enum { MENU, RUN, LOJA, SEGREDO, COMPLETO, SILENCIO }
 var modo := MENU
 var lugar := Vector2.ZERO    ## fração azul e fração restaurada sob o quadrado
 var secando := 0.0           ## 0..1 nos últimos segundos de solvente
@@ -55,6 +56,11 @@ var _ult_moeda := 0.0
 var _grau_moeda := 0
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS        # a pausa congela a run, não a música
+	for b: String in ["Musica", "Efeitos"]:
+		if AudioServer.get_bus_index(b) < 0:
+			AudioServer.add_bus()
+			AudioServer.set_bus_name(AudioServer.bus_count - 1, b)
 	if OS.has_feature("web"):
 		_janela = JavaScriptBridge.get_interface("window")
 	for i in 12:
@@ -86,7 +92,7 @@ func abrir_tema(nome: String) -> void:
 	for c: String in t.camadas:
 		var s: AudioStreamOggVorbis = load(t.camadas[c])
 		s.loop = true
-		_camadas[c] = _tocador(s, -60.0)
+		_camadas[c] = _tocador(s, -60.0, "Musica")
 		_vol[c] = 0.0
 	_guia = _camadas.values()[0]
 	if continua:
@@ -106,10 +112,11 @@ func _laco(nome: String) -> AudioStreamWAV:
 	s.loop_end = s.data.size() / (4 if s.stereo else 2)
 	return s
 
-func _tocador(s: AudioStream, db: float) -> AudioStreamPlayer:
+func _tocador(s: AudioStream, db: float, canal := "Efeitos") -> AudioStreamPlayer:
 	var a := AudioStreamPlayer.new()
 	a.stream = s
 	a.volume_db = db
+	a.bus = canal
 	add_child(a)
 	return a
 
@@ -242,6 +249,18 @@ func segredo() -> void:
 func compra() -> void:
 	_som("moeda", -8.0, 0.8)
 	_subir(2, 0.5, -11.0)
+
+## O destaque do menu passou para outro item.
+func passar() -> void:
+	_som("moeda", -20.0, 0.6)
+
+func confirmar() -> void:
+	_som("moeda", -11.0, 0.9)
+	_subir(2, 0.4, -14.0)
+
+## Um quadro encosta na mesa.
+func pousar() -> void:
+	_som("golpe", -4.0, 0.5)
 
 func pista() -> void:
 	_subir(4, 0.6, -9.0)

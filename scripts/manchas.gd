@@ -12,6 +12,8 @@ const PERIGO := Color("ff5d4d")
 const AGUA := Color("4fcdbf")
 const AMBAR := Color("ffa62e")
 const ANIL := Color("6fa8ff")
+const GIZ := Color("e8e2c8")
+const VERDE := Color("7cc060")
 const LILAS := Color("d99adf")
 const TINTA := Color("a9cdf0")    ## o azul das manchas simples
 const ROXO := Color("b08af0")
@@ -28,6 +30,8 @@ var mare: Mare
 var onda := 0
 var dureza := 1.0
 var tipos: Array = []          ## tipos que esta tela sorteia, além da comum; ver dados/quadros.json
+var sorteio: Array = []        ## chances de cada tipo; a tela pode ter as suas
+var batida := 0.0              ## batidas desde o começo da run, com fração
 var enxame := 1.0
 var alvo := Vector2(960, 540)
 var chefe: Mancha
@@ -106,7 +110,7 @@ func _proxima() -> void:
 		n = roundi(n * float(regras.recreio.manchas))
 		texto(alvo + Vector2(0, -130), tr("RUN_RECREIO"), OURO)
 	for i in n:
-		var tipo := _sortear(regras.sorteio, onda, randf())
+		var tipo := _sortear(sorteio, onda, randf())
 		_fila.append([randf_range(0.0, 1.8), tipo, tipo == "comum" and randf() < pepita])
 	if onda % 2 == 0:
 		_fila.append([1.0, "gota", false])
@@ -432,6 +436,8 @@ func _draw() -> void:
 		draw_rect(Rect2(q[0] - Vector2(3, 34) * k, Vector2(6, 68) * k), Color(1, 0.94, 0.66, k))
 		draw_rect(Rect2(q[0] - Vector2(44, 44), Vector2(88, 88)), Color(OURO, k * 0.7), false, 4.0)
 	for m in lista:
+		if m.pino != Vector2.INF:
+			desenho.pendurar(self, m)
 		if m.par and m.get_instance_id() < m.par.get_instance_id():
 			desenho.ligar(self, m, m.par)
 	for m in lista:
