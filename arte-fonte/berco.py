@@ -12,7 +12,7 @@ def quarto():
     for i,x in enumerate(range(20,1152,64)):                      # papel de parede: listras com filete e ramos floridos
         s+= [re(x,0,20,430,'papel2'),re(x-4,0,4,430,'am' if x<700 else 'papel')]
         for j,y in enumerate(range(30-(i%2)*44,424,88)):
-            if not(700<x+42<790 and y<150): s+= ramo(x+42,y,1 if (i+j)%2 else -1)      # nada atrás do coração do móbile, que é pista
+            if not(700<x+42<790 and y<150) and not(560<x+42<700 and 110<y<200): s+= ramo(x+42,y,1 if (i+j)%2 else -1)      # nada atrás do coração do móbile, que é pista
     s+= [re(0,0,1152,20,'lar'),re(0,0,1152,8,'terra'),re(0,8,1152,4,'pes'),re(0,20,1152,4,'ferr')]+[re(x,12,8,4,'ferr') for x in range(4,1152,20)]
     s+=retrato()
     s+= [re(0,416,1152,20,'lar'),re(0,416,1152,4,'pes'),re(0,428,1152,4,'ferr'),re(0,436,1152,44,'terra'),re(0,436,1152,4,'vinho')]
@@ -75,15 +75,25 @@ def berco():
     s+= [poly('M420 236 L826 236 L842 330 L404 330Z','ameixa'),poly('M428 250 L820 250 L830 330 L416 330Z','cr3'),poly('M428 262 L820 262 L832 330 L414 330Z','cr2')]
     s+= [poly('M438 300 Q430 262 470 256 L548 256 Q578 262 572 300 Q570 322 540 322 L464 322 Q440 320 438 300Z','cr'),ln('M446 306 Q460 318 540 316','cr3',5)]
     return s
+BX,BY=612,232                                                     # centro do rosto da bebê
 def bebe():
-    x,y=514,246; s=[poly('M560 322 Q556 256 600 250 Q700 232 790 262 Q814 276 812 326Z','te'),poly('M640 322 Q700 280 812 292 L812 326Z','te2'),ln('M604 262 Q596 292 604 320','te2',5),ln('M700 254 Q690 270 694 282','te2',5)]
-    for u,v in((640,276),(664,300),(676,268),(724,276),(736,306),(764,280),(788,300),(704,304)): s+= [el(u,v,6,6,'cr'),re(u-2,v-2,4,4,'am')]      # manta florida
-    s+= [poly('M560 268 Q578 246 606 252 Q596 280 604 324 L556 324 Q552 290 560 268Z','cr'),ln('M572 270 Q564 296 572 320','cr3',4)]
-    s+= [el(x-2,y+6,55,51,'p1'),poly(f'M{x-56} {y+2} Q{x-54} {y+58} {x} {y+58} Q{x+18} {y+58} {x+30} {y+50} Q{x-30} {y+48} {x-34} {y-20}Z','p2'),el(x-54,y+14,8,11,'p2')]
-    s+= [poly(f'M{x-54} {y-4} Q{x-46} {y-52} {x} {y-50} Q{x+40} {y-48} {x+48} {y-12} Q{x+20} {y-36} {x-6} {y-30} Q{x-40} {y-26} {x-54} {y-4}Z','ferr'),ln(f'M{x-4} {y-48} Q{x-16} {y-66} {x+2} {y-66}','ferr',6),poly(f'M{x-30} {y-30} Q{x-14} {y-48} {x+10} {y-46} Q{x-8} {y-38} {x-12} {y-30}Z','terra')]
-    s+= [el(x-18,y+24,10,7,'ros'),el(x+38,y+22,9,7,'ros')]
-    s+= [ln('M600 268 Q628 246 630 206','cr',22),ln('M604 272 Q634 252 638 212','cr2',7),el(631,190,14,15,'p1'),ln('M622 182 L620 172 M631 178 L632 168 M640 182 L644 174','p1',6),re(618,202,26,6,'cr3')]
-    s.append(laco(x+30,y-50,.95,12)); return s
+    """Clara com poucos meses, de frente, espiando por cima da grade"""
+    x,y=BX,BY; s=[poly('M428 326 Q424 286 470 278 Q520 268 552 286 L676 286 Q720 262 772 272 Q818 280 818 326Z','te'),poly('M690 326 Q716 286 818 296 L818 326Z','te2'),ln('M476 284 Q466 300 474 322 M520 278 Q528 300 520 322','te2',5),ln('M744 274 Q734 290 740 312','tp',4)]
+    for u,v in((448,300),(496,304),(538,296),(700,282),(724,304),(762,288),(788,308)): s+= [el(u,v,6,6,'cr'),re(u-2,v-2,4,4,'am')]      # manta florida
+    s+= [poly(f'M{x-62} 326 Q{x-60} {y+46} {x-22} {y+40} L{x+22} {y+40} Q{x+60} {y+46} {x+62} 326Z','cr'),poly(f'M{x+62} 326 Q{x+60} {y+46} {x+22} {y+40} L{x+6} {y+40} Q{x+36} {y+56} {x+34} 326Z','cr3')]
+    s+= [el(x-61,y+8,10,13,'p2'),el(x+61,y+8,10,13,'p3'),el(x-61,y+8,5,7,'ros')]                         # orelhas
+    s+= [el(x,y-6,60,53,'p1'),el(x,y+16,62,38,'p1')]                                                     # cabeça grande, bochechas largas
+    s+= [poly(f'M{x+38} {y-46} Q{x+64} {y-20} {x+62} {y+16} Q{x+58} {y+52} {x} {y+54} Q{x-14} {y+54} {x-26} {y+50} Q{x+30} {y+48} {x+46} {y+18} Q{x+54} {y-14} {x+38} {y-46}Z','p2')]
+    s+= [poly(f'M{x-50} {y-34} Q{x-34} {y-64} {x} {y-62} Q{x+34} {y-64} {x+50} {y-34} Q{x+32} {y-52} {x+10} {y-50} Q{x+14} {y-40} {x+4} {y-32} Q{x} {y-42} {x-10} {y-48} Q{x-34} {y-48} {x-50} {y-34}Z','ferr'),poly(f'M{x-38} {y-46} Q{x-22} {y-60} {x} {y-58} L{x-4} {y-51} Q{x-24} {y-54} {x-38} {y-46}Z','terra')]      # cabelo ralo, com um cachinho na testa
+    s+= [el(x-38,y+22,11,7,'ros'),el(x+38,y+22,11,7,'ros'),el(x-24,y-28,9,4,'cr') if 0 else '']
+    s+= [poly(f'M{x-34} {y+52} Q{x} {y+68} {x+34} {y+52} L{x+40} {y+62} Q{x} {y+82} {x-40} {y+62}Z','cr2'),ln(f'M{x-36} {y+66} Q{x} {y+84} {x+36} {y+66}','cr3',4)]        # golinha
+    s.append(laco(x+30,y-58,.95,10)); return s
+def maozinhas():
+    """as duas mãos seguram a grade"""
+    s=[]
+    for d,c in((-1,'cr'),(1,'cr2')):
+        u=BX+d*78; s+= [ln(f'M{BX+d*50} 296 Q{BX+d*66} 274 {u} 284',c,20),el(u,293,16,13,'p1')]+[re(u-14+k*10,292,8,16,'p1') for k in range(3)]+[re(u-6+k*10-1,298,3.7,10,'p3') for k in range(2)]+[ln(f'M{u-12} 283 L{u+10} 281','cr3',4)]
+    return s
 def frente():
     s=[]
     # grades e painel da frente
@@ -112,7 +122,7 @@ def brinquedos():
     return s
 def luzchao(): return [poly('M150 490 L238 486 L340 556 L236 562Z','lar'),poly('M250 485 L338 482 L446 550 L354 555Z','lar'),poly('M166 496 L230 492 L262 514 L192 518Z','pes'),poly('M262 491 L326 488 L362 510 L298 513Z','pes'),ln('M196 520 L400 512','terra',4)]
 NO=[35,9,34,17]
-C=[('quarto',quarto),('janela',janela),('luz no chão',luzchao),('urso',urso),('tapete',tapete),('cavalete',cavalete),('pista: pintura começada',esboco),('móbile',mobile),('pista: enfeite do móbile',enfeite),('brinquedos',brinquedos),('berço por dentro',berco),('bebê com a fita',bebe),('berço',frente),('pista: coração entalhado',talha)]
+C=[('quarto',quarto),('janela',janela),('luz no chão',luzchao),('urso',urso),('tapete',tapete),('cavalete',cavalete),('pista: pintura começada',esboco),('móbile',mobile),('pista: enfeite do móbile',enfeite),('brinquedos',brinquedos),('berço por dentro',berco),('bebê com a fita',bebe),('berço',frente),('mãozinhas na grade',maozinhas),('pista: coração entalhado',talha)]
 L=raster([f() for _,f in C]); y,x=np.mgrid[0:162,0:288]
 g=np.clip(1-np.hypot((x*4-190)*.62,y*4-230)/640,0,1)*2.7+.35; base=degrade(g,('lar','papel2','papel','am'))
 L[0]=np.where(L[0]<0,base,L[0])
@@ -125,7 +135,9 @@ g=g+(.5-BAY[y%4,x%4])*.6; ch=degrade(g,('vinho','ferr','ferr','terra','lar'))
 borda=np.isin(y,(129,141,156))|np.any([(fila==f)&np.isin(x,jun[f]) for f in range(4)],0); ch=np.where(borda,N().index('vinho'),ch)
 L[0]=np.where((y>=120)&(L[0]==N().index('ferr')),ch,L[0])
 carimbo(L[0],['..aaa......','..aaa......','..aaa..www.','.aaaaa.wfww','..ppp.wffww','..ppp.wppww','..vvp.wppww','..ppp.wppww','.aaaa..wwww','aaawaawwwww','aaawaawwwww','aaaaaawwwww','.aaaaawwww.'],221,51,dict(a='ameixa',w='cr',p='p1',v='vinho',f='ferr'))
-b=L[n0.index('bebê com a fita')]; cor=dict(a='ameixa',w='cr',v='vinho',p='p3')
-carimbo(b,['.aaa','aawa','aaaa','.aa.'],124,60,cor); carimbo(b,['.aaa','aawa','aaaa','.aa.'],134,60,cor); carimbo(b,['p..','.p.'],131,66,cor); carimbo(b,['v...v','.vvv.'],129,70,cor); carimbo(b,['vv.'],124,57,cor); carimbo(b,['.vv'],135,57,cor)
-exporta('berco',1918,[n for n,_ in C],L,('bebê com a fita','pista: pintura começada','pista: enfeite do móbile','pista: coração entalhado'),NO,.7,(50,25),4)
+b=L[n0.index('bebê com a fita')]; cor=dict(a='ameixa',w='cr',v='vinho',p='p3',r='ros'); cx,cy=BX//4,BY//4
+olho=['.aa.','aaaa','awwa','aawa','.aa.'] if 0 else ['.aaa','aaaa','awwa','awaa','.aa.']
+carimbo(b,['.aa.','awwa','awaa','aaaa','.aa.'],cx-9,cy-1,cor); carimbo(b,['.aa.','awwa','awaa','aaaa','.aa.'],cx+5,cy-1,cor)
+carimbo(b,['vvv'],cx-8,cy-5,cor); carimbo(b,['vvv'],cx+5,cy-5,cor); carimbo(b,['pp'],cx-1,cy+4,cor); carimbo(b,['v....v','.vrrv.','..vv..'],cx-3,cy+7,cor)
+exporta('berco',1918,[n for n,_ in C],L,('bebê com a fita','mãozinhas na grade','pista: pintura começada','pista: enfeite do móbile','pista: coração entalhado'),NO,.7,(50,25),4)
 ver(['berco'])
