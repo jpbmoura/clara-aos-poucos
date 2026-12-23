@@ -517,7 +517,7 @@ func _por_quadro() -> void:
 
 ## Quem bate mais devagar bate mais forte: o dano por segundo é o do ritmo em que cada quadro foi ajustado.
 func _calibrar_forca() -> void:
-	_forca = prog.efeito("forca") * prog.efeito("pulso") * prog.efeito("mestre") * prog.efeito("poucos") * musica.passo * float(prog.atual().ritmo_ref) / 60.0
+	_forca = prog.efeito("forca") * prog.efeito("pulso") * prog.efeito("mestre") * prog.efeito("braco") * prog.efeito("corpo") * prog.efeito("poucos") * musica.passo * float(prog.atual().ritmo_ref) / 60.0
 
 func _nova_run() -> void:
 	part.limpar()

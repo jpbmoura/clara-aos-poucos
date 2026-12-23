@@ -84,10 +84,16 @@ func ir_para(numero: int, partida: Dictionary) -> void:
 func u(id: String) -> Dictionary:
 	return _por_id[id]
 
-## Valor cru, na unidade do texto: "soma" = base + passo * nível; "vezes" = base * passo ^ nível.
+## Valor cru, na unidade do texto: "soma" = base + passo * nível; "vezes" = base * passo ^ nível;
+## "degraus" = como "vezes", mas o passo aumenta a cada nível.
 func valor(id: String, n: int = -1) -> float:
 	var x := u(id)
 	var k: int = niveis[id] if n < 0 else n
+	if x.modo == "degraus":
+		var v: float = x.base
+		for i in k:
+			v *= x.passo + x.aumenta * i
+		return v
 	return x.base * pow(x.passo, k) if x.modo == "vezes" else x.base + x.passo * k
 
 ## Valor pronto para a conta: porcentagem vira fração.

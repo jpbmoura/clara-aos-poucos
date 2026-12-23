@@ -5,7 +5,7 @@ const { QUADROS, RAMOS, ARVORE, PRECOS } = new Function(ler('dados.js') + ler('p
 const upgrades = ARVORE.map(u => ({
   id: u.id, nome: u.nome, ramo: RAMOS[u.ramo], texto: u.texto, x: u.x, y: u.y, pai: u.pai, moeda: u.moeda, max: u.max, faixa: u.faixa, trava: u.trava,
   custo: u.moeda === 'pixels' ? +(u.rel * PRECOS.renda[u.faixa - 1]).toPrecision(6) : u.moeda === 'anil' ? u.rel : 1, cresce: u.moeda === 'tinta' ? 1 : u.cresce,
-  modo: u.v[0] === 'x' ? 'vezes' : 'soma', base: u.v[1], passo: u.v[2], unidade: u.v[3] || '', peso: u.s, icone: u.icone
+  modo: { x: 'vezes', '^': 'degraus' }[u.v[0]] || 'soma', base: u.v[1], passo: u.v[2], ...(u.v[4] ? { aumenta: u.v[4] } : {}), unidade: u.v[3] || '', peso: u.s, icone: u.icone
 }));
 const tintas = QUADROS.map(q => ({ quadro: q.nome, nome: q.tinta, cor: q.cor }));
 const linhas = l => l.map(x => '  ' + JSON.stringify(x)).join(',\n');
