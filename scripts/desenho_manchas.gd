@@ -83,9 +83,19 @@ func _variante(m: Mancha, folha: Texture2D) -> int:
 		return 1 if absf(m.v.x) < PARADO else (0 if m.v.x < 0.0 else 2)
 	if m.tipo == "fila":
 		return m.get("papel")      # líder em estrela, meio, última no anel, solta
+	if m.tipo == "roda":
+		if not m.par:
+			return 3 + int(absf(m.vgiro) * 1000.0) % 2      # perdeu o par: uma metade só
+		return _giro(m, (m.p + m.par.p) * 0.5)
 	if m.firme and m.par:
 		return 0 if m.p.x < m.par.p.x else 1      # as metades ficam com o rasgo para dentro
 	return int(absf(m.vgiro) * 1000.0) % n
+
+## Os braços do redemoinho ficam para trás: 0 no sentido do relógio, 1 parada, 2 no contrário.
+func _giro(m: Mancha, centro: Vector2) -> int:
+	if m.v.length() < PARADO:
+		return 1
+	return 0 if (m.p - centro).cross(m.v) > 0.0 else 2
 
 func _carimbar(em: CanvasItem, folha: Texture2D, linha: int, coluna: int, p: Vector2, tamanho := 1.0, cor := Color.WHITE) -> void:
 	var lado := folha.get_height() / float(LINHAS)
