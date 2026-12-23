@@ -119,6 +119,7 @@ func _ready() -> void:
 	_demo = _demo or simula
 	prog.grava = not _demo
 	mundo = Node2D.new()
+	mundo.scale = Vector2.ONE * Moldura.ESCALA
 	add_child(mundo)
 	parede = Parede.new()
 	mundo.add_child(parede)
@@ -137,6 +138,7 @@ func _ready() -> void:
 	vizinha.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vizinha.visible = false
 	mundo.add_child(vizinha)
+	mundo.add_child(Moldura.new())
 	part = Particulas.new()
 	mundo.add_child(part)
 	pincel = Pincel.new()
@@ -230,7 +232,7 @@ func _montar_interface() -> void:
 	_vida_no = _bloco(Rect2(460, 1032, 1000, 16), Manchas.ANIL)
 	_nome_no = _rotulo(Vector2(460, 966), 1000, 40, HORIZONTAL_ALIGNMENT_CENTER, Manchas.ANIL)
 	_nome_no.text = tr("RUN_NO")
-	part.alvo = icone.position + icone.size / 2.0
+	part.alvo = Moldura.para_mundo(icone.position + icone.size / 2.0)
 	_aviso = _rotulo(Vector2(0, 190), 1920, 60, HORIZONTAL_ALIGNMENT_CENTER)
 	_aviso.reparent(self)
 
@@ -246,7 +248,7 @@ func _avisar(texto: String, cor := Color(1, 0.95, 0.84)) -> void:
 
 func _unhandled_input(ev: InputEvent) -> void:
 	if (ev is InputEventMouseMotion or ev is InputEventMouseButton) and not _demo:
-		_pos = ev.position
+		_pos = Moldura.para_mundo(ev.position).clamp(Vector2.ZERO, parede.size)
 	if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT and atelie.tela != Atelie.NADA:
 		atelie.clicar(ev.position)
 	if atelie.tela == Atelie.LOJA:
@@ -520,7 +522,9 @@ func _process(dt: float) -> void:
 	parede.param("luz", cel if pincel.visible else Vector2(48, 27))
 	parede.param("pulso", _brilho)
 	parede.atualizar(t_total)
-	mundo.position = Vector2.ZERO if suave else Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _tremor
+	mundo.position = Moldura.ESPESSURA
+	if not suave:
+		mundo.position += Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _tremor
 	_atualizar_interface(dt)
 	_poupar(dt)
 	if _foto != "":
