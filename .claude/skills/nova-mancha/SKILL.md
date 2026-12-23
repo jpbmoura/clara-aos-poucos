@@ -15,5 +15,6 @@ description: Cria ou altera um tipo de mancha (inimigo) de Clara, aos Poucos, em
 3. **Números** em `dados/ondas.json`, em `tipos.<tipo>`: `meia`, `vida`, `veloz`, `valor`, `limpa`.
 4. **Quando aparece.** Uma linha em `sorteio` (`tipo`, `desde` qual onda, `ate` qual número sorteado de 0 a 1) e o tipo no campo `manchas` das telas certas. Vale a primeira linha que servir, então `ate` é acumulado: uma linha nova entre 0,16 e 0,34 encolhe a seguinte. Se ela vem com a água, também em `sorteio_mare`.
 5. **Regras do jogo.** Toda investida é anunciada antes (preencha `mira`) e cai na batida. O jogador só move o mouse: tem de existir um lugar seguro. Visual de tinta viva, sem rosto.
-6. **Prêmio ao estourar** (solvente, anil) fica em `_estourou`, em `scripts/jogo.gd`.
-7. **Confira** com `conferir-jogo`. Se a mancha só está em telas novas, as partidas das telas antigas devem continuar iguais até chegar nelas.
+6. **Desenho.** Uma folha em `arte/manchas/<tipo>.png`, feita por `arte-fonte/manchas.py`: acrescente o tipo em `T` (raio, variantes, cores), rode e copie o PNG. O nó usa `no_<quadro>.png`. Sem folha, o jogo usa a comum ou o nó 1. Quem desenha é `scripts/desenho_manchas.gd`, que não pode sortear nada.
+7. **Prêmio ao estourar** (solvente, anil) fica em `_estourou`, em `scripts/jogo.gd`.
+8. **Confira** com `conferir-jogo`. Se a mancha só está em telas novas, as partidas das telas antigas devem continuar iguais até chegar nelas.

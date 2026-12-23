@@ -460,6 +460,7 @@ func _nova_run() -> void:
 	musica.secando = 0.0
 	_passo = floori(musica.tempo / musica.passo * 2.0)
 	manchas.dureza = prog.atual().dureza
+	manchas.desenho.quadro = prog.quadro_num()
 	manchas.tipos = prog.atual().manchas
 	manchas.sal = 1.0 + prog.efeito("sal")
 	manchas.enxame = prog.efeito("enxame") * prog.efeito("nuvem") * prog.efeito("salao")
@@ -570,6 +571,8 @@ func _correr_mare(dt: float) -> void:
 	if not mare.ativa():
 		return
 	var antes := mare.estado
+	if manchas.chefe and manchas.chefe.hp < manchas.chefe.cheio * 0.5:
+		mare.pressa = float(mare.d.get("pressa", 1.0))      # ferido, o nó chama a maré mais depressa
 	if mare.passo(musica.tempo / musica.batida - _batida0, t_total):
 		manchas.trazer(roundi(mare.d.traz * manchas.enxame))
 	if mare.estado != antes:
@@ -888,10 +891,9 @@ func _venceu_no(p: Vector2) -> void:
 	_t_aviso = 0.0
 
 func _fechar(dt: float) -> void:
-	var antes := _raio
 	_raio += dt * 44.0
 	parede.param("onda", Vector3(_centro_onda.x, _centro_onda.y, _raio))
-	parede.varrer(_centro_onda, antes, _raio)
+	parede.varrer(_centro_onda, _raio)
 	_estourar(parede.quebrados, _centro_onda, 1.2)
 	if _raio > 125.0:
 		_procurar_pistas()

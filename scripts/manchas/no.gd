@@ -19,8 +19,17 @@ func mover(dt: float, dir: Vector2, _dist: float) -> void:
 		v = (v + dir * 26.0 * dt).normalized() * veloz
 
 func compasso(tempo: int) -> void:
-	if tempo == 0:
-		disparar(6 if hp > cheio * 0.5 else 10)
+	if tempo != 0:
+		return
+	var ferido := hp <= cheio * 0.5
+	disparar(10 if ferido else 6)
+	if ferido and "verniz" in campo.tipos and not campo.mare.ativa():
+		_chamar()
+
+## O Berço: na segunda metade da vida, chama um verniz por compasso para perto dele, até três por vez.
+func _chamar() -> void:
+	if campo.lista.filter(func(m: Mancha) -> bool: return m.tipo == "verniz").size() < 3:
+		campo.criar("verniz", (p + Vector2.from_angle(randf() * TAU) * 260.0).clamp(Manchas.TELA.position, Manchas.TELA.end))
 
 func disparar(n: int) -> void:
 	var ini := randf() * TAU

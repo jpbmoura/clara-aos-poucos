@@ -230,8 +230,8 @@ func sob_o_pincel(centro: Vector2, meia: float) -> Vector2:
 				r.x += 0.04
 	return r
 
-## Fecho da tela: tudo entre dois raios vira pintura verdadeira.
-func varrer(centro: Vector2, raio0: float, raio1: float) -> void:
+## Fecho da tela: tudo dentro do raio vira pintura verdadeira.
+func varrer(centro: Vector2, raio: float) -> void:
 	quebrados.clear()
 	camadas_golpe = 0
 	for i in TOTAL:
@@ -239,7 +239,7 @@ func varrer(centro: Vector2, raio0: float, raio1: float) -> void:
 		if estado[k + 1] > 1.5 or (no[i] == 1 and estado[k + 1] > 0.5):
 			continue
 		var d := Vector2(i % LARG + 0.5, i / LARG + 0.5).distance_to(centro)
-		if d < raio1:
+		if d < raio:
 			var n := faltam(i)
 			camadas_tiradas += n
 			camadas_golpe += n

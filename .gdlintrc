@@ -1,0 +1,11 @@
+# Regras do gdlint (pip install gdtoolkit), usado por ferramentas/conferir.sh.
+# Desligadas as que são só de arrumação; ficam as que acham descuido: argumento sem uso, código morto, nome repetido.
+disable:
+  - class-definitions-order
+  - max-file-lines
+  - max-public-methods
+  - max-returns
+max-line-length: 340
+excluded_directories: !!set
+  .git: null
+  .godot: null

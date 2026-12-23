@@ -28,7 +28,7 @@ var caida := 0.0               ## segundos até a outra ponta refazer esta; enqu
 var espera := {}               ## ferramenta -> hora em que ela pode ferir esta mancha de novo
 
 # o que cada tipo pode mudar no _init
-var cor := Manchas.PERIGO
+var cor := Manchas.TINTA
 var inimiga := true            ## conta para a onda acabar e solta pingos ao estourar
 var ocupa := true              ## tem corpo: bate na borda, molha e é alvo; falso para tiros
 var fere := true               ## tira solvente ao encostar no centro do cursor
