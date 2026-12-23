@@ -8,17 +8,17 @@ from loja import RAIZ, CREME, OURO, Praia, Image, ImageDraw, amplia, apara, fami
 
 W, H, FPS = 1920, 1080, 60
 COMP = 0.7531760204081632 * 4 * FPS                 # quadros por compasso da música
-FRASES = {
-    'pt': dict(mouse='Só mova o mouse.', limpo='O que você limpa fica limpo.', forte='Cada run deixa você mais forte.', regras='Cada quadro tem suas regras.', quem='Quem está embaixo do azul?'),
-    'en': dict(mouse='Just move the mouse.', limpo='What you clean stays clean.', forte='Every run makes you stronger.', regras='Every painting plays by its own rules.', quem="Who's under all that blue?"),
-    'es': dict(mouse='Basta con mover el cursor.', limpo='Lo que limpias queda limpio.', forte='Cada partida te hace más fuerte.', regras='Cada cuadro tiene sus propias reglas.', quem='¿Quién está debajo del azul?'),
+FRASES = {                                          # palavras do "Sobre este jogo", que Jota aprovou; sem explicar controles nem o que se descobre jogando
+    'pt': dict(manchas='Estoure as manchas.', limpo='O que você limpou continua limpo.', pixels='Junte pixels e compre upgrades.', dez='Dez quadros, uma família.', quem='Quem é Clara?'),
+    'en': dict(manchas='Pop the stains.', limpo='What you clean stays clean.', pixels='Collect pixels. Buy upgrades.', dez='Ten paintings, one family.', quem='Who is Clara?'),
+    'es': dict(manchas='Revienta las manchas.', limpo='Lo que limpias sigue limpio.', pixels='Junta píxeles y compra mejoras.', dez='Diez cuadros, una familia.', quem='¿Quién es Clara?'),
 }
 # (captura, compasso ou quadro de onde parte, quantos compassos, frase, quando a frase entra e sai em compassos)
 ROTEIRO = [
-    ('casamento', 1, 2, 'mouse', .3, 1.9),
+    ('casamento', 1, 2, 'manchas', .3, 1.9),
     ('berco', 2, 2, 'limpo', .3, 1.9),
-    ('bancada', .25, 2, 'forte', .3, 1.9),
-    ('praia1', 2, 3, 'regras', .3, 1.9),
+    ('bancada', .25, 2, 'pixels', .3, 1.9),
+    ('praia1', 2, 3, 'dez', .3, 1.9),
     ('no_praia', 1, 1, None, 0, 0),
     ('fecho_praia', 'q60', 2, 'quem', .75, 1.5),
 ]
