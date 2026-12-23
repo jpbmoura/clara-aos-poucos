@@ -88,6 +88,10 @@ RUN_OBRA,Obra inteira
 RESUMO_BAGAGEM,", com %s da bagagem"
 MENU_NOVO,Novo jogo
 MENU_OPCOES,Opções
+MENU_PAREDE,Parede da casa
+PAREDE_TITULO,A parede da casa
+PAREDE_PISTAS,%d de %d pistas
+PAREDE_TOTAL,Pistas: %d de %d
 MENU_CREDITOS,Créditos
 MENU_SAIR,Sair
 MENU_VOLTAR,Voltar

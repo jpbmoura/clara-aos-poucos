@@ -48,7 +48,7 @@ func _init() -> void:
 	j.prog.zerar()
 	j._por_quadro()
 	j._menu()
-	for parte: Array in [["menu", _menu], ["abertura", _abertura], ["pausa", _pausa], ["carta", _carta], ["bancada", _bancada], ["fim", _fim], ["final", _final]]:
+	for parte: Array in [["menu", _menu], ["abertura", _abertura], ["pausa", _pausa], ["carta", _carta], ["bancada", _bancada], ["parede", _parede], ["fim", _fim], ["final", _final]]:
 		if so == "" or so == parte[0]:
 			await parte[1].call()
 	quit(1 if _falhas > 0 else 0)
@@ -152,6 +152,7 @@ func _carta() -> void:
 	await _vencer()
 	var c: CartaQuadro = j.atelie.carta_quadro
 	_confere("a carta do quadro chega", c.visible)
+	_confere("a limpeza final deixa as pistas para procurar depois", j.prog.fichas[1].pistas.is_empty())
 	await _clique()
 	_confere("clique da luta não pula a pintura", c.visible and c.idade < 0.0)
 	if _devagar:
@@ -252,6 +253,47 @@ func _bancada() -> void:
 	await _ate(func() -> bool: return not paused, 5.0)
 	_confere("no controle, o pincel volta de onde parou", j._pos.distance_to(onde) < 1.0)
 	Direcional.no_controle = false
+
+## Procura as pistas nos quadros prontos até o desenho de Clara aparecer.
+func _parede() -> void:
+	j.prog.zerar()
+	j.prog.ir_para(6, j.prog.atalhos["6"])
+	j._por_quadro()
+	j._menu()
+	var m: Menu = j.atelie.menu_inicial
+	await _ate(m.lista.pronta)
+	m._escolheu("parede")
+	var p: ParedeCasa = j.atelie.parede_casa
+	_confere("o menu leva à parede", p.visible)
+	await _espere(1.5)
+	p.clicar(p._lugar(8).get_center())
+	_confere("quadro que ainda não chegou não abre", p.aberto < 0)
+	p.clicar(p._lugar(2).get_center())
+	_confere("quadro pronto abre", p.aberto == 3)
+	await _espere(1.0)
+	var a := p._area(j.prog.quadros[2].pistas[1].area)
+	p.procurar(a.get_center(), 0.2)
+	_confere("passar depressa não acha", p.achadas() == 0)
+	p.procurar(a.get_center(), 0.2)
+	_confere("parar o cursor acha a pista", 1 in j.prog.fichas[2].pistas and p.pistas_de(3) == 1)
+	await _espere(1.0)
+	await _tecla("ui_right")
+	_confere("a seta passa para a outra tela", p._tela == 1)
+	await _espere(1.0)
+	await _tecla("ui_cancel")
+	_confere("Esc volta à parede", p.aberto < 0 and p.visible and not p.completa())
+	await _espere(1.0)
+	for f in j.prog.fichas:          # as que faltam, de uma vez, até as 30
+		while f.pistas.size() < 3 and p.achadas() < ParedeCasa.TOTAL:
+			f.pistas.append(f.pistas.size() + 3)
+	_confere("com as 30, o desenho aparece", p.completa())
+	await _espere(1.5)
+	p.clicar(ParedeCasa.DESENHO.get_center())
+	_confere("e abre de perto", p.aberto == 11)
+	await _espere(1.5)
+	await _tecla("ui_cancel")
+	await _tecla("ui_cancel")
+	_confere("a parede volta ao menu", m.visible)
 
 func _fim() -> void:
 	j.prog.quadro = j.prog.quadros.size() - 1

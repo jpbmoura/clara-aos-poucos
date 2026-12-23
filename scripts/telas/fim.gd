@@ -55,7 +55,7 @@ func tecla(ev: InputEvent) -> bool:
 	return false
 
 func _draw() -> void:
-	draw_texture_rect(_sala, Rect2(0, 0, 1920, 1080), false, Color(0.55, 0.55, 0.6) * trecho(0.0, 0.6))
+	draw_texture_rect(_sala, Rect2(0, 0, 1920, 1080), false, Color(0.55, 0.55, 0.6) * Color(Color.WHITE * trecho(0.0, 0.6), 1.0))
 	var a := trecho(0.5, 1.1)
 	var n := _telas.size()
 	var larg := 1680.0 / n

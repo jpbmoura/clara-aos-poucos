@@ -61,7 +61,7 @@ func tecla(ev: InputEvent) -> bool:
 	return lista.tecla(ev)
 
 func _draw() -> void:
-	draw_texture_rect(_sala, Rect2(0, 0, 1920, 1080), false, Color(0.45, 0.45, 0.5) * trecho(0.0, 0.5))
+	draw_texture_rect(_sala, Rect2(0, 0, 1920, 1080), false, Color(0.45, 0.45, 0.5) * Color(Color.WHITE * trecho(0.0, 0.5), 1.0))
 	var a := trecho(1.2, 1.7)
 	txt(tr("BOAS_SUAVE_DICA"), 548, 800, 38, Color(AREIA, a))
 	txt(tr("BOAS_DEPOIS"), 548, 856, 38, Color(AREIA, a * 0.8))

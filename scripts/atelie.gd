@@ -43,6 +43,7 @@ var carta_quadro := CartaQuadro.new()
 var fim := Fim.new()
 var final := Final.new()
 var creditos := Creditos.new()
+var parede_casa := ParedeCasa.new()
 var _aberta: Tela              ## a tela de scripts/telas/ que está na frente
 var _cortina := ColorRect.new()
 var _fonte: Font = load("res://fontes/Jersey15-Regular.ttf")
@@ -63,7 +64,7 @@ func _ready() -> void:
 	add_child(_papel)
 	_papel.draw.connect(_bilhete)
 	bancada.comprou.connect(func(u: Dictionary) -> void: comprou.emit(u))
-	for t: Tela in [menu_inicial, boas_vindas, abertura, chegada, carta_quadro, fim, final, creditos]:
+	for t: Tela in [menu_inicial, boas_vindas, abertura, chegada, carta_quadro, fim, final, creditos, parede_casa]:
 		t.prog = prog
 		t.musica = musica
 		add_child(t)
@@ -78,6 +79,9 @@ func _ready() -> void:
 	abertura.seguir.connect(func() -> void: _mostrar(chegada))
 	final.seguir.connect(func() -> void: _mostrar(creditos))
 	creditos.seguir.connect(func() -> void: menu.emit())
+	parede_casa.seguir.connect(func() -> void: menu.emit())
+	parede_casa.achou.connect(func() -> void: prog.salvar())
+	menu_inicial.parede.connect(func() -> void: _mostrar(parede_casa))
 	fim.menu.connect(func() -> void: menu.emit())
 	fim.creditos.connect(func() -> void: _mostrar(creditos))
 	menu_inicial.creditos.connect(func() -> void: _mostrar(creditos))
@@ -202,6 +206,10 @@ func _com_tecla(s: String, no_teclado: String, no_joystick: String, na_sony: Str
 		nome = na_sony if Direcional.da_sony() else no_joystick
 	var t := "%s  [%s]" % [s, nome]
 	return t if _fonte.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 44).x < LF - 20.0 else s
+
+## Telas em que a alavanca do controle leva o cursor do mouse.
+func cursor_livre() -> bool:
+	return tela == LOJA or _aberta == parede_casa
 
 func _bt_comprar() -> Rect2:
 	return Rect2(XF, 838, LF, 72)
