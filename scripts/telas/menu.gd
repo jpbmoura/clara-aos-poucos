@@ -53,17 +53,11 @@ func abrir() -> void:
 	_retratar()
 	_abrir_pagina("inicio", 1.7)
 
-## O nome do jogo ocupa duas linhas, cortado na vírgula. Em chinês, a quebra de linha já faz o papel dela.
+## O nome do jogo ocupa duas linhas, cortado na vírgula.
 func _nomear() -> void:
 	var nome := tr("TITULO")
-	var corte := "，" if nome.contains("，") else ", "
-	# os caracteres chineses são mais altos: o título encolhe e a segunda linha desce, para não se tocarem
-	var alto := Idioma.ideograma(nome[0])
-	_titulo.tam = 210 if alto else 250
-	_titulo.position.y = 144.0 if alto else 92.0
-	_resto.position.y = 346.0 if alto else 306.0
-	_titulo.texto = nome.get_slice(corte, 0) + ("," if corte == ", " else "")
-	_resto.texto = nome.get_slice(corte, 1)
+	_titulo.texto = nome.get_slice(", ", 0) + ","
+	_resto.texto = nome.get_slice(", ", 1)
 
 func adiantar() -> bool:
 	if lista.pronta():

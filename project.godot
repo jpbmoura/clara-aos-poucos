@@ -4,8 +4,8 @@ config_version=5
 config/name="Clara, aos Poucos"
 config/name_localized={
 "en": "Clara, Little by Little",
-"es": "Clara, poco a poco",
-"zh": "克拉拉，一点一点"
+"es": "Clara, Little by Little",
+"zh": "Clara, Little by Little"
 }
 config/version="0.1.0"
 config/use_custom_user_dir=true
