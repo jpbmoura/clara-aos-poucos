@@ -4,27 +4,27 @@ import baile, colo
 from baile import g,folha,carimba,ROSTOS
 from colo import aro,mistura
 from escola import cabelo
-T=3*W; PISO=492; JX=812; IX,PY,K=2040,612,1.2                     # janela e Inês
-CX,CY,CL,CA=2652,296,304,376                                      # tela do cavalete: centro, largura, altura
-BX,RX,RY=3150,3150,196; LX,TX=2872,1424                           # cadeirinha, retrato, lâmpada do teto e lampião da mesa
+T=3*W; PISO=492; JX=812; IX,PY,K=2176,612,1.2                     # janela e Inês
+CX,CY,CL,CA=2516,292,344,392                                      # tela do cavalete: centro, largura, altura
+BX,RX,RY=3150,3150,196; LX,TX=2812,1424                           # cadeirinha, retrato, lâmpada do teto e lampião da mesa
 desloca=lambda s:[g(JX-colo.JX,0,s)]
 # ---------- cômodo
 def madeirame():
     s=[re(0,0,T,40,'ferr'),re(0,0,T,8,'terra'),re(0,34,T,8,'ameixa')]
     for x in range(180,T,384): s+= [re(x-17,0,34,58,'terra'),re(x-17,0,8,58,'lar'),re(x+9,0,8,58,'ferr'),re(x-17,54,34,6,'ameixa'),re(x-6,20,5,5,'preto')]
-    for x in(1180,2352): s+= [re(x-20,40,40,PISO-40,'terra'),re(x-20,40,9,PISO-40,'lar'),re(x+10,40,10,PISO-40,'ferr'),re(x-26,PISO-26,52,26,'ferr'),ln(f'M{x-20} 128 L{x-88} 42 M{x+20} 128 L{x+88} 42','terra',17),ln(f'M{x-22} 136 L{x-98} 42 M{x+22} 136 L{x+98} 42','ameixa',4)]+[ln(f'M{x+a} {y} q3 20 -1 {h}','ferr',3.7) for a,y,h in((-4,170,60),(3,270,84),(-6,390,50))]
+    for x in(1180,2936): s+= [re(x-20,40,40,PISO-40,'terra'),re(x-20,40,9,PISO-40,'lar'),re(x+10,40,10,PISO-40,'ferr'),re(x-26,PISO-26,52,26,'ferr'),ln(f'M{x-20} 128 L{x-88} 42 M{x+20} 128 L{x+88} 42','terra',17),ln(f'M{x-22} 136 L{x-98} 42 M{x+22} 136 L{x+98} 42','ameixa',4)]+[ln(f'M{x+a} {y} q3 20 -1 {h}','ferr',3.7) for a,y,h in((-4,170,60),(3,270,84),(-6,390,50))]
     s+= [re(0,PISO-24,T,24,'ferr'),re(0,PISO-24,T,5,'terra'),re(0,PISO-5,T,5,'ameixa')]
     return s
 def reboco():
     R=random.Random(11); s=[]
-    for x,y in((60,120),(1040,420),(1930,110),(2250,400),(2960,420),(3390,150)): s+= [re(x-24+a,y+j*9-3,n*20+8,14,'cin2') for j,(a,n) in enumerate(((14,2),(0,4),(8,3)))]+[re(x-20+a+k*20,y+j*9,17,6,('ferr','terra')[(k*2+j)%3==0]) for j,(a,n) in enumerate(((14,2),(0,4),(8,3))) for k in range(n)]
+    for x,y in((60,120),(1040,420),(1930,110),(2250,400),(2830,430),(3390,150)): s+= [re(x-24+a,y+j*9-3,n*20+8,14,'cin2') for j,(a,n) in enumerate(((14,2),(0,4),(8,3)))]+[re(x-20+a+k*20,y+j*9,17,6,('ferr','terra')[(k*2+j)%3==0]) for j,(a,n) in enumerate(((14,2),(0,4),(8,3))) for k in range(n)]
     return s+[ln(f'M{x} {y} l{a} {b} l{c} {d}','cin2',3.7) for x,y,a,b,c,d in((420,60,12,40,-14,30),(1096,60,-10,34,12,30),(1890,300,14,30,-8,34),(3330,60,-12,44,16,24),(2980,60,10,30,-12,30))]
 def lua(): return desloca([t for t in colo.noite() if '<ellipse' in t])       # pista: a mesma lua de O Colo
 def noite(): return desloca([t for t in colo.noite() if '<ellipse' not in t])
 def telas_viradas():
-    """pista: quatro telas viradas para a parede, só o avesso à mostra"""
+    """pista: três telas viradas para a parede, só o avesso à mostra"""
     s=[]
-    for x,y,w,h,k in((40,560,184,268,0),(204,572,140,212,0),(328,584,196,172,0),(420,600,132,108,0)):
+    for x,y,w,h,k in((48,562,196,272,0),(220,576,148,206,0),(346,592,190,150,0)):
         q=[re(5,-h+5,w,h,'ameixa'),re(0,-h,w,h,'palha'),re(0,-h,w,5,'papel2'),re(13,-h+13,w-26,h-26,'cr3'),re(13,-h+13,w-26,7,'cin'),re(13,-h+13,7,h-26,'cin'),re(w/2-7,-h+13,14,h-26,'palha'),re(w/2+3,-h+13,4,h-26,'palha2'),re(13,-h/2-7,w-26,14,'palha'),re(13,-h/2+3,w-26,4,'palha2'),re(w-5,-h,5,h,'palha2'),re(0,-5,w,5,'palha2')]
         q+= [poly(f'M{a} {b} L{a+c*22} {b} L{a} {b+d*22}Z','palha2') for a,b,c,d in((13,-h+13,1,1),(w-13,-h+13,-1,1),(13,-13,1,-1),(w-13,-13,-1,-1))]+[re(u,-h+4,4,4,'cin2') for u in range(20,int(w)-12,26)]+[re(u,-8,4,4,'cin2') for u in range(20,int(w)-12,26)]
         s+= [el(x+w/2,y+3,w*.56,7,'ameixa'),g(x,y,q)]
@@ -68,17 +68,17 @@ def ines():
     s+= [ln('M-32 -300 L-54 -248 L-44 -206','vinho',20),el(-42,-196,10,10,'p2'),poly('M-66 -214 Q-24 -226 -22 -190 Q-30 -160 -62 -166 Q-84 -176 -80 -200Z','lar'),el(-34,-194,6,6,'terra')]+[el(a,b,5,4.5,c) for a,b,c in((-68,-198,'te'),(-58,-208,'cr'),(-46,-176,'am'),(-64,-180,'uva'))]                                              # paleta na mão esquerda
     s+= [poly('M-24 -320 Q-44 -312 -42 -280 L-34 -230 L34 -230 L42 -280 Q44 -312 24 -320Z','vinho'),poly('M12 -320 L24 -320 Q44 -312 42 -280 L34 -230 L16 -230Z','ameixa'),re(-9,-338,18,24,'p3'),poly('M-22 -322 Q0 -310 22 -322 L16 -330 L-16 -330Z','cr2')]
     s+= [ln('M-22 -316 L20 -236 M22 -316 L-20 -236','cr2',7),re(-34,-238,68,9,'cr2'),poly('M0 -234 L-24 -248 L-26 -222Z','cr'),poly('M0 -234 L24 -248 L26 -222Z','cr3'),poly('M-4 -230 L-16 -176 L-6 -180 L2 -230Z','cr'),poly('M2 -230 L12 -170 L20 -178 L8 -230Z','cr3'),poly('M-34 -230 L-30 -230 L-52 -80 L-57 -64Z','cr2'),poly('M34 -230 L30 -230 L52 -80 L57 -64Z','cr3')]          # avental amarrado atrás
-    s+= [ln('M32 -300 L104 -296','vinho',21),ln('M34 -293 L104 -289','ameixa',7),ln('M104 -296 L176 -310','vinho',17),re(172,-320,8,19,'cr2'),ln('M180 -312 L196 -315','p2',12),el(200,-316,11,10,'p1')]
-    s+= [el(0,-374,33,38,'cin2'),poly('M4 -411 Q34 -408 33 -372 Q32 -346 12 -338 Q24 -370 4 -411Z','ameixa'),el(-31,-366,6,9,'p2'),el(31,-366,5,8,'p3'),el(0,-414,19,16,'cin2'),el(5,-412,12,12,'ameixa'),el(-6,-419,8,6,'cin'),ln('M-20 -352 Q-26 -378 -12 -402 M-6 -344 Q-10 -374 -2 -400','cin',4)]
+    s+= [ln('M30 -300 L74 -250','vinho',21),ln('M26 -290 L68 -243','ameixa',7),ln('M74 -250 L122 -302','vinho',17),ln('M118 -298 L126 -307','cr2',18),ln('M126 -308 L136 -318','p2',12),el(140,-322,11,10,'p1')]
+    s+= [poly('M8 -404 Q36 -402 38 -382 L46 -368 L38 -362 Q38 -344 20 -338 L4 -344Z','p1'),poly('M8 -404 Q22 -396 24 -372 Q24 -350 14 -340 L4 -344Z','p2'),re(33,-382,4,7,'ameixa'),el(-3,-374,31,38,'cin2'),poly('M2 -411 Q26 -406 28 -386 Q18 -384 19 -368 Q22 -350 8 -338 Q14 -370 2 -411Z','ameixa'),el(17,-366,6,9,'p2'),el(-6,-414,19,16,'cin2'),el(-1,-412,12,12,'ameixa'),el(-12,-419,8,6,'cin'),ln('M-20 -352 Q-26 -378 -12 -402 M-6 -344 Q-10 -374 -2 -400','cin',4)]
     return [g(IX,PY,s,K)]
-def pincel(): x,y=IX+200*K,PY-316*K; return [ln(f'M{x-20} {y+6} L{x+44} {y-10}','palha2',6),ln(f'M{x-20} {y+4} L{x+44} {y-12}','palha',3),ln(f'M{x+44} {y-10} L{x+58} {y-14}','cr3',8),poly(f'M{x+56} {y-20} L{x+58} {y-7} L{x+82} {y-19}Z','te2'),el(x-1,y,11,9,'p1')]
+def pincel(): x,y=IX+140*K,PY-322*K; return [ln(f'M{x-20} {y+6} L{x+44} {y-10}','palha2',6),ln(f'M{x-20} {y+4} L{x+44} {y-12}','palha',3),ln(f'M{x+44} {y-10} L{x+58} {y-14}','cr3',8),poly(f'M{x+56} {y-20} L{x+58} {y-7} L{x+82} {y-19}Z','te2'),el(x-1,y,11,9,'p1')]
 # ---------- cavalete
 def cavalete():
     a,b,t,p=CX-CL/2,CX+CL/2,CY-CA/2,CY+CA/2; s=[el(CX,600,196,11,'ameixa'),ln(f'M{CX} 74 L{CX+30} 560','ferr',14),ln(f'M{CX-56} 84 L{CX-146} 598','terra',17),ln(f'M{CX+56} 84 L{CX+146} 598','ferr',17),ln(f'M{CX-61} 84 L{CX-151} 598','lar',4),re(CX-70,96,140,14,'terra'),re(CX-26,74,52,34,'terra'),re(CX-26,74,52,6,'lar'),el(CX,92,6,6,'am')]
     return s+[re(CX-128,540,256,12,'ferr'),re(a-16,p,CL+32,18,'terra'),re(a-16,p,CL+32,5,'lar'),re(a-16,p+16,CL+32,5,'ameixa')]
 def tela():
     a,b,t,p=CX-CL/2,CX+CL/2,CY-CA/2,CY+CA/2; return [re(a+5,t+5,CL,CA,'ameixa'),re(a,t,CL,CA,'cr'),re(b-7,t,7,CA,'cr3'),re(a,p-6,CL,6,'cr3')]
-SK=.605; SX,SY=CX,CY+CA/2-22                                       # o esboço de O Colo dentro da tela
+SK=.8; SX,SY=CX,CY+CA/2+66                                       # o esboço de O Colo dentro da tela
 esboco=lambda s:[g(SX-colo.PX*SK,SY-colo.PY*SK,s,SK)]
 def poltrona_carvao():
     """a poltrona ainda é só carvão"""
@@ -112,13 +112,13 @@ def lampada():
     x=LX; return [re(x-2,0,4,60,'preto'),re(x-7,54,14,14,'palha2'),poly(f'M{x-14} 66 L{x+14} 66 L{x+52} 96 L{x-52} 96Z','tp'),poly(f'M{x-14} 66 L{x-4} 66 L{x-22} 96 L{x-52} 96Z','te2'),re(x-54,94,108,6,'am'),el(x,102,16,12,'luz'),el(x,101,10,8,'cr')]
 def respingos():
     R=random.Random(7); return [el(round(x),round(y),R.uniform(5,13),R.uniform(3,5),R.choice(['te2','am','cr2','lar','uva','gr3','te'])) for x,y in [(R.gauss(2320,300),R.uniform(520,642)) for _ in range(54)]]+[re(R.randint(1300,3100)//4*4,R.randint(500,644)//4*4,4,4,R.choice(['cr2','te','am','pes'])) for _ in range(50)]
-C=[('parede',lambda:[]),('reboco',reboco),('madeirame',madeirame),('vão da janela',lambda:desloca(colo.janela())),('noite',noite),('pista: a lua de O Colo',lua),('caixilho',lambda:desloca(colo.caixilho())),('assoalho',lambda:[re(0,PISO,T,170,'ferr')]),('respingos de tinta',respingos),('cortinas',lambda:desloca(colo.cortina())),('pista: quatro telas viradas',telas_viradas),('balde e pano',miudezas_janela),
+C=[('parede',lambda:[]),('reboco',reboco),('madeirame',madeirame),('vão da janela',lambda:desloca(colo.janela())),('noite',noite),('pista: a lua de O Colo',lua),('caixilho',lambda:desloca(colo.caixilho())),('assoalho',lambda:[re(0,PISO,T,170,'ferr')]),('respingos de tinta',respingos),('cortinas',lambda:desloca(colo.cortina())),('pista: três telas viradas',telas_viradas),('balde e pano',miudezas_janela),
  ('prateleira',prateleira),('estudos na parede',estudos),('mesa de tintas',mesa),('pista: carretel lacrado',carretel),('lâmpada',lampada),('cavalete',cavalete),('tela',tela),('poltrona em carvão',poltrona_carvao),('Clara, ainda em esboço',clara_pintada),('fita pintada',fita_pintada),('retrato',retrato),('fita do retrato',fita_retrato),('tarja de luto',tarja),('cadeirinha',cadeirinha),('fita na cadeirinha',fita_na_cadeira),('Inês de costas',ines),('pincel',pincel)]
 nomes=[n for n,_ in C]; baile.nomes=nomes; cor=baile.cor
-NO=[13,6,66,46]; SO=('pista: a lua de O Colo','pista: quatro telas viradas','pista: carretel lacrado','poltrona em carvão','Clara, ainda em esboço','fita pintada','retrato','fita do retrato','tarja de luto','cadeirinha','fita na cadeirinha')
+NO=[0,5,79,47]; SO=('pista: a lua de O Colo','pista: três telas viradas','pista: carretel lacrado','poltrona em carvão','Clara, ainda em esboço','fita pintada','retrato','fita do retrato','tarja de luto','cadeirinha','fita na cadeirinha')
 def pinta(L,i):
     dx=i*W; y,x=np.mgrid[0:162,0:288]; X=x*4+dx; Y=y*4; b=BAY[y%4,x%4]; e=lambda x0,y0,a,c,f=1:np.clip(1-np.hypot((X-x0)/a,(Y-y0)/c),0,1)*f; I=lambda n:nomes.index(n)
-    lu=e(JX,300,820,600,2.8)+.45; lamp=e(TX,310,520,400,3.0)+e(LX+10,250,640,470,3.9)+e(IX+90,300,430,460,1.7); r=np.random.RandomState(3).uniform(-.25,.25,(20,60))[(Y//40).astype(int)%20,((X+(Y//40)*37)//88).astype(int)%60]
+    lu=e(JX,300,820,600,2.8)+.45; lamp=e(TX,310,520,400,3.0)+e(LX+10,250,640,470,3.9)+e(IX+20,300,430,460,1.7); r=np.random.RandomState(3).uniform(-.25,.25,(20,60))[(Y//40).astype(int)%20,((X+(Y//40)*37)//88).astype(int)%60]
     L[0]=mistura((degrade(.35+lu+r+(.5-b)*.35,('ameixa','tpp','tp','te2','ceu1')),lu*.55+.2),(degrade(.55+lamp+r+(.5-b)*.35,('vinho','ferr','palha2','palha','papel2','luz')),lamp),b)
     k=I('vão da janela'); ceu=degrade(.5+e(JX+52,178,190,190,2.9)+Y/520+(.5-b)*.3,('ameixa','tpp','tp','te2','ceu1')); L[k]=np.where(L[k]==N().index('tp'),ceu,L[k])
     m=np.array([0,12,28,48,74,106,160]); fy=Y-PISO; t=np.clip(np.searchsorted(m,fy,'right')-1,0,5); lg=170+t*44; u=X+t*151; R=np.random.RandomState(9).uniform(-.35,.35,(6,60))[t,(u//lg).astype(int)%60]; junta=((fy-m[t]<4)&(fy>3))|((u%lg<4)&(fy>11))
@@ -126,12 +126,15 @@ def pinta(L,i):
     fr=.95+R+e(JX,560,760,170,.9)+np.where(vao&~cruz,2.0,0)-junta*.8; qt=e(TX+60,570,520,130,2.0)+e(LX,590,640,150,3.6)+e(IX+60,590,420,120,1.5)
     ch=mistura((degrade(fr+(.5-b)*.4,('ameixa','tpp','tp','te2','ceu1','cr2')),fr*.5+.15),(degrade(.7+qt+R-junta*.8+(.5-b)*.4,('vinho','ferr','terra','lar','pes')),qt),b); k=I('assoalho'); L[k]=np.where(L[k]>=0,ch,L[k])
     # Clara mal foi pintada: some no branco da tela de baixo para cima
-    k=I('Clara, ainda em esboço'); dens=np.clip((SY-30-Y)/210,.0,1)*.95+.05; L[k]=np.where((L[k]>=0)&(b>dens),-1,L[k])
+    fora=(X<CX-CL/2)|(X>=CX+CL/2-8)|(Y<CY-CA/2)|(Y>=CY+CA/2-8)
+    for n in('poltrona em carvão','Clara, ainda em esboço'): L[I(n)]=np.where(fora,-1,L[I(n)])
+    k=I('Clara, ainda em esboço'); L[k]=np.where((L[k]==N().index('cr'))&(Y<SY-250),N().index('cr3'),L[k]); dens=np.clip((SY-90-Y)/190,.0,1)*.98+.04; L[k]=np.where((L[k]>=0)&(b>dens),-1,L[k])
 def carimbos(L,dx):
     f=lambda c,m,x,y: carimbo(L[nomes.index(c)],m,int(x-dx)//4,int(y)//4,cor)
     if dx==2*W:
-        x,y=SX-6*colo.K*SK,SY-374*colo.K*SK; f('Clara, ainda em esboço',['aa..aa'],x-18,y-2); f('Clara, ainda em esboço',['vv'],x-10,y+14)
-        x,y=RX,RY; f('retrato',['aa..aa','aa..aa'],x-12,y-6); f('retrato',['p'],x-1,y+3); f('retrato',['r....r'],x-13,y+6); f('retrato',['v..v','.vv.'],x-8,y+9)
+        x,y=SX-6*colo.K*SK,SY-374*colo.K*SK; c='Clara, ainda em esboço'; colo.rosto_clara(L[nomes.index(c)],int(x-dx)//4,int(y)//4)
+        x,y=SX-57*colo.K*SK,SY-245*colo.K*SK; f(c,['aa.aa'],x-12,y); f(c,['v'],x-4,y+12); f(c,['r...r'],x-12,y+8)
+        x,y=RX,RY; f('retrato',['wa..wa','aa..aa'],x-12,y-6); f('retrato',['p'],x-1,y+3); f('retrato',['r....r'],x-13,y+6); f('retrato',['vv'],x-4,y+12)
 if __name__=='__main__':
     for i in range(3):
         dx=i*W; L=raster([f() for _,f in C]+[pano()],dx); sem=L.pop(); pinta(L,i); carimbos(L,dx); tr={}

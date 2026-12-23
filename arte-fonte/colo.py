@@ -107,7 +107,7 @@ def bebe():
     """a manta tapa as mãos; o braço de Clara passa por baixo"""
     s=[ln('M38 -288 Q64 -246 48 -214 L10 -206','te2',20),poly('M-84 -236 Q-88 -270 -58 -276 Q-20 -276 30 -244 Q58 -226 50 -206 Q20 -190 -30 -196 Q-74 -202 -84 -236Z','cr'),poly('M-80 -222 Q-40 -204 52 -216 Q50 -206 50 -206 Q20 -190 -30 -196 Q-70 -202 -80 -222Z','cr3'),poly('M-40 -272 Q-20 -262 -24 -236 Q-28 -216 -44 -204 L-28 -200 Q-6 -214 -6 -240 Q-6 -258 -18 -268Z','cr2'),ln('M4 -254 Q14 -232 0 -208 M28 -240 Q34 -226 24 -210','cr2',5)]
     s+= [ln('M-34 -290 Q-78 -262 -86 -222','te',19),ln('M-90 -222 L-64 -200','p1',13),el(-56,-199,13,9,'p1'),re(-96,-226,15,6,'cr'),ln('M12 -206 L-10 -202','p1',12)]
-    s+= [el(-56,-248,25,23,'cr2'),el(-55,-247,20,18,'p1'),poly('M-74 -254 Q-68 -272 -48 -268 Q-38 -264 -36 -252 Q-52 -262 -74 -254Z','terra'),el(-64,-240,5,3.6,'ros'),el(-31,-229,7,6,'p1')]
+    s+= [el(-56,-248,25,23,'cr2'),el(-55,-247,20,18,'p1'),poly('M-74 -254 Q-68 -272 -48 -268 Q-38 -264 -36 -252 Q-52 -262 -74 -254Z','terra'),el(-31,-229,7,6,'p1')]
     return [g(PX,PY,s,K)]
 def fita(): return [laco(PX+20*K,PY-424*K,.78,14)]
 def tacos(): return [re(0,PISO,T,170,'ferr')]
@@ -129,12 +129,17 @@ def pinta(L,i):
     q=X-(JX-(fy-10)*1.15); vao=(fy>14)&(fy<148)&(np.abs(q)<166+fy*.5); cruz=(np.abs(q)<8)|(np.abs(np.abs(q)-(88+fy*.25))<5)|(np.abs(fy-62)<5)
     fr=.95+r+e(JX,560,760,170,.9)+np.where(vao&~cruz,2.0,0)-junta*.8; qt=e(LX-200,585,620,150,3.6)
     ch=mistura((degrade(fr+(.5-b)*.4,('ameixa','tpp','tp','te2','ceu1','cr2')),fr*.5+.15),(degrade(.7+qt+r-junta*.8+(.5-b)*.4,('vinho','ferr','terra','lar','pes')),qt),b); k=nomes.index('assoalho'); L[k]=np.where(L[k]>=0,ch,L[k])
+def rosto_clara(c,x,y):
+    """olhos baixos e sorriso; tira o corado da cabeça comum, que em rosto grande encosta no nariz"""
+    q=c[y+1:y+9,x-11:x+5]; q[q==N().index('ros')]=N().index('p1')
+    for m,u,v in((['vv'],-7,-3),(['vv'],0,-3),(['.a.','a.a'],-8,0),(['.aa.','a..a'],-1,0),(['p'],-3,2),(['rr'],-8,3),(['rr'],1,3),(['v..v','.vv.'],-5,5)): carimbo(c,m,x+u,y+v,cor)
 def rosto_bebe(L,dx):
     c=L[nomes.index('bebê')]; x,y=int(PX-57*K-dx)//4,int(PY-245*K)//4
-    if 9<x<279: carimbo(c,['aa.aa'],x-3,y,cor); carimbo(c,['v'],x-1,y+3,cor)
+    if 9<x<279: carimbo(c,['aa.aa'],x-3,y,cor); carimbo(c,['v'],x-1,y+3,cor); carimbo(c,['r...r'],x-3,y+2,cor)
 cor=baile.cor
 if __name__=='__main__':
     for i in range(3):
         dx=i*W; ROSTOS.clear(); L=raster([f() for _,f in C],dx); pinta(L,i)
-        for r in list(ROSTOS): carimba(L,dx,*r)
+        for cam,x,y,*_ in ROSTOS:
+            if 11<(x-dx)//4<277: rosto_clara(L[nomes.index(cam)],int(x-dx)//4,int(y)//4)
         rosto_bebe(L,dx); exporta(f'colo{i+1}',1945,nomes,L,SO,NO if i==2 else None)
