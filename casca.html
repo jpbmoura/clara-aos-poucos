@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Protótipo com a árvore de upgrades</title>
+<meta name="claude:search" content="Protótipo jogável de um jogo incremental de ação minimalista, no estilo de Nodebuster, feito em Godot. O jogador move um quadrado de luz que golpeia na batida e estoura manchas que atacam em ondas. Cada estouro limpa para sempre um pedaço de um quadro antigo de praia, enquanto a maré sobe e desce pela tela, e os pixels compram upgrades numa árvore de potes de tinta sobre a bancada do ateliê, revelada aos poucos. A música contínua ganha batida na run e fica abafada na árvore. Fundo escuro, blocos e partículas.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+html,body{margin:0;height:100%;background:#09090b;overflow:hidden;color:#fff1d6;font:18px/1.5 system-ui,sans-serif}
+#canvas{display:block;outline:none;touch-action:none}
+#espera{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#09090b;text-align:center;padding:24px}
+#trilho{width:min(320px,70vw);height:12px;background:#24242a}
+#cheio{width:0;height:100%;background:#ffd05c}
+</style>
+<script>
+// Relógio exato da música no navegador. A posição que o Godot informa aqui chega cerca de 0,1 s atrasada,
+// então anotamos quando o primeiro laço longo (audio/base.wav) começou a tocar no AudioContext.
+{
+let ctx = null, inicio = 0;
+const tocar = AudioBufferSourceNode.prototype.start;
+AudioBufferSourceNode.prototype.start = function (...a) {
+  // As partes da música têm de andar juntas, mas a preparação de cada uma atrasa a seguinte: quem chega depois entra adiantado.
+  if (ctx && this.loop && this.buffer && this.buffer.duration > 10) {
+    const falta = Math.max(0, this.context.currentTime - inicio);
+    return tocar.call(this, 0, ((a[1] || 0) + falta) % this.buffer.duration);
+  }
+  if (!ctx && this.buffer && this.buffer.duration > 10) { ctx = this.context; inicio = Math.max(ctx.currentTime, a[0] || 0); }
+  return tocar.apply(this, a);
+};
+window.muralNova = () => { ctx = null; };   // outra música: anotar de novo quando ela começar
+window.muralPosicao = () => ctx ? ctx.currentTime - inicio : -1;
+window.muralAtraso = () => ctx ? (ctx.baseLatency || 0) + (ctx.outputLatency || 0) : 0;
+}
+</script>
+$GODOT_HEAD_INCLUDE
+</head>
+<body>
+<canvas id="canvas" tabindex="0"></canvas>
+<div id="espera"><div id="texto">Carregando os quadros…</div><div id="trilho"><div id="cheio"></div></div></div>
+<script src="$GODOT_URL"></script>
+<script>
+{
+const cfg = $GODOT_CONFIG, el = id => document.getElementById(id);
+const falha = t => { el('espera').hidden = false; el('espera').style.display = 'flex'; el('texto').textContent = t; el('trilho').style.display = 'none'; };
+const falta = Engine.getMissingFeatures({ threads: $GODOT_THREADS_ENABLED });
+if (falta.length) falha('Este navegador não consegue abrir o jogo. Tente no Chrome ou no Edge, no computador.');
+else {
+  // O visualizador da página não serve arquivos .pck, então o pacote do jogo vai em texto (base64).
+  // Quem gera dados.txt é ferramentas/preparar_pagina.py, depois de exportar.
+  const motor = new Engine(cfg), total = cfg.fileSizes['index.wasm'];
+  const pacote = fetch('dados.txt').then(r => { if (!r.ok) throw new Error('dados.txt: ' + r.status); return r.text(); }).then(t => {
+    const b = atob(t), v = new Uint8Array(b.length);
+    for (let i = 0; i < b.length; i++) v[i] = b.charCodeAt(i);
+    return motor.preloadFile(v.buffer, 'index.pck');
+  });
+  motor.config.update({ onProgress: a => { el('cheio').style.width = Math.min(100, 100 * a / total) + '%'; } });
+  Promise.all([motor.init('index'), pacote])
+    .then(() => motor.start({ args: ['--main-pack', 'index.pck'].concat(cfg.args || []) }))
+    .then(() => { el('espera').style.display = 'none'; el('canvas').focus(); })
+    .catch(e => { console.error(e); falha('O jogo não abriu. Recarregue a página ou use a versão para baixar.'); });
+}
+}
+</script>
+</body>
+</html>

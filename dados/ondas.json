@@ -1,0 +1,74 @@
+{
+	"quantas": 7,
+	"quantas_cresce": 1.5,
+	"duracao": 7.0,
+	"vida_cresce": 1.2,
+	"mestre_cada": 3,
+	"onda_limpa_solvente": 1.0,
+	"tipos": [
+		{
+			"nome": "comum",
+			"meia": 23,
+			"vida": 2,
+			"veloz": 78,
+			"valor": 5,
+			"limpa": 1
+		},
+		{
+			"nome": "borrao",
+			"meia": 40,
+			"vida": 5,
+			"veloz": 52,
+			"valor": 8,
+			"limpa": 1.4
+		},
+		{
+			"nome": "farpa",
+			"meia": 22,
+			"vida": 2.4,
+			"veloz": 60,
+			"valor": 6,
+			"limpa": 1
+		},
+		{
+			"nome": "verniz",
+			"meia": 30,
+			"vida": 4,
+			"veloz": 45,
+			"valor": 8,
+			"limpa": 2.2
+		},
+		{
+			"nome": "gota",
+			"meia": 17,
+			"vida": 1,
+			"veloz": 150,
+			"valor": 2,
+			"limpa": 0.4
+		},
+		{
+			"nome": "mestre",
+			"meia": 46,
+			"vida": 9,
+			"veloz": 48,
+			"valor": 40,
+			"limpa": 4
+		},
+		{
+			"nome": "pingo",
+			"meia": 11,
+			"vida": 0.1,
+			"veloz": 300,
+			"valor": 0,
+			"limpa": 0
+		},
+		{
+			"nome": "no",
+			"meia": 96,
+			"vida": 1,
+			"veloz": 110,
+			"valor": 0,
+			"limpa": 0
+		}
+	]
+}

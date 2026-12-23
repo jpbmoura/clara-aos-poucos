@@ -1,0 +1,284 @@
+{
+	"abertura": {
+		"titulo": "Carta de Helena",
+		"texto": "Boa tarde. Meu nome é Helena, tenho 73 anos e dez quadros para limpar. Eles apareceram na parede de casa quando minha mãe morreu, em 1946, já azuis desse jeito. Quem pendurou foi meu pai. Perguntei por que mais de uma vez, ele mudava de assunto, e um dia eu desisti. Vou mandar um por vez, que pesam, e eu não tenho mais braço para isso.",
+		"ps": "P.S.: se o envelope chegar com cheiro de almoço, a culpa é minha. Pus um prato a mais na mesa, mania que peguei da minha mãe, e aproveitei o lugar vago para escrever."
+	},
+	"quadros": [
+		{
+			"id": "casamento",
+			"nome": "O Casamento",
+			"ano": "1916",
+			"verdadeira": "res://arte/casamento_verdadeira.png",
+			"falsa": "res://arte/casamento_falsa.png",
+			"dureza": 1.0,
+			"valor": 1.0,
+			"sujeira": "17171a",
+			"carta": "Um pincel! Procurei outra explicação, mas é um pincel mesmo, e no dia do casamento. Minha mãe passava as tardes lá em cima e dizia que ia costurar. Agora que penso nisso, nunca vi descer de lá nem uma barra de saia. Então foi ela quem pintou, e eu com esses quadros há quase cinquenta anos sem saber.",
+			"pistas": [
+				{
+					"nome": "Mãos dadas",
+					"area": [
+						45,
+						31,
+						7,
+						2
+					]
+				},
+				{
+					"nome": "Tinta no vestido",
+					"area": [
+						57,
+						38,
+						4,
+						4
+					]
+				},
+				{
+					"nome": "Uma flor na lapela",
+					"area": [
+						35,
+						27,
+						2,
+						2
+					]
+				}
+			],
+			"no": [
+				60,
+				12,
+				9,
+				19
+			],
+			"carta_metade": "O pacote chegou inteiro? O rapaz do correio largou o embrulho no balcão como se fosse saco de batata. Eu quase fui atrás dele.",
+			"vida_no": 60,
+			"adere": 1.0,
+			"quadro": 1,
+			"tela": [
+				1,
+				1
+			],
+			"ritmo_ref": 104,
+			"antes": "",
+			"regra": ""
+		},
+		{
+			"id": "berco",
+			"nome": "O Berço",
+			"ano": "1918",
+			"verdadeira": "res://arte/berco_verdadeira.png",
+			"falsa": "res://arte/berco_falsa.png",
+			"dureza": 4.0,
+			"valor": 1.8,
+			"sujeira": "1b1714",
+			"carta": "Esse berço eu conheço, dormi nele até não caber mais. Só que a plaquinha diz 1918, e eu sou de 1922. Fiz a conta duas vezes, nos dedos, para não passar vergonha com você. De quem é esse bebê?",
+			"pistas": [
+				{
+					"nome": "Um coração entalhado",
+					"area": [
+						48,
+						31,
+						7,
+						6
+					]
+				},
+				{
+					"nome": "Uma pintura começada",
+					"area": [
+						82,
+						16,
+						9,
+						10
+					]
+				},
+				{
+					"nome": "Enfeites no móbile",
+					"area": [
+						71,
+						10,
+						4,
+						3
+					]
+				}
+			],
+			"no": [
+				35,
+				9,
+				34,
+				17
+			],
+			"carta_metade": "Reconheci esse azul. É cal com anil. Meu pai pintava o muro de casa com isso e ficava com o cabelo todo salpicado. Minha mãe não deixava ele sentar no sofá.",
+			"vida_no": 380,
+			"adere": 1.7,
+			"quadro": 2,
+			"tela": [
+				1,
+				1
+			],
+			"ritmo_ref": 96,
+			"antes": "",
+			"regra": ""
+		},
+		{
+			"id": "praia1",
+			"quadro": 3,
+			"nome": "A Praia",
+			"ano": "1921",
+			"sujeira": "14181b",
+			"adere": 2.8,
+			"tela": [
+				1,
+				2
+			],
+			"ritmo_ref": 108,
+			"verdadeira": "res://arte/praia1_verdadeira.png",
+			"falsa": "res://arte/praia1_falsa.png",
+			"dureza": 15.0,
+			"valor": 2.2,
+			"vida_no": 0,
+			"antes": "“Esse berço eu conheço, dormi nele até não caber mais. Só que a plaquinha diz 1918, e eu sou de 1922. Fiz a conta duas vezes, nos dedos, para não passar vergonha com você. De quem é esse bebê?”",
+			"regra": "O mar entra neste quadro, uma vez por baixo e outra por cima. As setas avisam o lado: vá para o outro. Debaixo da água as manchas ficam protegidas, e o seu solvente vaza se o centro do quadrado entrar. Quando ela recua, as manchas ficam encalhadas e sofrem o dobro: é a hora de avançar.",
+			"carta": "",
+			"carta_metade": "",
+			"pistas": [
+				{
+					"nome": "Um furo no guarda-sol",
+					"area": [
+						62,
+						19,
+						3,
+						3
+					]
+				},
+				{
+					"nome": "Um caranguejo",
+					"area": [
+						20,
+						35,
+						10,
+						8
+					]
+				},
+				{
+					"nome": "Um gato na sombra",
+					"area": [
+						15,
+						25,
+						6,
+						5
+					]
+				}
+			],
+			"mare": {
+				"ciclo": 24,
+				"seca": 9,
+				"sobe": 5,
+				"cheia": 5,
+				"desce": 5,
+				"baixa": 57.0,
+				"alta": 27,
+				"traz": 7,
+				"vaza": 1.5
+			},
+			"alcance": 1.9
+		},
+		{
+			"id": "praia2",
+			"quadro": 3,
+			"nome": "A Praia",
+			"ano": "1921",
+			"sujeira": "14181b",
+			"adere": 2.7,
+			"tela": [
+				2,
+				2
+			],
+			"ritmo_ref": 108,
+			"verdadeira": "res://arte/praia2_verdadeira.png",
+			"falsa": "res://arte/praia2_falsa.png",
+			"dureza": 21.0,
+			"valor": 2.2,
+			"vida_no": 1100.0,
+			"antes": "",
+			"regra": "",
+			"carta": "Telefonei para a minha prima, que sabe tudo da família ou finge que sabe. Ela ouviu dizer que essa menina era uma vizinha. Pode até ser. Mas repare, ela está de mãos dadas com os dois. Ninguém segura filho de vizinho desse jeito.",
+			"carta_metade": "Passei o dia cantarolando uma coisa que nem sei de onde tirei. A vizinha perguntou se era da novela.",
+			"pistas": [
+				{
+					"nome": "Uma concha",
+					"area": [
+						13,
+						45,
+						4,
+						4
+					]
+				},
+				{
+					"nome": "Uma gaivota",
+					"area": [
+						21,
+						10,
+						7,
+						3
+					]
+				},
+				{
+					"nome": "O farol aceso",
+					"area": [
+						86,
+						4,
+						4,
+						4
+					]
+				}
+			],
+			"no": [
+				41,
+				22,
+				15,
+				29
+			],
+			"mare": {
+				"ciclo": 16,
+				"seca": 6,
+				"sobe": 3,
+				"cheia": 3.5,
+				"desce": 3.5,
+				"baixa": 57.0,
+				"alta": 23,
+				"traz": 9,
+				"vaza": 1.5
+			},
+			"alcance": 1.9
+		}
+	],
+	"atalho": {
+		"pixels": 900,
+		"anil": 3,
+		"tinta": 1,
+		"niveis": {
+			"forca": 8,
+			"largura": 3,
+			"forte": 2,
+			"certeiro": 1,
+			"bisturi": 1,
+			"contratempo": 3,
+			"frasco": 4,
+			"luva": 1,
+			"folego": 2,
+			"gotas": 1,
+			"peneira": 4,
+			"premio": 1,
+			"veio": 1,
+			"enxame": 1,
+			"pepita": 1,
+			"lupa": 1,
+			"respingo": 4,
+			"esponja": 1,
+			"corrente": 1,
+			"espirro": 1,
+			"luz": 1,
+			"luzforte": 1
+		}
+	}
+}

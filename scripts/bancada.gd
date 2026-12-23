@@ -1,0 +1,313 @@
+class_name Bancada
+extends Control
+## A árvore de upgrades na bancada do ateliê: potes de tinta ligados por fio, com câmera, compra e animação.
+## Posições, preços e textos vêm de dados/arvore.json; as regras de compra estão em progresso.gd.
+
+signal comprou(u: Dictionary)
+
+const CEL := 158.0             ## distância entre potes, com zoom 1
+const LADO_POTE := 28          ## o pote é desenhado em 28x28 e ampliado em número inteiro
+const PAPEL := Color("e8d9bd")
+const BREU := Color("24121f")
+const MESA := Color("3a1c27")
+const TABUA := Color("57302e")
+const AREIA := Color("d3b492")
+const CREME := Color("fff1d6")
+const OURO := Color("ffd05c")
+const ANIL := Color("cbb4ff")
+
+var prog: Progresso
+var sel := "forca"             ## pote descrito na ficha
+var margem_baixo := 0.0        ## espaço ocupado pelo bilhete de Helena
+var tempo := 0.0
+var _z := 1.0
+var _v := Vector2.ZERO         ## onde fica a Força, na bancada
+var _alvo_z := 1.0
+var _alvo_v := Vector2.ZERO
+var _solta := false            ## o jogador mexeu na câmera: não reenquadrar sozinho
+var _arrasta := false
+var _segura := 0.0             ## botão apertado sobre um pote: compra em sequência
+var _apertado := ""
+var _nasceu := {}              ## id: hora em que o pote apareceu
+var _pulo := {}                ## id: força do salto de compra
+var _nega := 0.0               ## treme quando não dá para comprar
+var _gotas: Array = []         ## [pos, vel, vida, cor]
+var _potes := {}
+var _fundo: ImageTexture
+var _fonte: Font = load("res://fontes/Jersey15-Regular.ttf")
+
+func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	clip_contents = true
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fundo = _pintar_mesa()
+
+## Prepara a árvore para ser mostrada. Os potes novos desde a última visita nascem na tela.
+func abrir() -> void:
+	_solta = false
+	_apertado = ""
+	_gotas.clear()
+	_marcar_novos(0.35)
+	_enquadrar()
+	if _nasceu.size() <= 2:
+		_z = _alvo_z
+		_v = _alvo_v
+
+func esquecer() -> void:
+	_nasceu.clear()
+
+func _marcar_novos(espera: float) -> bool:
+	var primeiro := _nasceu.is_empty()
+	var novos := false
+	for u in prog.upgrades:
+		if prog.estado(u) == "":
+			_nasceu.erase(u.id)
+		elif not _nasceu.has(u.id):
+			_nasceu[u.id] = -10.0 if primeiro else tempo + espera
+			novos = true
+	return novos
+
+# ---------- câmera ----------
+
+func _enquadrar() -> void:
+	var r := Rect2()
+	var tem := false
+	for u in prog.upgrades:
+		if prog.estado(u) == "":
+			continue
+		var p := Vector2(u.x, u.y) * CEL
+		r = r.expand(p) if tem else Rect2(p, Vector2.ZERO)
+		tem = true
+	r = r.grow_individual(95, 95, 95, 125)
+	var cabe := size - Vector2(0, margem_baixo)
+	_alvo_z = clampf(minf(cabe.x / r.size.x, cabe.y / r.size.y), 0.3, 1.0)
+	_alvo_v = cabe / 2.0 - r.get_center() * _alvo_z
+
+func zoom(f: float, em: Vector2) -> void:
+	var z := clampf(_alvo_z * f, 0.35, 1.4)
+	_alvo_v = em - (em - _alvo_v) * z / _alvo_z
+	_alvo_z = z
+	_solta = true
+
+func arrastar(d: Vector2) -> void:
+	_alvo_v += d
+	_v += d
+	_solta = true
+
+func _lugar(u: Dictionary) -> Vector2:
+	return _v + Vector2(u.x, u.y) * CEL * _z
+
+func _escala() -> int:
+	return clampi(roundi(4.0 * _z), 2, 4)
+
+## Pote sob o ponto p (na bancada), ou "".
+func em(p: Vector2) -> String:
+	for u in prog.upgrades:
+		if prog.estado(u) != "" and _lugar(u).distance_to(p) < maxf(LADO_POTE * _escala() * 0.5, 30.0):
+			return u.id
+	return ""
+
+# ---------- compra ----------
+
+func apertar(p: Vector2) -> void:
+	_apertado = em(p)
+	_segura = 0.42
+	if _apertado != "":
+		sel = _apertado
+		tentar(_apertado)
+
+func soltar() -> void:
+	_apertado = ""
+
+func tentar(id: String) -> bool:
+	var u := prog.u(id)
+	if not prog.comprar(u):
+		_nega = 1.0
+		_apertado = ""
+		return false
+	_pulo[id] = 1.0
+	for i in 14:
+		_gotas.append([_lugar(u), Vector2.from_angle(randf() * TAU) * randf_range(160, 520), 1.0, _cor(u)])
+	if _marcar_novos(0.12) and not _solta:
+		_enquadrar()
+	comprou.emit(u)
+	return true
+
+func _process(dt: float) -> void:
+	tempo += dt
+	var k := 1.0 - exp(-7.0 * dt)
+	_z = lerpf(_z, _alvo_z, k)
+	_v = _v.lerp(_alvo_v, k)
+	_nega *= exp(-7.0 * dt)
+	for id in _pulo:
+		_pulo[id] *= exp(-7.0 * dt)
+	for g in _gotas:
+		g[0] += g[1] * dt
+		g[1] = g[1] * exp(-3.0 * dt) + Vector2(0, 500.0 * dt)
+		g[2] -= dt * 1.6
+	_gotas = _gotas.filter(func(g: Array) -> bool: return g[2] > 0.0)
+	if not visible:
+		return
+	if _apertado != "":
+		_segura -= dt
+		if _segura <= 0.0:
+			_segura = 0.09
+			tentar(_apertado)
+	var sobre := em(get_local_mouse_position())
+	if sobre != "" and Rect2(Vector2.ZERO, size).has_point(get_local_mouse_position()):
+		sel = sobre
+	queue_redraw()
+
+# ---------- desenho ----------
+
+func _cor(u: Dictionary) -> Color:
+	match u.moeda:
+		"tinta": return Color(prog.cor_tinta(u).cor)
+		"anil": return Color("7d57cf")
+	return Color("c4683f")
+
+func _draw() -> void:
+	draw_texture_rect(_fundo, Rect2(Vector2.ZERO, Vector2(_fundo.get_size()) * 4.0), false)
+	for u in prog.upgrades:
+		_fio(u)
+	for u in prog.upgrades:
+		_pote(u)
+	for g in _gotas:
+		var m: float = 5.0 + 5.0 * g[2]
+		draw_rect(Rect2(g[0] - Vector2(m, m), Vector2(m, m) * 2.0), Color(g[3], minf(1.0, g[2] * 2.0)))
+
+func _idade(id: String) -> float:
+	return tempo - float(_nasceu.get(id, tempo))
+
+func _fio(u: Dictionary) -> void:
+	if u.pai == "" or prog.estado(u) == "" or prog.estado(prog.u(u.pai)) == "":
+		return
+	var viva: bool = prog.niveis[u.id] > 0
+	var de := _lugar(prog.u(u.pai))
+	var ate := _lugar(u)
+	var n := maxi(2, roundi(de.distance_to(ate) / 7.0))
+	var cor := Color("7d5244")
+	if viva:
+		cor = _cor(u) if u.moeda == "tinta" else Color("f0dcb4")
+	elif prog.aberto(u):
+		cor = Color("c4a07a")
+	var barriga := 9.0 * _z if u.y == prog.u(u.pai).y else 0.0
+	var cresce := clampf(_idade(u.id) * 5.0 + 1.0, 0.0, 1.0)
+	for i in roundi((n + 1) * cresce):
+		if not viva and i % 4 > 1:
+			continue
+		var q := i / float(n)
+		var p := (de.lerp(ate, q) + Vector2(0, barriga * sin(PI * q))).snappedf(4.0)
+		draw_rect(Rect2(p - Vector2(4, 4), Vector2(8, 8)), cor)
+
+func _pote(u: Dictionary) -> void:
+	var s := prog.estado(u)
+	if s == "":
+		return
+	var t := _idade(u.id)
+	if t < 0.0:
+		return
+	var esc := _escala() * (1.0 + 0.22 * float(_pulo.get(u.id, 0.0)))
+	if t < 0.4:
+		esc *= 1.0 - exp(-t * 11.0) * cos(t * 17.0)      # nasce com um pulinho
+	var c := _lugar(u).round()
+	if sel == u.id and _nega > 0.05:
+		c.x += sin(tempo * 70.0) * 7.0 * _nega
+	var m := LADO_POTE * esc * 0.5
+	if s == "pode":
+		_anel(c, m + 5.0, 3.0, Color(Color("ffe9a8"), 0.45 + 0.4 * sin(tempo * 5.0)))
+	draw_texture_rect(_figura(u, s), Rect2(c - Vector2(m, m), Vector2(m, m) * 2.0), false)
+	if sel == u.id:
+		_anel(c, m + 14.0, 3.0, CREME, 3)
+	var txt := ""
+	var cor := AREIA
+	if s != "sombra" and s != "fechado":
+		if prog.no_teto(u):
+			txt = "cheio" if u.max > 1 else ""
+		elif u.moeda == "tinta":
+			txt = "1 tinta"
+		else:
+			txt = Progresso.numero(prog.custo(u))
+			if s == "pode":
+				cor = ANIL if u.moeda == "anil" else OURO
+	if txt != "":
+		var tam := 30 if _z > 0.62 else 24
+		var y := c.y + m + tam * 0.62
+		draw_string_outline(_fonte, Vector2(c.x - 90, y), txt, HORIZONTAL_ALIGNMENT_CENTER, 180, tam, 10, BREU)
+		draw_string(_fonte, Vector2(c.x - 90, y), txt, HORIZONTAL_ALIGNMENT_CENTER, 180, tam, cor)
+
+## Anel de quadradinhos; falha > 0 deixa o traço tracejado.
+func _anel(c: Vector2, r: float, m: float, cor: Color, falha := 0) -> void:
+	var n := roundi(r * TAU / (m * 2.0))
+	for i in n:
+		if falha > 0 and (i / falha) % 2 == 1:
+			continue
+		var p := c + Vector2.from_angle(TAU * i / n) * r
+		draw_rect(Rect2(p - Vector2(m, m), Vector2(m, m) * 2.0), cor)
+
+func icone(u: Dictionary) -> PackedByteArray:
+	return (u.icone as String).hex_decode()
+
+func _figura(u: Dictionary, s: String) -> Texture2D:
+	var chave: String = u.id + s
+	if _potes.has(chave):
+		return _potes[chave]
+	var im := Image.create_empty(LADO_POTE, LADO_POTE, false, Image.FORMAT_RGBA8)
+	var r := 13.0 if u.moeda == "tinta" else 11.0
+	var cor := _cor(u)
+	var vivo := s == "tem" or s == "pode"
+	var somb := s == "sombra"
+	var fechado := s == "fechado"
+	if r < 13.0:
+		_disco(im, r, BREU, Vector2(1, 2))
+	_disco(im, r, Color("4d2c2e") if somb else Color("8a6652") if fechado else PAPEL)
+	_disco(im, r - 2.0, Color("3a2027") if somb else Color("5e4038") if fechado else Color("a98f72"))
+	_disco(im, r - 3.0, cor if vivo else Color("33191f") if somb else Color("452a2c"))
+	if vivo:
+		for q: Array in [[9, 5, 6, cor.lightened(0.28)], [7, 6, 3, cor.lightened(0.28)], [12, 22, 7, cor.darkened(0.25)], [17, 21, 3, cor.darkened(0.25)]]:
+			im.fill_rect(Rect2i(q[0], q[1], q[2], 1), q[3])
+	var tom := Color("cdb08c")
+	if vivo:
+		tom = MESA if cor.v > 0.85 else Color("fff6e0")
+	elif fechado:
+		tom = Color("a98f72")
+	if somb:
+		var duvida := ["0110", "1001", "0010", "0000", "0010"]
+		for y in 5:
+			for x in 4:
+				if duvida[y][x] == "1":
+					im.set_pixel(12 + x, 11 + y, Color("7a5250"))
+	else:
+		var b := icone(u)
+		for y in 8:
+			for x in 8:
+				if b[y] >> (7 - x) & 1:
+					im.set_pixel(10 + x, 10 + y, tom)
+	_potes[chave] = ImageTexture.create_from_image(im)
+	return _potes[chave]
+
+func _disco(im: Image, r: float, cor: Color, fora := Vector2.ZERO) -> void:
+	for y in LADO_POTE:
+		for x in LADO_POTE:
+			if Vector2(x - 13.5, y - 13.5).distance_to(fora) <= r:
+				im.set_pixel(x, y, cor)
+
+## Tábuas escuras com a luz da luminária no meio, em pontilhado.
+func _pintar_mesa() -> ImageTexture:
+	var l := ceili(size.x / 4.0)
+	var h := ceili(size.y / 4.0)
+	var im := Image.create_empty(l, h, false, Image.FORMAT_RGB8)
+	var trama := [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
+	var tons := [BREU, MESA, TABUA, Color("693b31"), Color("744334")]
+	for y in h:
+		for x in l:
+			var k: float = maxf(0.0, 1.0 - Vector2((x - l * 0.5) * 0.75, y - h * 0.45).length() / 190.0) * 3.0 + 0.7 + trama[(y & 3) * 4 + (x & 3)] / 16.0
+			im.set_pixel(x, y, tons[0] if y % 44 == 0 else tons[mini(4, int(k))])
+	var acaso := RandomNumberGenerator.new()
+	acaso.seed = 7
+	for i in 90:
+		var x := acaso.randi() % l
+		var y := acaso.randi() % h
+		for k in mini(acaso.randi_range(8, 48), l - x):
+			im.set_pixel(x + k, y, im.get_pixel(x + k, y).darkened(0.2))
+	return ImageTexture.create_from_image(im)

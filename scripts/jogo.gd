@@ -1,0 +1,1043 @@
+extends Node2D
+## Protótipo de A Praia: quadros 1 a 3, o terceiro com duas telas e maré. Manchas atacam o cursor em ondas, no estilo de Nodebuster.
+## Regra: cada mancha que estoura limpa o quadro à volta dela, e o que foi limpo fica limpo.
+
+const LADO := Parede.LADO
+
+const MEIA_BASE := 4.5          ## meio lado do quadrado sem upgrades, em blocos
+const FECHO := 0.92            ## quanto precisa estar limpo para o nó acordar
+const BONUS_PISTA := 60
+const T_PAUSA := 2.0           ## a pintura acende e fica sozinha na tela depois da run
+
+enum { MENU, RUN, SECANDO, FECHANDO, NO, VENCEU, PASSANDO }
+
+var fase := MENU
+var prog := Progresso.new()
+var parede: Parede
+var manchas: Manchas
+var mare: Mare
+var vizinha: TextureRect        ## a tela pronta, enquanto a cena desliza para a próxima
+var _batida0 := 0.0            ## batida em que a run começou, no início de um compasso
+var _pago_golpe := 0.0
+var _t_vaza := 0.0
+var _t_no := 2.2               ## segundos para o nó se dissolver, no tempo da frase musical
+var part: Particulas
+var musica: Musica
+var pincel: Pincel
+var atelie: Atelie
+var mundo: Node2D
+
+var suave := false
+var t_total := 0.0             ## relógio dos efeitos, não para com a música
+var solvente := 0.0
+var solvente_cheio := 1.0
+var ganho := 0.0               ## pixels desta run
+var ganho_anil := 0
+var _comecou := false          ## o solvente só corre depois do primeiro golpe
+var _meia := 4.5               ## meio lado do quadrado, em blocos
+var _forca := 1.0
+var _folegos := 0
+var _estouros := 0
+var _estouros_golpe := 0
+var _luzes: Array[Vector2] = []
+var _seguidos := 0             ## batidas seguidas acertando, para o Acorde
+var _ganho_onda := 0.0         ## pixels no início da onda, para o prêmio da Onda limpa
+var _verbo := {}               ## efeitos lidos a cada quadro, guardados no início da run
+var _recuo := 0.0
+var _mostrado := 0.0
+var _passo := -1
+var _brilho := 0.0
+var _tremor := 0.0
+var _pos := Vector2(960, 540)
+var _raio := 0.0
+var _centro_onda := Vector2.ZERO
+var _aberto := 0.0
+var _t_fase := 0.0
+var _t_run := 0.0
+var _pulo := 0.0
+var _limpo_antes := 0.0
+var _pistas_novas: Array = []
+var _seg_lento := 0.0
+var _aperto := -1
+var _demo := false
+var _foto := ""                ## pasta para salvar telas durante --demo
+var _t_foto := 0.0
+var simula := false            ## joga sozinho sem som nem partículas; ver ferramentas/simular.sh
+var _hab := 1.0
+var _ver := -1
+var _medo := false             ## robô cauteloso: só entra na área da maré com ela já seca
+var _t_sim := 0.0
+var _compras := 0              ## níveis comprados pelo robô
+
+var _hud: Control
+var _barra: ColorRect
+var _marca: ColorRect
+var _frasco: ColorRect
+var _vida_no: ColorRect
+var _fundo_no: ColorRect
+var _nome_no: Label
+var _pct: Label
+var _pig: Label
+var _anil: Label
+var _icone_anil: ColorRect
+var _onda: Label
+var _aviso: Label
+var _t_aviso := 0.0
+
+func _ready() -> void:
+	randomize()
+	for a in OS.get_cmdline_user_args():
+		if a == "--demo": _demo = true
+		if a == "--sim": simula = true
+		if a.begins_with("--hab="): _hab = a.trim_prefix("--hab=").to_float()
+		if a.begins_with("--semente="): seed(a.trim_prefix("--semente=").to_int())
+		if a.begins_with("--quadro="): prog.quadro = a.trim_prefix("--quadro=").to_int()
+		if a.begins_with("--foto="): _foto = a.trim_prefix("--foto=")
+		if a == "--praia": prog.ir_para_praia()
+		if a.begins_with("--ver="): _ver = a.trim_prefix("--ver=").to_int()
+		if a.begins_with("--saldo="):
+			prog.pixels = a.trim_prefix("--saldo=").to_float()
+			prog.anil = 9
+			prog.tinta = 1
+		if a == "--medo": _medo = true
+		if a == "--pobre":            # jogador com metade da árvore de quem chega à Praia
+			for k in prog.niveis: prog.niveis[k] = int(prog.niveis[k]) / 2
+			prog.pixels = 0.0
+			prog.anil = 0
+		if a.begins_with("--tem="):   # --tem=luz:1,mare:1 compra potes de graça
+			for par in a.trim_prefix("--tem=").split(","):
+				prog.niveis[par.get_slice(":", 0)] = par.get_slice(":", 1).to_int()
+		if a == "--forte":            # começa com a árvore avançada, para conferir o fim do quadro
+			prog.niveis.merge(prog.atalho.niveis, true)
+		if a == "--tela2":
+			prog.quadro = 3
+		if a == "--limpo":            # começa com quase tudo limpo, para chegar logo ao nó
+			for i in roundi(Parede.TOTAL * 0.92):
+				var n: Array = prog.atual().get("no", [0, 0, 0, 0])
+				var no := Rect2i(n[0], n[1], n[2], n[3]).has_point(Vector2i(i % Parede.LARG, i / Parede.LARG))
+				prog.ficha().camadas[i] = 1 if no else 2
+	_demo = _demo or simula
+	prog.grava = not _demo
+	mundo = Node2D.new()
+	add_child(mundo)
+	parede = Parede.new()
+	mundo.add_child(parede)
+	manchas = Manchas.new()
+	manchas.parede = parede
+	manchas.regras = prog.ondas
+	mundo.add_child(manchas)
+	mare = Mare.new()
+	mundo.add_child(mare)
+	mare.preparar({})
+	manchas.mare = mare
+	vizinha = TextureRect.new()
+	vizinha.size = parede.size
+	vizinha.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	vizinha.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	vizinha.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vizinha.visible = false
+	mundo.add_child(vizinha)
+	part = Particulas.new()
+	mundo.add_child(part)
+	pincel = Pincel.new()
+	mundo.add_child(pincel)
+	musica = Musica.new()
+	musica.simula = simula
+	add_child(musica)
+	musica.abrir_tema("choro")
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--golpes="): musica.mudar_golpes(arg.trim_prefix("--golpes=").to_int())
+	part.chegou.connect(func() -> void:
+		_pulo = 1.0
+		musica.moeda())
+	manchas.estourou.connect(_estourou)
+	manchas.tocou.connect(_tocou)
+	manchas.onda_nova.connect(_onda_nova)
+	manchas.onda_limpa.connect(_onda_limpa)
+	_montar_interface()
+	atelie = Atelie.new()
+	atelie.prog = prog
+	atelie.parede = parede
+	add_child(atelie)
+	atelie.comprou.connect(_comprou)
+	atelie.seguir.connect(_seguir)
+	atelie.zerar.connect(_zerar)
+	atelie.direto.connect(_direto)
+	atelie.menu.connect(_menu)
+	prog.carregar()
+	_por_quadro()
+	# o navegador só libera som depois de um clique; no computador a música já começa no menu
+	if OS.has_feature("web"):
+		atelie.abrir(Atelie.ENTRADA)
+	else:
+		musica.comecar()
+		_menu()
+	move_child(_aviso, -1)
+	if _demo:
+		if not musica.tocando:
+			musica.comecar()
+		if _ver < 0:
+			_nova_run()
+		else:                             # --ver=N mostra uma tela parada, para conferir o desenho
+			if _ver == Atelie.LOJA and prog.quadro > 0:
+				atelie.carta = prog.quadros[1].carta_metade
+				atelie.resumo = "Onda 6, 48 manchas, +1.342 pixels, +2 de anil"
+			atelie.abrir(_ver)
+
+# ---------- interface ----------
+
+func _rotulo(pos: Vector2, larg: float, tam: int, alinha: HorizontalAlignment, cor := Color(1, 0.95, 0.84)) -> Label:
+	var l := Label.new()
+	l.position = pos
+	l.size = Vector2(larg, tam * 1.5)
+	l.horizontal_alignment = alinha
+	l.add_theme_font_override("font", load("res://fontes/Jersey15-Regular.ttf"))
+	l.add_theme_font_size_override("font_size", tam)
+	l.add_theme_color_override("font_color", cor)
+	l.add_theme_color_override("font_outline_color", Color(0.035, 0.035, 0.043, 0.95))
+	l.add_theme_constant_override("outline_size", roundi(tam * 0.4))
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	(_hud if _hud else self).add_child(l)
+	return l
+
+func _bloco(r: Rect2, cor: Color) -> ColorRect:
+	var c := ColorRect.new()
+	c.position = r.position
+	c.size = r.size
+	c.color = cor
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud.add_child(c)
+	return c
+
+func _montar_interface() -> void:
+	_hud = Control.new()
+	_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_hud)
+	var escuro := Color(0.035, 0.035, 0.043, 0.9)
+	_bloco(Rect2(56, 44, 408, 20), escuro)
+	_barra = _bloco(Rect2(60, 48, 0, 12), Color("ffd05c"))
+	_marca = _bloco(Rect2(60, 38, 5, 32), Color("fff1d6"))
+	_pct = _rotulo(Vector2(484, 18), 200, 52, HORIZONTAL_ALIGNMENT_LEFT)
+	_bloco(Rect2(694, 34, 532, 40), escuro)
+	_frasco = _bloco(Rect2(700, 40, 520, 28), Color("4fcdbf"))
+	_pig = _rotulo(Vector2(1490, 10), 330, 64, HORIZONTAL_ALIGNMENT_RIGHT, Color("ffd05c"))
+	_pig.pivot_offset = Vector2(330, 48)
+	var icone := _bloco(Rect2(1844, 44, 24, 24), Color("ffd05c"))
+	_anil = _rotulo(Vector2(1490, 84), 330, 48, HORIZONTAL_ALIGNMENT_RIGHT, Manchas.ANIL)
+	_icone_anil = _bloco(Rect2(1846, 110, 20, 20), Manchas.ANIL)
+	_onda = _rotulo(Vector2(60, 66), 500, 44, HORIZONTAL_ALIGNMENT_LEFT)
+	_fundo_no = _bloco(Rect2(454, 1026, 1012, 28), escuro)
+	_vida_no = _bloco(Rect2(460, 1032, 1000, 16), Manchas.ANIL)
+	_nome_no = _rotulo(Vector2(460, 966), 1000, 40, HORIZONTAL_ALIGNMENT_CENTER, Manchas.ANIL)
+	_nome_no.text = "O nó"
+	part.alvo = icone.position + icone.size / 2.0
+	_aviso = _rotulo(Vector2(0, 190), 1920, 60, HORIZONTAL_ALIGNMENT_CENTER)
+	_aviso.reparent(self)
+
+func _avisar(texto: String, cor := Color(1, 0.95, 0.84)) -> void:
+	_aviso.text = texto
+	_aviso.add_theme_color_override("font_color", cor)
+	_t_aviso = 2.0
+	_aviso.position.y = 190.0
+
+# ---------- entrada ----------
+
+# ---------- entrada ----------
+
+func _unhandled_input(ev: InputEvent) -> void:
+	if (ev is InputEventMouseMotion or ev is InputEventMouseButton) and not _demo:
+		_pos = ev.position
+	if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT and atelie.tela != Atelie.NADA:
+		atelie.clicar(ev.position)
+	if atelie.tela == Atelie.LOJA:
+		_mexer_bancada(ev)
+	if ev is InputEventKey and ev.pressed and not ev.echo:
+		match ev.keycode:
+			KEY_SPACE, KEY_ENTER:
+				if atelie.tela != Atelie.NADA and atelie.tela != Atelie.FIM and atelie.idade > 0.6:
+					_seguir()
+			KEY_R:
+				if fase == RUN and _comecou:
+					solvente = 0.0
+			KEY_S:
+				suave = not suave
+				parede.param("efeito", 0.45 if suave else 1.0)
+				_avisar("Modo suave ligado" if suave else "Modo suave desligado")
+			KEY_M:
+				var mudo := not AudioServer.is_bus_mute(0)
+				AudioServer.set_bus_mute(0, mudo)
+				_avisar("Som desligado" if mudo else "Som ligado")
+			KEY_F:
+				var cheia := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+				DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if cheia else DisplayServer.WINDOW_MODE_FULLSCREEN)
+			KEY_ESCAPE:
+				if atelie.tela == Atelie.LOJA:
+					_menu()
+			KEY_G:
+				musica.mudar_golpes(3 - musica.golpes)
+				_passo = floori(musica.tempo / musica.passo * 2.0)
+				_calibrar_forca()
+				_avisar("%d golpe%s por batida" % [musica.golpes, "s" if musica.golpes > 1 else ""])
+			KEY_LEFT, KEY_RIGHT:
+				musica.ajuste = clampf(musica.ajuste + (0.01 if ev.keycode == KEY_RIGHT else -0.01), -0.25, 0.25)
+				_avisar("Ajuste do golpe: %d ms" % roundi(musica.ajuste * 1000.0))
+
+## Roda aproxima, botão direito ou do meio arrasta, botão esquerdo apertado compra em sequência.
+func _mexer_bancada(ev: InputEvent) -> void:
+	var b := atelie.bancada
+	if ev is InputEventMouseButton:
+		if ev.button_index == MOUSE_BUTTON_LEFT and not ev.pressed:
+			b.soltar()
+		elif ev.pressed and ev.button_index == MOUSE_BUTTON_WHEEL_UP:
+			b.zoom(1.12, ev.position - b.position)
+		elif ev.pressed and ev.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			b.zoom(1.0 / 1.12, ev.position - b.position)
+	elif ev is InputEventMouseMotion and ev.button_mask & (MOUSE_BUTTON_MASK_RIGHT | MOUSE_BUTTON_MASK_MIDDLE):
+		b.arrastar(ev.relative)
+
+func _comprou(_u: Dictionary) -> void:
+	musica.compra()
+	prog.salvar()
+
+func _menu() -> void:
+	musica.modo = Musica.MENU
+	fase = MENU
+	atelie.tem_salvo = prog.quadro > 0 or prog.ficha().runs > 0
+	atelie.abrir(Atelie.INICIO)
+
+func _seguir() -> void:
+	match atelie.tela:
+		Atelie.ENTRADA:
+			musica.comecar()
+			_menu()
+		Atelie.INICIO:
+			if prog.acabou():
+				atelie.abrir(Atelie.FIM)
+			elif atelie.tem_salvo:
+				atelie.resumo = "De volta ao ateliê"
+				atelie.fracao_antes = prog.ficha().limpo
+				musica.modo = Musica.LOJA
+				atelie.abrir(Atelie.LOJA)
+			else:
+				atelie.abrir(Atelie.CARTA)
+		Atelie.CARTA:
+			if prog.quadro == 0:
+				_nova_run()
+			else:
+				_abrir_loja("Um quadro novo chegou")
+		Atelie.LOJA:
+			_nova_run()
+		Atelie.VITORIA:
+			if not prog.acabou() and prog.atual().tela[0] > 1:
+				_passar_tela()
+				return
+			_por_quadro()
+			musica.modo = Musica.MENU if prog.acabou() else Musica.LOJA
+			fase = MENU
+			if prog.acabou():
+				atelie.abrir(Atelie.FIM)
+			elif prog.atual().regra != "":
+				atelie.abrir(Atelie.CARTA)
+			else:
+				# o quadro novo abre na loja: há pixels da vitória para gastar
+				_abrir_loja("Um quadro novo chegou")
+
+func _abrir_loja(resumo: String) -> void:
+	atelie.resumo = resumo
+	atelie.fracao_antes = prog.ficha().limpo
+	atelie.pistas_novas = []
+	atelie.carta = ""
+	atelie.abrir(Atelie.LOJA)
+
+## A cena continua ao lado: a tela pronta sai pela esquerda e a próxima entra pela direita.
+func _passar_tela() -> void:
+	vizinha.texture = load(prog.quadros[prog.quadro - 1].verdadeira)
+	vizinha.position.x = 0.0
+	vizinha.visible = true
+	_por_quadro()
+	parede.position.x = parede.size.x
+	atelie.abrir(Atelie.NADA)
+	musica.modo = Musica.LOJA
+	_t_fase = 0.0
+	fase = PASSANDO
+
+func _deslizar() -> void:
+	var k := smoothstep(0.0, 1.0, _t_fase / 2.2)
+	vizinha.position.x = -parede.size.x * k
+	parede.position.x = parede.size.x * (1.0 - k)
+	if _t_fase > 2.8:
+		vizinha.visible = false
+		fase = MENU
+		_abrir_loja("A cena continua")
+
+func _direto() -> void:
+	atelie.bancada.esquecer()
+	prog.ir_para_praia()
+	prog.salvar()
+	_por_quadro()
+	fase = MENU
+	musica.modo = Musica.LOJA
+	atelie.abrir(Atelie.CARTA)
+
+func _zerar() -> void:
+	prog.zerar()
+	atelie.bancada.esquecer()
+	prog.salvar()
+	_por_quadro()
+	_menu()
+
+func _por_quadro() -> void:
+	parede.abrir(prog.atual(), prog.ficha().camadas)
+	parede.retratar()
+	mare.preparar({})
+	_aberto = 0.0
+	pincel.visible = false
+	manchas.visible = false
+	_hud.visible = false
+
+# ---------- a run ----------
+
+## Quem bate mais devagar bate mais forte: o dano por segundo é o do ritmo em que cada quadro foi ajustado.
+func _calibrar_forca() -> void:
+	_forca = prog.efeito("forca") * prog.efeito("pulso") * prog.efeito("mestre") * musica.passo * float(prog.atual().ritmo_ref) / 60.0
+
+func _nova_run() -> void:
+	part.limpar()
+	_calibrar_forca()
+	_meia = MEIA_BASE * prog.efeito("largura") * (1.0 + prog.efeito("trincha"))
+	pincel.meia_px = _meia * LADO
+	pincel.luz_meia = _meia * LADO * 0.55
+	pincel.meio = prog.niveis.contratempo > 0
+	_luzes.clear()
+	for k in roundi(prog.efeito("luz") * prog.efeito("luz3")):
+		_luzes.append(_pos)
+	_verbo = {}
+	for id in ["tampa", "embalo", "luzligeira", "lupa"]:
+		_verbo[id] = prog.efeito(id)
+	_seguidos = 0
+	_ganho_onda = 0.0
+	pincel.brasa = 0.0
+	solvente_cheio = prog.efeito("frasco") + prog.efeito("garrafao")
+	solvente = solvente_cheio
+	_folegos = 1 if prog.niveis.folego > 0 else 0
+	ganho = 0.0
+	ganho_anil = 0
+	_estouros = 0
+	_mostrado = 0.0
+	_comecou = false
+	_t_run = 0.0
+	_aperto = -1
+	_limpo_antes = parede.progresso()
+	_pistas_novas = []
+	_marca.position.x = 58.0 + 400.0 * _limpo_antes
+	mare.preparar(prog.atual().get("mare", {}), Mare.BAIXO if posmod(int(prog.ficha().runs), 2) == 0 else Mare.CIMA)
+	_batida0 = floorf(musica.tempo / musica.batida / 4.0) * 4.0
+	musica.modo = Musica.RUN
+	musica.energia = 0.0
+	musica.secando = 0.0
+	_passo = floori(musica.tempo / musica.passo * 2.0)
+	manchas.dureza = prog.atual().dureza
+	manchas.com_verniz = prog.quadro >= 1 and prog.atual().id != "praia1"
+	manchas.sal = 1.0 + prog.efeito("sal")
+	manchas.enxame = prog.efeito("enxame") * prog.efeito("nuvem")
+	manchas.chamariz = roundi(prog.efeito("chamariz"))
+	manchas.pepita = prog.efeito("pepita")
+	manchas.inteira = 1.0 + prog.efeito("demao1")
+	manchas.metade = 1.0 + prog.efeito("demao2")
+	manchas.contra_no = prog.efeito("bisturi")
+	manchas.corrente = roundi(prog.efeito("corrente"))
+	manchas.corrente_parte = prog.efeito("elo")
+	manchas.pingos = roundi(prog.efeito("pingos")) if prog.niveis.espirro > 0 else 0
+	manchas.pingo_dano = _forca * prog.efeito("pingo2")
+	manchas.pingo_fura = prog.niveis.pingo2 > 0
+	manchas.alvo = _pos
+	manchas.comecar()
+	manchas.visible = true
+	atelie.abrir(Atelie.NADA)
+	pincel.visible = true
+	_hud.visible = true
+	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+	fase = RUN
+	if prog.ficha().no:
+		_acordar_no()
+
+func _process(dt: float) -> void:
+	t_total += dt
+	_t_fase += dt
+	_t_sim += dt
+	if _demo:
+		_robo(dt)
+	pincel.mover(_pos)
+	var cel := _pos / LADO
+	_brilho *= exp(-7.0 * dt)
+	_tremor *= exp(-11.0 * dt)
+	_pulo *= exp(-10.0 * dt)
+	pincel.ferido *= exp(-5.0 * dt)
+	pincel.ouro *= exp(-6.0 * dt)
+	parede.agora = t_total
+	manchas.alvo = _pos
+	if fase == RUN and _comecou:
+		_t_run += dt
+		solvente -= dt * _verbo.tampa
+		pincel.brasa = clampf(_verbo.embalo * _t_run * 1.6, 0.0, 1.0)
+		_apertar()
+		if solvente <= 0.0:
+			_acabou_solvente()
+	if musica.tocando:
+		var f := musica.tempo / musica.passo
+		pincel.fase = f - floorf(f)
+		pincel.forte = posmod(floori(f) + 1, 4) == 0
+		var passo := floori(f * 2.0)
+		if passo > _passo:
+			_passo = passo
+			if passo % 2 == 0:
+				_bater(passo / 2, cel)
+			elif pincel.meio and fase == RUN:
+				_golpe(cel, _forca * prog.efeito("contratempo"), false)
+				_brilho = maxf(_brilho, 0.4)
+	if fase == RUN:
+		_mover_luzes(dt)
+		_farejar()
+		musica.lugar = parede.sob_o_pincel(cel, _meia)
+	if fase == RUN:
+		_correr_mare(dt)
+	manchas.passo(dt)
+	match fase:
+		PASSANDO: _deslizar()
+		SECANDO: _parando()
+		FECHANDO: _fechar(dt)
+		NO: _soltar_no()
+		VENCEU:
+			_aberto = minf(1.0, _aberto + dt * 0.8)
+			parede.param("aberto", _aberto)
+	_recuo = move_toward(_recuo, 1.0 if fase == RUN else 0.0, dt * 1.6)
+	parede.param("recuo", _recuo)
+
+	pincel.brilho = _brilho
+	pincel.luzes = _luzes
+	pincel.solvente = clampf(solvente / solvente_cheio, 0.0, 1.0)
+	atelie.pulso = _brilho
+	parede.param("luz", cel if pincel.visible else Vector2(48, 27))
+	parede.param("pulso", _brilho)
+	parede.atualizar(t_total)
+	mundo.position = Vector2.ZERO if suave else Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _tremor
+	_atualizar_interface(dt)
+	_poupar(dt)
+	if _foto != "":
+		_t_foto -= dt
+		if _t_foto <= 0.0:
+			_t_foto = 1.5
+			get_viewport().get_texture().get_image().save_jpg("%s/%05d.jpg" % [_foto, int(t_total * 10.0)])
+
+func _correr_mare(dt: float) -> void:
+	if not mare.ativa():
+		return
+	var antes := mare.estado
+	if mare.passo(musica.tempo / musica.batida - _batida0, t_total):
+		manchas.trazer(roundi(mare.d.traz * manchas.enxame))
+	if mare.estado != antes:
+		match mare.estado:
+			Mare.AVISO:
+				_avisar("A maré vem de baixo" if mare.lado == Mare.BAIXO else "A maré vem de cima", Manchas.ANIL)
+				_aviso.position.y = 800.0 if mare.lado == Mare.BAIXO else 190.0      # o texto fica do lado de onde ela vem
+				_t_aviso = 3.0
+			Mare.DESCE: _avisar("A água recua", Color("fff1d6"))
+	musica.mar([0.12, 0.3, 1.0, 0.4, 0.85][mare.estado])
+	_t_vaza -= dt
+	pincel.molhado = mare.molha(_pos)
+	if pincel.molhado and _comecou:
+		solvente -= float(mare.d.vaza) * dt
+		if _t_vaza <= 0.0:
+			_t_vaza = 0.7
+			manchas.texto(_pos, "vazando", Manchas.ANIL)
+			_faiscas(_pos, Manchas.AGUA, 10, 0)
+
+func _bater(passo: int, cel: Vector2) -> void:
+	var forte := posmod(passo, 4) == 0
+	_brilho = 1.0 if forte else 0.75
+	if suave:
+		_brilho *= 0.5
+	if fase != RUN:
+		return
+	_comecou = true
+	parede.param("choque", Vector3(cel.x, cel.y, t_total))
+	parede.param("choque_forca", 1.5 if forte else 0.9)
+	var dano := _forca * (prog.efeito("forte") if forte else 1.0)
+	if randf() < prog.efeito("certeiro"):
+		dano *= prog.efeito("dourado")
+		pincel.ouro = 1.0
+	if prog.niveis.acorde > 0 and _seguidos >= 4:
+		dano *= prog.efeito("acorde")
+		_seguidos = -1
+		pincel.ouro = 1.0
+		manchas.soltar_anel(_pos, 0.0, 60.0 + _meia * LADO * 1.6, Manchas.OURO)
+		manchas.texto(_pos + Vector2(0, -60), "Acorde", Manchas.OURO)
+		musica.pista()
+	if prog.niveis.esponja > 0:
+		parede.respingar(cel, roundi(prog.efeito("esponja")), mare)
+		_estourar(parede.quebrados, cel, 0.5)
+	var acertou := _golpe(cel, dano, forte)
+	_seguidos = _seguidos + 1 if acertou > 0 or _seguidos < 0 else 0
+	if fase == RUN and prog.niveis.mare > 0 and posmod(passo, roundi(prog.efeito("ressaca"))) == 0:
+		_estouros_golpe = 0
+		manchas.soltar_anel(_pos, _forca * prog.efeito("cheia"), 480.0 + 50.0 * prog.niveis.cheia)
+	if fase == RUN:
+		manchas.compasso(posmod(passo, 4))
+
+## Golpeia com o quadrado e com as luzes. Devolve quantas manchas o quadrado acertou.
+func _golpe(cel: Vector2, dano: float, forte: bool) -> int:
+	_estouros_golpe = 0
+	_pago_golpe = 0.0
+	dano *= 1.0 + float(_verbo.embalo) * _t_run
+	var acertou := manchas.golpear(cel * LADO, _meia * LADO, dano)
+	var n := acertou
+	for l in _luzes:
+		n += manchas.golpear(l, pincel.luz_meia, dano * prog.efeito("luzforte"))
+	musica.golpe(_estouros_golpe * 14, n, 1.0 - clampf(cel.y / Parede.ALT, 0.0, 1.0), forte)
+	if _estouros_golpe >= 3 and prog.niveis.rede > 0:
+		var b := _pago_golpe * (prog.efeito("rede") - 1.0)
+		ganho += b
+		manchas.texto(_pos + Vector2(0, -60), "Rede  +%d" % roundi(b), Manchas.OURO)
+	_tremor = maxf(_tremor, minf(7.0, _estouros_golpe * 1.6))
+	if fase == RUN and not prog.ficha().no and parede.progresso() >= FECHO:
+		if not prog.atual().has("no"):
+			_venceu_no(_pos)               # tela sem nó: a onda termina de limpar
+			return acertou
+		prog.ficha().no = true
+		solvente = maxf(solvente, solvente_cheio * 0.8)
+		_acordar_no()
+	return acertou
+
+func _estourou(m: Manchas.Mancha) -> void:
+	if m.tipo == Manchas.NO:
+		_venceu_no(m.p)
+		return
+	if m.tipo == Manchas.PINGO:
+		_faiscas(m.p, Manchas.ANIL, 6, 0)
+		return
+	_estouros += 1
+	_estouros_golpe += 1
+	parede.respingar(m.p / LADO, roundi((prog.efeito("respingo") + prog.efeito("poca")) * m.limpa / float(prog.atual().adere)), mare)
+	_estourar(parede.quebrados, m.p / LADO, 0.8)
+	var pago := (m.valor * (20.0 if m.ouro else 1.0) + parede.camadas_golpe * 0.12) * _rende()
+	if randf() < prog.efeito("dobra"):
+		pago *= 2.0
+		if not m.ouro:
+			manchas.texto(m.p, "2x", Manchas.OURO)
+	if m.ouro:
+		manchas.texto(m.p, "+%d" % roundi(pago), Manchas.OURO)
+		_faiscas(m.p, Manchas.OURO, 40, 8)
+		musica.pista()
+	if m.tipo != Manchas.GOTA and randf() < prog.efeito("contagotas"):
+		manchas.criar(Manchas.GOTA, m.p).nasce = 0.3
+	ganho += pago
+	_pago_golpe += pago
+	_faiscas(m.p, Manchas.cor(m.tipo), 12, 2)
+	match m.tipo:
+		Manchas.GOTA:
+			var s := prog.efeito("gotas")
+			solvente = minf(solvente + s, maxf(solvente_cheio, solvente))
+			manchas.texto(m.p, "+%s s" % _virgula(s), Manchas.AGUA)
+			musica.pista()
+		Manchas.MESTRE:
+			var a := roundi(prog.efeito("veio"))
+			ganho_anil += a
+			manchas.texto(m.p, "+%d anil" % a, Manchas.ANIL)
+			_faiscas(m.p, Manchas.ANIL, 40, 0)
+			if prog.niveis.reaproveitar > 0:
+				solvente = minf(solvente + prog.efeito("reaproveitar"), maxf(solvente_cheio, solvente))
+				manchas.texto(m.p + Vector2(0, 40), "+%s s" % _virgula(prog.efeito("reaproveitar")), Manchas.AGUA)
+			_tremor = 9.0
+			musica.pista()
+	_procurar_pistas()
+
+## Quanto cada pixel recolhido rende no quadro atual.
+func _rende() -> float:
+	return float(prog.atual().valor) * prog.efeito("peneira") * prog.efeito("fina")
+
+func _tocou(m: Manchas.Mancha) -> void:
+	if fase != RUN:
+		return
+	var s := prog.efeito("luva") * (1.5 if m.tipo == Manchas.NO else 1.0)
+	solvente -= s
+	pincel.ferido = 1.0
+	_tremor = 11.0
+	manchas.texto(_pos, "-%s s" % _virgula(s), Manchas.PERIGO)
+	_faiscas(_pos, Manchas.PERIGO, 18, 0)
+	musica._som("golpe", -1.0, 0.45)
+	if prog.niveis.reflexo > 0:
+		manchas.revidar(_pos, _forca * prog.efeito("reflexo"))
+
+func _onda_nova(n: int) -> void:
+	_ganho_onda = ganho
+	if manchas.chefe == null:
+		_avisar("Onda %d" % n)
+
+func _onda_limpa(_n: int) -> void:
+	var b := roundf((ganho - _ganho_onda) * prog.efeito("premio"))
+	ganho += b
+	solvente = minf(solvente + float(prog.ondas.onda_limpa_solvente), maxf(solvente_cheio, solvente))
+	manchas.texto(_pos + Vector2(0, -90), "Onda limpa" if b < 1.0 else "Onda limpa  +%d" % b, Color("ffd05c"))
+	musica.pista()
+
+func _acordar_no() -> void:
+	var a: Array = prog.atual().no
+	manchas.soltar_no(Vector2(a[0] + a[2] * 0.5, a[1] + a[3] * 0.5) * LADO, prog.atual().vida_no)
+	_avisar("O nó acordou", Manchas.ANIL)
+	musica._som("estouro", -5.0, 0.4)
+
+func _virgula(v: float) -> String:
+	return ("%.1f" % v).replace(".", ",").trim_suffix(",0")
+
+## Cada luz persegue a mancha mais próxima que outra luz ainda não escolheu.
+func _mover_luzes(dt: float) -> void:
+	var tomadas := {}
+	for i in _luzes.size():
+		var alvo := _pos + Vector2(160, 0).rotated(TAU * i / _luzes.size())
+		var perto := INF
+		var escolhida: Manchas.Mancha = null
+		for m in manchas.lista:
+			var d := m.p.distance_to(_luzes[i]) + m.p.distance_to(_pos) * 0.4
+			if m.nasce <= 0.0 and not m.molhada and not tomadas.has(m) and m.tipo != Manchas.PINGO and d < perto and m.p.distance_to(_pos) > _meia * LADO:
+				perto = d
+				escolhida = m
+		if escolhida:
+			tomadas[escolhida] = true
+			alvo = escolhida.p
+		_luzes[i] = _luzes[i].move_toward(alvo, dt * 420.0 * _verbo.luzligeira)
+
+## Lupa: as pistas ainda cobertas brilham perto do cursor.
+func _farejar() -> void:
+	manchas.pistas.clear()
+	if _verbo.lupa < 1.0:
+		return
+	var lista: Array = prog.atual().pistas
+	for i in lista.size():
+		if i in prog.ficha().pistas:
+			continue
+		var a: Array = lista[i].area
+		var c := Vector2(a[0] + a[2] * 0.5, a[1] + a[3] * 0.5) * LADO
+		var k := clampf(1.6 - c.distance_to(_pos) / 300.0, 0.0, 1.0)
+		if k > 0.0:
+			manchas.pistas.append([c, k])
+
+## Últimos segundos: a borda escurece, o baixo recua e um toque seco marca cada segundo.
+func _apertar() -> void:
+	var s := clampf(1.0 - solvente / 6.0, 0.0, 1.0)
+	parede.param("seco", s)
+	musica.secando = s
+	var seg := ceili(solvente)
+	if seg != _aperto and seg <= 5 and seg > 0:
+		_aperto = seg
+		musica._som("moeda", -12.0, 0.42)
+
+func _procurar_pistas() -> void:
+	var f := prog.ficha()
+	var lista: Array = prog.atual().pistas
+	for i in lista.size():
+		if i in f.pistas:
+			continue
+		var a: Array = lista[i].area
+		var vistos := 0
+		for y in range(int(a[1]), int(a[1] + a[3])):
+			for x in range(int(a[0]), int(a[0] + a[2])):
+				if parede.estado[(y * Parede.LARG + x) * 4 + 1] > 1.5:
+					vistos += 1
+		if vistos >= a[2] * a[3] * 0.75:
+			f.pistas.append(i)
+			_pistas_novas.append(i)
+			var bonus := BONUS_PISTA * _rende()
+			ganho += bonus
+			_avisar("%s  +%d" % [lista[i].nome, roundi(bonus)], Color("4fcdbf"))
+			musica.pista()
+			var c := Vector2(a[0] + a[2] * 0.5, a[1] + a[3] * 0.5) * LADO
+			for k in 26:
+				part.soltar(c, Vector2.from_angle(randf() * TAU) * randf_range(200, 700), Color("4fcdbf") if k % 2 else Color("fff1d6"), randf_range(7, 14), randf_range(0.6, 1.2), k % 3 == 0)
+
+func _acabou_solvente() -> void:
+	if _folegos > 0:
+		_folegos -= 1
+		solvente = prog.efeito("folego")
+		_aperto = -1
+		manchas.texto(_pos, "Último fôlego", Manchas.AGUA)
+		_faiscas(_pos, Manchas.AGUA, 40, 0)
+		musica.pista()
+		return
+	_secou()
+
+func _encerrar() -> float:
+	var f := prog.ficha()
+	var p := parede.progresso()
+	f.runs += 1
+	f.segundos += _t_run
+	f.onda = maxi(f.onda, manchas.onda)
+	f.limpo = p
+	f.camadas = parede.camadas()
+	prog.pixels += roundf(ganho)
+	prog.total += roundf(ganho)
+	prog.anil += ganho_anil
+	return p
+
+func _secou() -> void:
+	solvente = 0.0
+	var antes: int = prog.ficha().onda
+	var p := _encerrar()
+	atelie.fracao_antes = _limpo_antes
+	atelie.pistas_novas = _pistas_novas
+	atelie.carta = ""
+	if p >= 0.5 and not prog.ficha().metade and prog.atual().carta_metade != "":
+		prog.ficha().metade = true
+		atelie.carta = prog.atual().carta_metade
+	var s := "Onda %d%s, %d %s, +%s pixels" % [manchas.onda, " (recorde)" if manchas.onda > antes and antes > 0 else "", _estouros, "mancha" if _estouros == 1 else "manchas", Progresso.numero(roundf(ganho))]
+	if ganho_anil > 0:
+		s += ", +%d anil" % ganho_anil
+	atelie.resumo = s
+	prog.salvar()
+	musica.secou()
+	musica.modo = Musica.LOJA
+	parede.param("seco", 0.0)
+	parede.retratar()
+	_t_fase = 0.0
+	fase = SECANDO
+	_soltar_manchas()
+	if simula:
+		print("RUN tela=%d run=%d limpo=%.3f onda=%d dur=%.0f ganho=%.0f anil=%d no=%.2f compras=%d min=%.1f sujo=%s niveis=%s" % [prog.quadro + 1, prog.ficha().runs, p, manchas.onda, _t_run, ganho, prog.anil, manchas.chefe.hp / manchas.chefe.cheio if manchas.chefe else -1.0, _compras, _t_sim / 60.0, _faixas(), _arvore()])
+
+func _soltar_manchas() -> void:
+	manchas.parar()
+	manchas.visible = false
+	mare.recolher()
+	musica.mar(0.0)
+	pincel.visible = false
+	_hud.visible = false
+	for m in manchas.lista:
+		_faiscas(m.p, Manchas.cor(m.tipo), 5, 0)
+
+func _parando() -> void:
+	if _t_fase > T_PAUSA:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		fase = MENU
+		atelie.abrir(Atelie.LOJA)
+
+func _venceu_no(p: Vector2) -> void:
+	fase = FECHANDO
+	_t_fase = 0.0
+	_raio = 0.0
+	_centro_onda = p / LADO
+	_tremor = 16.0
+	if prog.atual().has("no"):
+		_faiscas(p, Manchas.ANIL, 90, 0)
+	_soltar_manchas()
+	parede.param("seco", 0.0)
+	musica.modo = Musica.COMPLETO
+	musica._som("estouro", -4.0, 0.6)
+	_t_aviso = 0.0
+
+func _fechar(dt: float) -> void:
+	var antes := _raio
+	_raio += dt * 44.0
+	parede.param("onda", Vector3(_centro_onda.x, _centro_onda.y, _raio))
+	parede.varrer(_centro_onda, antes, _raio)
+	_estourar(parede.quebrados, _centro_onda, 1.2)
+	if _raio > 125.0:
+		_procurar_pistas()
+		parede.param("onda", Vector3(0, 0, -100))
+		if not prog.atual().has("no"):
+			_concluir()
+			return
+		fase = NO
+		_t_no = musica.duracao_no()
+		_t_fase = 0.0
+		parede.dissolver(0.0)
+		musica.segredo()
+
+## Tudo limpo menos o lugar do nó: ele se dissolve devagar, e só então o quadro está restaurado.
+func _soltar_no() -> void:
+	var t := (_t_fase - 0.7) / _t_no
+	if t <= 0.0:
+		return
+	parede.dissolver(t)
+	if not simula:
+		for i in parede.quebrados:
+			if randf() < 0.5:
+				part.soltar(Vector2(i % Parede.LARG + 0.5, i / Parede.LARG + 0.5) * LADO, Vector2(randf_range(-60, 60), randf_range(-190, -40)), parede.cor_falsa[i].lightened(0.2), randf_range(6, 12), randf_range(0.7, 1.4), false)
+	if t >= 1.0:
+		_concluir()
+
+func _concluir() -> void:
+	musica.final()
+	_encerrar()
+	if simula:
+		print("VENCEU tela=%d runs=%d onda=%d sobra=%.1f min=%.1f total=%.0f compras=%d saldo=%d,%d,%d arvore=%s" % [prog.quadro + 1, prog.ficha().runs, manchas.onda, solvente, _t_sim / 60.0, prog.total, _compras, prog.pixels, prog.anil, prog.tinta, _arvore()])
+	var tela: Array = prog.atual().tela
+	if tela[0] == tela[1]:
+		prog.tinta += 1                # quadro inteiro restaurado: a cor dele abre uma ferramenta
+	prog.quadro += 1
+	prog.salvar()
+	fase = VENCEU
+	_hud.visible = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	atelie.abrir(Atelie.VITORIA)
+	atelie.idade = -1.6            # deixa a pintura sozinha na tela por um instante
+
+func _faiscas(p: Vector2, cor: Color, n: int, moedas: int) -> void:
+	if simula:
+		return
+	for k in (n / 2 if suave else n):
+		part.soltar(p, Vector2.from_angle(randf() * TAU) * randf_range(120, 760), cor if k % 3 else cor.lightened(0.5), randf_range(5, 14), randf_range(0.35, 0.9), false)
+	for k in moedas:
+		part.soltar(p, Vector2.from_angle(randf() * TAU) * randf_range(200, 600), Color("ffd05c"), randf_range(9, 14), 1.0, true)
+
+func _estourar(lista: PackedInt32Array, centro: Vector2, forca: float) -> void:
+	if simula:
+		return
+	# muitos blocos de uma vez: menos partículas por bloco, para o total ficar parecido
+	var por_bloco := 2 if lista.size() < 60 else 1
+	if suave:
+		por_bloco = maxi(1, por_bloco / 2)
+	for i in lista:
+		var c := Vector2(i % Parede.LARG + 0.5, i / Parede.LARG + 0.5)
+		var fora := (c - centro)
+		var dir := fora.normalized() if fora.length() > 0.3 else Vector2.UP
+		var revelou_falsa := parede.estado[i * 4 + 1] < 1.5
+		for k in por_bloco:
+			var cor := parede.cor_verdadeira[i]
+			if revelou_falsa:
+				# quase tudo azul, com um vazamento da cor que ainda está escondida
+				if randf() < 0.82:
+					cor = parede.cor_falsa[i].lerp([Color("4474a0"), Color("8db5d8"), Color("e2effa")][randi() % 3], 0.6)
+			elif randf() < 0.25:
+				cor = [Color("ffd05c"), Color("4fcdbf"), Color("fff1d6")][randi() % 3]
+			var v := dir.rotated(randf_range(-0.8, 0.8)) * randf_range(160, 1150) * forca + Vector2(0, -randf_range(40, 260))
+			part.soltar(c * LADO, v, cor, randf_range(5, 13) if k > 0 else randf_range(9, 16), randf_range(0.45, 1.1), k == 0 and i % 6 == 0)
+
+func _atualizar_interface(dt: float) -> void:
+	_t_aviso -= dt
+	_aviso.modulate.a = clampf(_t_aviso * 3.0, 0.0, 1.0)
+	if not _hud.visible:
+		return
+	var p := parede.progresso()
+	_barra.size.x = lerpf(_barra.size.x, 400.0 * p, minf(1.0, dt * 12.0))
+	_pct.text = "%d%%" % floori(p * 100.0)
+	_onda.text = "Onda %d" % maxi(1, manchas.onda)
+	_frasco.size.x = 520.0 * clampf(solvente / solvente_cheio, 0.0, 1.0)
+	_frasco.color = Color("4fcdbf").lerp(Manchas.PERIGO, pincel.ferido) if solvente > 6.0 else Color("ff8a4a").lerp(Color("fff1d6"), _brilho * 0.6)
+	_mostrado = lerpf(_mostrado, ganho, minf(1.0, dt * 6.0))
+	_pig.text = Progresso.numero(roundf(_mostrado))
+	_pig.scale = Vector2.ONE * (1.0 + 0.14 * _pulo)
+	_anil.visible = ganho_anil > 0
+	_icone_anil.visible = _anil.visible
+	_anil.text = str(ganho_anil)
+	var c := manchas.chefe
+	for x: CanvasItem in [_vida_no, _fundo_no, _nome_no]:
+		x.visible = c != null
+	if c:
+		_nome_no.text = "O nó, protegido pela água" if c.molhada else "O nó"
+		_vida_no.size.x = 1000.0 * clampf(c.hp / c.cheio, 0.0, 1.0)
+
+## Computador fraco: corta o teto de partículas antes que a batida engasgue.
+func _poupar(dt: float) -> void:
+	_seg_lento = lerpf(_seg_lento, dt, 0.03)
+	if _seg_lento > 1.0 / 45.0:
+		part.teto = maxi(350, part.teto - 4)
+	elif part.teto < Particulas.LIMITE:
+		part.teto += 1
+
+## Jogador automático, para testes e para calibrar a economia. --hab muda a velocidade da mão.
+func _robo(dt: float) -> void:
+	if _ver >= 0:
+		return
+	match atelie.tela:
+		Atelie.CARTA:
+			if atelie.idade > (0.6 if simula else 2.0):
+				_seguir()
+			return
+		Atelie.LOJA:
+			if atelie.idade > (0.1 if simula else 2.5):
+				_robo_compra()
+				_t_sim += 13.0 if simula else 0.0     # pausa de uma pessoa na loja
+				_seguir()
+			return
+		Atelie.VITORIA:
+			if atelie.idade > (0.1 if simula else 3.0):
+				_t_sim += 10.0 if simula else 0.0
+				_seguir()
+			return
+		Atelie.FIM:
+			if simula or atelie.idade > 3.0:
+				get_tree().quit()
+			return
+	if fase != RUN:
+		return
+	# fica a uma distância em que o quadrado alcança a mancha mais próxima e ela não alcança o centro
+	var bom: Manchas.Mancha = null
+	var nota := INF
+	var fuga := Vector2.ZERO
+	for m in manchas.lista:
+		var d := m.p.distance_to(_pos)
+		if m.tipo != Manchas.GOTA and m.nasce < 0.2 and d < m.meia + 60.0:
+			fuga += (_pos - m.p) / maxf(d, 1.0) * (m.meia + 60.0 - d) * 3.0
+		if m.tipo == Manchas.PINGO or m.molhada:
+			continue
+		var n := d - (220.0 if m.encalhe > 0.5 else 0.0) - (260.0 if m.tipo == Manchas.GOTA else 0.0) - (160.0 if m.tipo == Manchas.MESTRE else 0.0)
+		if n < nota:
+			nota = n
+			bom = m
+	var alvo := _pos
+	if bom:
+		var longe := _meia * LADO * 0.8 + bom.meia * 0.5
+		alvo = bom.p + (_pos - bom.p).normalized() * longe
+	alvo += fuga
+	if mare.ativa():                # recua da água, com um atraso de pessoa
+		var foge := (3.5 if mare.estado != Mare.DESCE else 1.0)
+		if _medo and mare.estado != Mare.SECA:
+			foge = maxf(foge, mare.nivel - float(mare.d.alta) + 2.0)
+		var linha := mare.beira(_pos.x / LADO, -foge) * LADO
+		alvo.y = minf(alvo.y, linha) if mare.lado == Mare.BAIXO else maxf(alvo.y, linha)
+	_pos = _pos.lerp(alvo.clamp(Vector2(40, 100), Vector2(1880, 1040)), 1.0 - exp(-4.5 * _hab * dt))
+
+func _arvore() -> String:
+	var r := []
+	for id in prog.niveis:
+		if prog.niveis[id] > 0:
+			r.append("%s:%d" % [id, prog.niveis[id]])
+	return ",".join(r)
+
+## Testes: quanto falta limpar em cada sexto da parede, de cima para baixo.
+func _faixas() -> String:
+	var r := []
+	for f in 6:
+		var n := 0
+		for i in range(f * 9 * Parede.LARG, (f + 1) * 9 * Parede.LARG):
+			n += 1 if parede.estado[i * 4 + 1] < 1.5 and parede.no[i] == 0 else 0
+		r.append("%d" % roundi(n * 100.0 / (9.0 * Parede.LARG)))
+	return " ".join(r)
+
+## Compra como uma pessoa atenta: a tinta, depois o que mais ajuda por pixel, depois o troco.
+func _robo_compra() -> void:
+	for volta in 200:
+		var melhor := {}
+		var nota := 0.0
+		for x in prog.upgrades:
+			if not prog.aberto(x) or prog.no_teto(x):
+				continue
+			var v := _ajuda(x) / prog.custo(x) * (1000.0 if x.moeda != "pixels" else 1.0)
+			if prog.pode(x) and v > nota:
+				nota = v
+				melhor = x
+		if melhor.is_empty() or not prog.comprar(melhor):
+			return
+		if simula:
+			_compras += 1
+
+func _ajuda(x: Dictionary) -> float:
+	var p: float = x.peso[1]
+	match x.peso[0]:
+		"d": return p - 1.0
+		"n": return (p - 1.0) * 0.5
+		"g": return (p - 1.0) * 0.9
+		"b": return 0.05
+		"t": return p / 26.0
+		"l": return p / 40.0
+		"-": return 0.0
+	return 0.35
