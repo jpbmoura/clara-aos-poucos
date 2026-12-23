@@ -3,7 +3,10 @@ extends RefCounted
 ## O que fica entre as runs: quadro atual, o que já foi limpo dele, moedas, árvore e pistas.
 
 const ARQUIVO := "user://arvore.json"
-const VERSAO := 1
+const VERSAO := 2
+const COPIAS: Array[String] = ["user://arvore.copia1.json", "user://arvore.copia2.json"]
+const REJEITADO := "user://arvore.rejeitado.json"   ## o que não deu para ler, guardado para não se perder
+const TELAS_V1: Array[String] = ["casamento", "berco", "praia1", "praia2"]   ## a versão 1 guardava as telas só pela ordem
 
 var quadros: Array
 var upgrades: Array
@@ -151,31 +154,80 @@ func comprar(x: Dictionary) -> bool:
 	return true
 
 # ---------- arquivo ----------
+# As telas são guardadas pelo id, nunca pela posição: assim dá para acrescentar ou mudar a ordem delas sem perder o progresso.
+# Se o formato mudar, suba VERSAO, acrescente um passo em _converter() e um caso em testes/teste_save.gd.
 
 func salvar() -> void:
 	if not grava:
 		return
-	var f2 := []
-	for f in fichas:
-		var c: Dictionary = f.duplicate()
-		c.camadas = Marshalls.raw_to_base64((f.camadas as PackedByteArray).compress(FileAccess.COMPRESSION_DEFLATE))
-		f2.append(c)
-	var texto := JSON.stringify({ "versao": VERSAO, "quadro": quadro, "pixels": pixels, "anil": anil, "tinta": tinta, "total": total, "niveis": niveis, "fichas": f2 })
+	var telas := {}
+	for i in fichas.size():
+		var c: Dictionary = fichas[i].duplicate()
+		c.camadas = Marshalls.raw_to_base64((fichas[i].camadas as PackedByteArray).compress(FileAccess.COMPRESSION_DEFLATE))
+		telas[quadros[i].id] = c
+	var prontas := []
+	for i in mini(quadro, quadros.size()):
+		prontas.append(quadros[i].id)
+	var texto := JSON.stringify({ "versao": VERSAO, "prontas": prontas, "pixels": pixels, "anil": anil, "tinta": tinta, "total": total, "niveis": niveis, "telas": telas })
 	var novo := FileAccess.open(ARQUIVO + ".novo", FileAccess.WRITE)
 	if novo == null:
 		return
-	novo.store_string(texto)
+	var gravou := novo.store_string(texto)
 	novo.close()
+	if not gravou:                 # disco cheio: melhor manter o arquivo anterior
+		return
+	if FileAccess.file_exists(COPIAS[0]):
+		DirAccess.rename_absolute(COPIAS[0], COPIAS[1])
+	if FileAccess.file_exists(ARQUIVO):
+		DirAccess.rename_absolute(ARQUIVO, COPIAS[0])
 	DirAccess.rename_absolute(ARQUIVO + ".novo", ARQUIVO)
 
-## Devolve true se havia progresso salvo e válido.
+## Devolve true se havia progresso salvo e válido. Tenta o arquivo principal e depois as duas cópias.
 func carregar() -> bool:
-	if not grava or not FileAccess.file_exists(ARQUIVO):
+	if not grava:
 		return false
-	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(ARQUIVO))
-	if not (d is Dictionary) or d.get("versao") != VERSAO or d.get("fichas", []).size() != quadros.size():
-		return false
-	quadro = clampi(int(d.quadro), 0, quadros.size())
+	for caminho: String in [ARQUIVO] + COPIAS:
+		if not FileAccess.file_exists(caminho):
+			continue
+		var d := _converter(_ler(caminho))
+		if not d.is_empty():
+			_aplicar(d)
+			return quadro > 0 or fichas[0].runs > 0
+		if caminho == ARQUIVO:
+			DirAccess.rename_absolute(ARQUIVO, REJEITADO)
+	return false
+
+func _ler(caminho: String) -> Dictionary:
+	var j := JSON.new()
+	if j.parse(FileAccess.get_file_as_string(caminho)) != OK or not (j.data is Dictionary):
+		return {}
+	return j.data
+
+## Traz um arquivo de qualquer versão antiga para o formato atual. Vazio = não serve.
+func _converter(d: Dictionary) -> Dictionary:
+	if not (d.get("versao") is float):
+		return {}
+	if int(d.versao) == 1:
+		if not (d.get("fichas") is Array) or not (d.get("quadro") is float):
+			return {}
+		var telas := {}
+		for i in mini(d.fichas.size(), TELAS_V1.size()):
+			telas[TELAS_V1[i]] = d.fichas[i]
+		d.telas = telas
+		d.prontas = TELAS_V1.slice(0, int(d.quadro))
+		d.versao = 2.0
+	if int(d.versao) != VERSAO or not (d.get("telas") is Dictionary) or not (d.get("prontas") is Array) or not (d.get("niveis") is Dictionary):
+		return {}
+	for campo: String in ["pixels", "anil", "tinta", "total"]:
+		if not (d.get(campo) is float):
+			return {}
+	return d
+
+func _aplicar(d: Dictionary) -> void:
+	zerar()
+	for i in quadros.size():       # continua depois da última tela pronta, na ordem de hoje
+		if quadros[i].id in d.prontas:
+			quadro = i + 1
 	pixels = maxf(0.0, d.pixels)
 	anil = maxi(0, int(d.anil))
 	tinta = maxi(0, int(d.tinta))
@@ -183,18 +235,21 @@ func carregar() -> bool:
 	for id in niveis:
 		niveis[id] = clampi(int(d.niveis.get(id, 0)), 0, int(u(id).max))
 	for i in fichas.size():
-		var s: Dictionary = d.fichas[i]
-		var c := Marshalls.base64_to_raw(s.camadas).decompress(Parede.TOTAL, FileAccess.COMPRESSION_DEFLATE)
+		var s: Variant = d.telas.get(quadros[i].id)
+		if not (s is Dictionary):
+			continue                 # tela que ainda não existia quando o jogador salvou
+		var bruto := Marshalls.base64_to_raw(str(s.get("camadas", "")))
+		var c := bruto.decompress(Parede.TOTAL, FileAccess.COMPRESSION_DEFLATE) if bruto.size() > 0 else PackedByteArray()
 		if c.size() == Parede.TOTAL:
 			fichas[i].camadas = c
-		fichas[i].runs = int(s.runs)
-		fichas[i].segundos = float(s.segundos)
-		fichas[i].onda = int(s.onda)
-		fichas[i].limpo = float(s.limpo)
-		fichas[i].metade = bool(s.metade)
-		fichas[i].no = bool(s.no)
-		fichas[i].pistas = s.pistas.map(func(x: float) -> int: return int(x))
-	return quadro > 0 or fichas[0].runs > 0
+		fichas[i].runs = int(s.get("runs", 0))
+		fichas[i].segundos = float(s.get("segundos", 0.0))
+		fichas[i].onda = int(s.get("onda", 0))
+		fichas[i].limpo = float(s.get("limpo", 0.0))
+		fichas[i].metade = bool(s.get("metade", false))
+		fichas[i].no = bool(s.get("no", false))
+		for x in s.get("pistas", []):
+			fichas[i].pistas.append(int(x))
 
 static func numero(v: float) -> String:
 	var s := str(floori(v))
