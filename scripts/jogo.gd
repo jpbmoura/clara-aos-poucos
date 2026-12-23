@@ -70,7 +70,7 @@ var _hab := 1.0
 var _ver := -1
 var _medo := false             ## robô cauteloso: só entra na área da maré com ela já seca
 var _t_sim := 0.0
-var _t_luta := 0.0             ## segundos de luta com o nó da tela, somadas as runs
+var _t_luta := 0.0             ## segundos com o nó da tela ao alcance, somadas as runs
 var _compras := 0              ## níveis comprados pelo robô
 
 var _hud: Control
@@ -529,7 +529,7 @@ func _process(dt: float) -> void:
 	if fase == RUN:
 		_correr_mare(dt)
 	manchas.passo(dt)
-	if fase == RUN and manchas.chefe:
+	if fase == RUN and manchas.chefe and not manchas.chefe.molhada:
 		_t_luta += dt
 	if fase == RUN:
 		ferramentas.forca = _forca
@@ -1033,7 +1033,7 @@ func _robo(dt: float) -> void:
 			fuga += (_pos - m.p) / maxf(d, 1.0) * (m.meia + 60.0 - d) * 3.0
 		if not m.ocupa or m.molhada:
 			continue
-		var n := d - (220.0 if m.encalhe > 0.5 else 0.0) - (260.0 if m.tipo == "gota" else 0.0) - (160.0 if m.tipo == "mestre" else 0.0)
+		var n := d - (220.0 if m.encalhe > 0.5 else 0.0) - (260.0 if m.tipo == "gota" else 0.0) - (160.0 if m.tipo == "mestre" else 0.0) - (450.0 if m.firme else 0.0)
 		if n < nota:
 			nota = n
 			bom = m

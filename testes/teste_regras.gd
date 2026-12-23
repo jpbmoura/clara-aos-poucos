@@ -98,6 +98,16 @@ func _pares() -> void:
 	_confere("um golpe só leva as duas", j._estouros == antes + 2 and j.manchas.lista.is_empty())
 
 func _no() -> void:
+	j.prog.zerar()
+	_abrir("praia2")
+	j._acordar_no()
+	var chefe: Mancha = j.manchas.chefe
+	chefe.nasce = 0.0
+	var verniz: Mancha = j.manchas.criar("verniz", chefe.p)
+	verniz.nasce = 0.0
+	verniz.cheio = 1e6
+	j.manchas.ferir(verniz, 1e7, 0)
+	_confere("a descarga do verniz não acaba com o nó", chefe.hp > chefe.cheio * 0.9, "resta %.2f" % (chefe.hp / chefe.cheio))
 	for id: String in ["casamento", "batizado2"]:
 		j.prog.zerar()
 		_abrir(id)

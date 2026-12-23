@@ -386,7 +386,12 @@ func ferir(m: Mancha, dano: float, elo: int) -> void:
 			if o.morta:
 				continue
 			raio(m.p, o.p)
-			ferir(o, dano * corrente_parte, elo + 1)
+			ferir(o, descarga(o, dano * corrente_parte), elo + 1)
+
+## No nó, o dano que vem de outra mancha tem teto. A descarga do verniz cresce com a onda e passa pela corrente:
+## sem isso, uma onda alta acabava a luta em um instante.
+func descarga(o: Mancha, dano: float) -> float:
+	return minf(dano, o.cheio * float(regras.teto_no)) if o.firme else dano
 
 ## Fila: o que acontece por causa do repasse não é repassado de novo.
 func _repassar(m: Mancha, dano: float) -> void:
