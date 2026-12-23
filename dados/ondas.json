@@ -269,6 +269,30 @@
 				12,
 				18
 			]
+		},
+		"no_atelie": {
+			"meia": 90,
+			"vida": 1,
+			"veloz": 230,
+			"valor": 0,
+			"limpa": 0,
+			"tiros": [
+				8,
+				12
+			]
 		}
+	},
+	"pano": {
+		"largura": [
+			0.3,
+			0.34,
+			0.5
+		],
+		"fica": [
+			4,
+			2
+		],
+		"veloz": 520,
+		"mostra": 230
 	}
 }
