@@ -23,7 +23,7 @@ Jogo incremental em Godot 4.8. Por enquanto, quadros 1 a 7. Regras de trabalho e
 - Opções: `scripts/telas/opcoes.gd`, gravadas em `opcoes.cfg`, fora do progresso.
 - Pausa: Esc ou perder o foco. A run congela, a música segue abafada e a volta conta até fechar um compasso, para a maré e o golpe forte não saírem do lugar.
 - Fundos das telas: `python3 arte-fonte/interface.py` (sala, mesa, envelope, luminária).
-- Final: `scripts/telas/final.gd`, uma carta (`dados/final.json`) e os créditos (`dados/creditos.json`). O desenho em `arte/rascunho-final/` é provisório.
+- Final: `scripts/telas/final.gd`, uma carta (`dados/final.json`) e os créditos (`dados/creditos.json`). O quadro é a última tela de O Ateliê, `arte/atelie3_verdadeira.png`.
 - Vídeo das telas: `<godot> --path . --write-movie saida/telas.avi --fixed-fps 30 -s res://testes/teste_telas.gd -- --devagar --so=abertura` (menu, abertura, pausa, carta, fim ou final).
 - Demãos: `demaos`, em `dados/quadros.json`, é quantas camadas de azul há por bloco; a última é a pintura nítida e as de cima são cal lisa, desenhada em `parede.gdshader`. O respingo cresce e o pixel por camada cai na mesma proporção, então a duração não muda.
 - Nó: guarda o dano entre as runs (`no_vida` no save). Duração alvo da luta, somadas as runs: 15, 18, 20 e 25 s nos quadros 1 a 4 (GDD); a coluna `luta=` das partidas simuladas mede, sem contar o tempo debaixo da água. `teto_no`, em `dados/ondas.json`, limita o que o verniz e a corrente tiram dele de uma vez.

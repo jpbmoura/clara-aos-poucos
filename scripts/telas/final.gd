@@ -1,8 +1,7 @@
 class_name Final
 extends Tela
 ## O fim da história: O Ateliê fica sozinho na tela, em silêncio, chega uma única carta de Helena e entram os créditos.
-## Só abre pela tecla 9 no menu, no editor, até o quadro 10 existir. A carta está em dados/final.json;
-## o desenho de O Ateliê, em arte/rascunho-final/, é provisório.
+## Só abre pela tecla 9 no menu, no editor, até o quadro 10 existir no jogo. A carta está em dados/final.json.
 
 enum { QUADRO, CARTA, NOME }
 
@@ -14,7 +13,7 @@ var papel := Papel.new()
 var parte := QUADRO
 var _t := 0.0                  ## segundos nesta parte
 var _nome := Letreiro.new("", 170, CREME, 12.0)
-var _quadro: Texture2D = load("res://arte/rascunho-final/atelie.png")
+var _quadro: Texture2D = load("res://arte/atelie3_verdadeira.png")
 
 func _ready() -> void:
 	add_child(papel)
