@@ -173,36 +173,7 @@
   "她的脸，我不记得了。那首歌，我记得。今天我一个人在厨房，把它从头唱到了尾。这首歌，只能是从她那儿学来的。",
   "她的盘子，就留在桌上。"
  ],
- "creditos": [
-  {
-   "titulo": "创作与导演",
-   "linhas": [
-    "João Pedro de Moura"
-   ]
-  },
-  {
-   "titulo": "程序、绘画、音乐与文字",
-   "linhas": [
-    "由人工智能制作（Anthropic 的 Claude）",
-    "João Pedro de Moura 指导"
-   ]
-  },
-  {
-   "titulo": "钢琴",
-   "linhas": [
-    "Salamander Grand Piano，作者 Alexander Holm",
-    "知识共享署名 3.0 许可协议（CC BY 3.0）"
-   ]
-  },
-  {
-   "titulo": "其他乐器",
-   "linhas": [
-    "tonejs-instruments，作者 Nicholaus P. Brosowsky（CC BY 3.0）",
-    "大提琴：flcellogrl，吉他：quartertone",
-    "小提琴与低音提琴：Versilian Studios Chamber Orchestra 2",
-    "录音已为本游戏进行剪辑"
-   ]
-  },
+ "licencas": [
   {
    "titulo": "字体",
    "linhas": [
@@ -216,7 +187,8 @@
   {
    "titulo": "制作工具",
    "linhas": [
-    "Godot Engine，godotengine.org"
+    "Godot Engine",
+    "godotengine.org"
    ]
   }
  ],

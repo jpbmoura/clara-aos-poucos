@@ -95,6 +95,7 @@ PAREDE_TITULO,A parede da casa,The wall at home,La pared de la casa,家里的那
 PAREDE_PISTAS,%d de %d pistas,%d of %d clues,%d de %d pistas,线索 %d / %d
 PAREDE_TOTAL,Pistas: %d de %d,Clues: %d of %d,Pistas: %d de %d,线索：%d / %d
 MENU_CREDITOS,Créditos,Credits,Créditos,制作名单
+MENU_LICENCAS,Licenças,Licenses,Licencias,许可证
 MENU_SAIR,Sair,Quit,Salir,退出
 MENU_VOLTAR,Voltar,Back,Volver,返回
 MENU_APAGAR_AVISO,Começar de novo apaga os quadros já limpos e todos os potes da bancada.,Starting over erases every painting you have cleaned and every jar on the bench.,Empezar de nuevo borra los cuadros que ya limpiaste y todos los tarros.,重新开始会清除所有已修复的画，以及工作台上的全部颜料罐。
@@ -129,7 +130,8 @@ PLACA_PRONTO,Restaurado na run %d,Restored on run %d,Restaurado en la partida %d
 FIM_MENU,Voltar ao menu,Back to the menu,Volver al menú,返回主菜单
 CREDITOS_SAIR,Sair  [Esc],Leave  [Esc],Salir  [Esc],离开  [Esc]
 CREDITOS_OBRIGADO,Obrigado por jogar.,Thank you for playing.,Gracias por jugar.,感谢你的游玩。
-CREDITOS_LICENCA_GODOT,Licença do Godot Engine (MIT),Godot Engine license (MIT),Licencia de Godot Engine (MIT),Godot Engine 许可证（MIT）
+LICENCAS_GODOT,Licença do Godot Engine (MIT),Godot Engine license (MIT),Licencia de Godot Engine (MIT),Godot Engine 许可证（MIT）
+LICENCAS_FONTES,Licença das letras (OFL),Typeface license (OFL),Licencia de las tipografías (OFL),字体许可证（OFL）
 LICAO_GOLPE,Passe por cima. O golpe sai sozinho.,Pass over it. The strike comes on its own.,Pásale por encima. El golpe sale solo.,移到它上面，方框会自己敲击。
 LICAO_CENTRO,Não deixe encostar no centro.,Don't let it touch the center.,No dejes que toque el centro.,别让它碰到中心。
 LICAO_SOLVENTE,O solvente é o seu tempo.,Solvent is your time.,El disolvente es tu tiempo.,溶剂就是你的时间。

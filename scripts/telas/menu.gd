@@ -6,6 +6,7 @@ extends Tela
 signal zerar
 signal opcao_mudou             ## jogo.gd reaplica som, janela e golpes
 signal creditos
+signal licencas
 signal parede
 signal final
 
@@ -41,7 +42,7 @@ func _ready() -> void:
 		opcao_mudou.emit()
 		if id == "idioma":
 			_nomear()
-			lista.trocar(Ajustes.itens(self)))
+			lista.trocar(_opcoes()))
 	acaso.seed = 3
 	for i in 46:
 		_pos.append(Vector3(acaso.randf_range(760, 1900), acaso.randf_range(60, 1000), acaso.randf() * TAU))
@@ -101,14 +102,20 @@ func _abrir_pagina(p: String, espera := 0.0) -> void:
 				r.append(acao.call("sair", tr("MENU_SAIR")))
 			lista.mostrar(r, espera)
 		"opcoes":
-			lista.tam = 46
-			var itens := Ajustes.itens(self)
+			var itens := _opcoes()
 			lista.passo = minf(64.0, 480.0 / itens.size())
+			lista.tam = mini(46, int(lista.passo * 0.88))
 			lista.mostrar(itens, espera)
 		"novo":
 			_aviso = tr("MENU_APAGAR_AVISO")
 			lista.mostrar([acao.call("voltar", tr("MENU_APAGAR_NAO")), acao.call("apagar", tr("MENU_APAGAR_SIM"))], espera)
 	lista.position.y = 640.0 if _aviso != "" else 520.0
+
+## As opções da pausa e, só aqui, a porta para as licenças.
+func _opcoes() -> Array:
+	var r := Ajustes.itens(self)
+	r.insert(r.size() - 1, { "id": "licencas", "texto": tr("MENU_LICENCAS"), "tipo": "acao" })
+	return r
 
 func _escolheu(id: String) -> void:
 	musica.confirmar()
@@ -116,6 +123,7 @@ func _escolheu(id: String) -> void:
 		"jogar": seguir.emit()
 		"apagar": zerar.emit()
 		"creditos": creditos.emit()
+		"licencas": licencas.emit()
 		"parede": parede.emit()
 		"final": final.emit()
 		"sair": get_tree().quit()

@@ -43,6 +43,7 @@ var carta_quadro := CartaQuadro.new()
 var fim := Fim.new()
 var final := Final.new()
 var creditos := Creditos.new()
+var licencas := Licencas.new()
 var parede_casa := ParedeCasa.new()
 var _aberta: Tela              ## a tela de scripts/telas/ que está na frente
 var _cortina := ColorRect.new()
@@ -66,7 +67,7 @@ func _ready() -> void:
 	add_child(_papel)
 	_papel.draw.connect(_bilhete)
 	bancada.comprou.connect(func(u: Dictionary) -> void: comprou.emit(u))
-	for t: Tela in [menu_inicial, boas_vindas, abertura, chegada, carta_quadro, fim, final, creditos, parede_casa]:
+	for t: Tela in [menu_inicial, boas_vindas, abertura, chegada, carta_quadro, fim, final, creditos, licencas, parede_casa]:
 		t.prog = prog
 		t.musica = musica
 		add_child(t)
@@ -88,6 +89,10 @@ func _ready() -> void:
 	fim.menu.connect(func() -> void: menu.emit())
 	fim.creditos.connect(func() -> void: _mostrar(creditos))
 	menu_inicial.creditos.connect(func() -> void: _mostrar(creditos))
+	menu_inicial.licencas.connect(func() -> void: _mostrar(licencas))
+	licencas.seguir.connect(func() -> void:
+		_mostrar(menu_inicial)
+		menu_inicial.abrir_opcoes())
 	menu_inicial.zerar.connect(func() -> void: zerar.emit())
 	menu_inicial.opcao_mudou.connect(func() -> void: opcao_mudou.emit())
 
