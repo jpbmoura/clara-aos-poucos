@@ -32,6 +32,7 @@ func _init() -> void:
 	_pares()
 	_segunda_metade()
 	_balanco()
+	_fila()
 	_controle()
 	_no()
 	quit(1 if _falhas > 0 else 0)
@@ -126,6 +127,40 @@ func _segunda_metade() -> void:
 			subidas.append(b)
 	_confere("ferido, o nó de A Praia apressa a maré na virada do ciclo", subidas == [6.0, 22.0, 36.5, 48.5, 60.5, 72.5], str(subidas))
 
+func _fila() -> void:
+	j.prog.zerar()
+	_abrir("escola1")
+	var m: Mancha = j.manchas.criar("fila", Vector2(900, 500))
+	m.ao_nascer()
+	var fila: Array = j.manchas.lista.filter(func(o: Mancha) -> bool: return o.tipo == "fila")
+	var andar := func(segundos: float) -> void:
+		for k in roundi(segundos / DT):
+			for o: Mancha in fila:
+				o.nasce = 0.0
+				if not o.morta:
+					j.manchas._mover(o, DT)
+	andar.call(1.0)
+	var papeis := func() -> Array: return fila.map(func(o: Mancha) -> int: return o.papel)
+	_confere("a fila tem líder, meio e última", papeis.call() == [0, 1, 1, 1, 2], str(papeis.call()))
+	_confere("a última vale o dobro", fila[4].valor == fila[3].valor * 2.0)
+	_confere("a fila anda junta", fila[4].p.distance_to(fila[3].p) < 90.0)
+	fila[2].morta = true
+	fila[4].morta = true
+	andar.call(0.5)
+	_confere("sem a do meio e sem a última, a fila se fecha", papeis.call() == [0, 1, 1, 2, 2] and fila[3].frente == fila[1], str(papeis.call()))
+	fila[0].morta = true
+	andar.call(0.2)
+	_confere("sem a líder, as outras se soltam", fila[1].papel == 3 and fila[3].papel == 3)
+	_confere("soltas, nenhuma vale o dobro", fila[1].valor == fila[3].valor)
+	_abrir("escola3")
+	j._acordar_no()
+	var c: Mancha = j.manchas.chefe
+	_confere("o nó de A Escola vem no fim de uma fila", c.frente != null and j.manchas.lista.size() == 9, str(j.manchas.lista.size()))
+	c.frente.frente.frente.papel = 3
+	c.hp = c.cheio * 0.4
+	c.mover(DT, Vector2.UP, 500.0)
+	_confere("ferido, a fila do nó se solta", c.frente == null and j.manchas.lista.all(func(o: Mancha) -> bool: return o == c or o.papel == 3))
+
 func _controle() -> void:
 	_confere("alavanca solta não move o pincel", Controle.curva(Vector2(0.1, -0.1)) == Vector2.ZERO)
 	_confere("alavanca no fim anda na velocidade cheia, também na diagonal", is_equal_approx(Controle.curva(Vector2(0, 1)).length(), 1.0)
@@ -172,7 +207,7 @@ func _no() -> void:
 	verniz.cheio = 1e6
 	j.manchas.ferir(verniz, 1e7, 0)
 	_confere("a descarga do verniz não acaba com o nó", chefe.hp > chefe.cheio * 0.9, "resta %.2f" % (chefe.hp / chefe.cheio))
-	for id: String in ["casamento", "batizado2", "quintal3"]:
+	for id: String in ["casamento", "batizado2", "quintal3", "escola3"]:
 		j.prog.zerar()
 		_abrir(id)
 		j._acordar_no()

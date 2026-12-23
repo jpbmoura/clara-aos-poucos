@@ -77,9 +77,9 @@ VITORIA_CONTINUA,A cena continua à direita.
 BOTAO_VER_QUADRO,Ver o quadro inteiro
 BOTAO_PROXIMA_TELA,Próxima tela
 BOTAO_PROXIMO_QUADRO,Próximo quadro
-FIM_TITULO,"O Quintal, 1926"
+FIM_TITULO,"A Escola, 1929"
 FIM_TELA,"Tela %d: runs: %d, %d min jogando, melhor onda %d"
-FIM_CONVITE,A árvore continua em A Escola. Deu vontade de comprar o próximo pote?
+FIM_CONVITE,A árvore continua em O Baile. Deu vontade de comprar o próximo pote?
 POTE_CHEIO_CURTO,cheio
 RUN_GIRO,Giro
 RUN_APITO,Piuí!
