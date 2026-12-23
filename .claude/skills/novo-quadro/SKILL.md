@@ -24,6 +24,7 @@ Cada tela é uma entrada em `dados/quadros.json`; um quadro com três telas são
 
 3. **Inserir no meio é seguro.** O save guarda cada tela pelo id. `scripts/progresso.gd` só precisa mudar se um campo salvo mudar; nesse caso suba `VERSAO`, escreva a conversão e um caso em `testes/teste_save.gd`.
 4. **Ritmo.** Ajuste com a skill `balancear-arvore`. Do quadro 4 em diante a sujeira precisa resistir muito mais, senão a tela acaba em uma ou duas runs.
-5. **Confira** com `conferir-jogo` (completo) e olhe a tela com `--quadro=<posição na lista, de 0> --foto=<pasta>`: pistas e nó devem cair sobre o desenho certo.
+5. **Árvore.** Terminar um quadro dá a tinta dele, que abre uma ferramenta nova e os potes ligados a ela. Escreva o código desses potes antes, senão o jogador compra algo que não faz nada: procure cada id em `prog.efeito("<id>")`.
+6. **Confira** com `conferir-jogo` (completo) e olhe a tela com `--quadro=<posição na lista, de 0> --foto=<pasta>`: pistas e nó devem cair sobre o desenho certo.
 
 Antes do fim do jogo, nenhum texto pode revelar a morte de Clara nem explicar a fita, a cadeira vazia ou a frase do pai.

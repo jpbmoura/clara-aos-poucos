@@ -19,7 +19,7 @@ A árvore (82 potes) foi aprovada por Jota. Mudar potes, efeitos ou preços pede
 
 3. **Meça de novo.** Em cada linha `RUN` há `tela`, `limpo`, `onda`, `dur` (segundos), `ganho`, `no` (vida que restou) e `compras`. Em `VENCEU`, `runs` e `min`. Procure 9 a 15 runs por tela e compra em quase todo intervalo. Olhe as quatro partidas: 0.6 é mão lenta, 1.6 é rápida.
 4. **Upgrades e preços**, com o sim de Jota: edite `ferramentas/arvore/dados.js` (potes) ou `economia.js` (modelo), rode `node ferramentas/arvore/ajustar.js` para ver o ritmo dos dez quadros e `... ajustar.js grava` para fixar os preços. Depois `node ferramentas/exportar_arvore.js ferramentas/arvore`. Nunca edite `dados/arvore.json` nem `precos.js` à mão.
-5. **Efeito novo** só funciona se o código o lê com `prog.efeito("<id>")`. Potes sem código não podem ser comprados; a lista está em `scripts/progresso.gd`.
+5. **Efeito novo** só funciona se o código o lê com `prog.efeito("<id>")`. Hoje 32 potes ainda não têm código; eles só ficam fora do alcance porque dependem das tintas do quadro 4 em diante.
 6. **Feche** com `sh ferramentas/conferir.sh <godot> completo --gravar` e diga os minutos de antes e depois.
 
 O jogador automático não se cansa nem se distrai. Ele serve para comparar versões, não para dizer se está divertido.
