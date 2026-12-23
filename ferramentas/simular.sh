@@ -1,10 +1,14 @@
 #!/bin/sh
-# Joga o protótipo inteiro sem tela, várias vezes ao mesmo tempo. Uso: simular.sh <godot> [pasta] [opções extras do jogo]
+# Joga o jogo inteiro sem tela, com quatro jogadores automáticos ao mesmo tempo.
+# Uso: simular.sh <godot> [pasta] [opções extras do jogo]. Mesma semente e mesmo código dão sempre as mesmas linhas.
 cd "$(dirname "$0")/.." || exit 1
-G=$1; S=${2:-/tmp/sim_arvore}; shift 2; mkdir -p "$S"; rm -f "$S"/*.txt
+G=${1:?diga onde está o Godot}; shift
+S=${1:-/tmp/simulacao}; [ $# -gt 0 ] && shift
+mkdir -p "$S"
 for c in "1.0 7" "1.0 8" "1.6 9" "0.6 10"; do
-  set -- "$@"; h=${c% *}; s=${c#* }
-  timeout 280 "$G" --headless --path . --fixed-fps 30 -- --sim --hab=$h --semente=$s "$@" 2>&1 | grep -aE "^RUN|^VENCEU|SCRIPT ERROR|at:" > "$S/$h-$s.txt" &
+  h=${c% *}; s=${c#* }
+  { timeout 280 "$G" --headless --path . --fixed-fps 30 -- --sim --hab="$h" --semente="$s" "$@" 2>&1 \
+      | grep -aE -A1 "^RUN|^VENCEU|SCRIPT ERROR" | grep -aE "^RUN|^VENCEU|SCRIPT ERROR|res://"; } > "$S/$h-$s.txt" &
 done
 wait
-for f in "$S"/*.txt; do echo "== $f"; grep -hE "VENCEU|SCRIPT" "$f" | cut -c1-110; done
+for f in "$S"/1.0-7.txt "$S"/1.0-8.txt "$S"/1.6-9.txt "$S"/0.6-10.txt; do echo "== $f"; grep -hE "VENCEU|SCRIPT|res://" "$f" | cut -c1-110; done

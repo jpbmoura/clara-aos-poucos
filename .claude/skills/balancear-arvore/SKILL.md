@@ -1,0 +1,25 @@
+---
+name: balancear-arvore
+description: Ajusta preços, dureza e ritmo da árvore de upgrades de Clara, aos Poucos, medindo com o modelo e com o jogador automático. Use quando uma tela estiver curta ou longa demais, ao criar um quadro ou ao mudar um upgrade.
+---
+
+# Balancear a árvore
+
+A árvore (82 potes) foi aprovada por Jota. Mudar potes, efeitos ou preços pede a aprovação dele; **dureza da sujeira, vida do nó e valor do pixel, não**. Comece por estes.
+
+1. **Meça antes.** `sh ferramentas/conferir.sh <godot> completo`. Referência dos quadros 1 a 3: 27 a 29 minutos no total; O Casamento 6 a 7, O Berço 7 a 9, A Praia 13 a 14.
+2. **Ajuste em `dados/quadros.json`**, um número por vez:
+
+   | Sintoma | Mexa em |
+   |---|---|
+   | acaba em poucas runs | `adere` (sujeira resiste mais) |
+   | manchas morrem no primeiro golpe, ou nunca | `dureza` |
+   | nó cai rápido demais, ou trava | `vida_no` |
+   | sobra ou falta dinheiro | `valor` |
+
+3. **Meça de novo.** Em cada linha `RUN` há `tela`, `limpo`, `onda`, `dur` (segundos), `ganho`, `no` (vida que restou) e `compras`. Em `VENCEU`, `runs` e `min`. Procure 9 a 15 runs por tela e compra em quase todo intervalo. Olhe as quatro partidas: 0.6 é mão lenta, 1.6 é rápida.
+4. **Upgrades e preços**, com o sim de Jota: edite `ferramentas/arvore/dados.js` (potes) ou `economia.js` (modelo), rode `node ferramentas/arvore/ajustar.js` para ver o ritmo dos dez quadros e `... ajustar.js grava` para fixar os preços. Depois `node ferramentas/exportar_arvore.js ferramentas/arvore`. Nunca edite `dados/arvore.json` nem `precos.js` à mão.
+5. **Efeito novo** só funciona se o código o lê com `prog.efeito("<id>")`. Potes sem código não podem ser comprados; a lista está em `scripts/progresso.gd`.
+6. **Feche** com `sh ferramentas/conferir.sh <godot> completo --gravar` e diga os minutos de antes e depois.
+
+O jogador automático não se cansa nem se distrai. Ele serve para comparar versões, não para dizer se está divertido.

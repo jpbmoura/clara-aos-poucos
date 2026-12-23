@@ -1,8 +1,11 @@
-# Protótipo com a árvore de upgrades (Godot 4.8)
+# Clara, aos Poucos
 
-Quadros 1 a 3 no loop das ondas, com a árvore aprovada por Jota em 2026-12-23. É a versão mais recente do jogo: maré dos dois lados, Choro com refrão e cartas aprovadas.
+Jogo incremental em Godot 4.8. Por enquanto, quadros 1 a 3. Regras de trabalho em `CLAUDE.md`; tarefas comuns em `.claude/skills/`.
 
-- Árvore: `dados/arvore.json`, gerado de `/mnt/project-files/arvore-upgrades/` com `node ferramentas/exportar_arvore.js <pasta>`. Não editar à mão. Regras de compra e revelação em `scripts/progresso.gd`; desenho, câmera e clique em `scripts/bancada.gd`; ficha do pote em `scripts/atelie.gd`.
+- Conferir tudo: `sh ferramentas/conferir.sh <godot> [rapido|completo|exportar]`.
+- Progresso salvo: pasta `ClaraAosPoucos`, em `%APPDATA%` no Windows e `~/Library/Application Support` no macOS. Vai em `arvore.json`, com duas cópias; um arquivo estragado é guardado à parte.
+
+- Árvore: `dados/arvore.json`, gerado de `ferramentas/arvore/` com `node ferramentas/exportar_arvore.js ferramentas/arvore`. Não editar à mão. Regras de compra e revelação em `scripts/progresso.gd`; desenho, câmera e clique em `scripts/bancada.gd`; ficha do pote em `scripts/atelie.gd`.
 - Cada efeito é lido por `prog.efeito("id")`, que já devolve porcentagem como fração. 50 potes funcionam. Os 32 restantes, que dependem das tintas do quadro 4 em diante (Vela, Pêndulo, Giz...), estão nos dados, mas ainda não têm código nem podem ser comprados; a última tinta não aparece.
 - Tinta: uma por quadro restaurado. Preços são os da árvore aprovada; o que foi ajustado para o ritmo bater com ela é `dureza` e `vida_no`, em `dados/quadros.json`.
 - Conferir uma tela parada: `-- --demo --ver=4 --saldo=900 --tem=forca:2,largura:1 --foto=<pasta>` (2 menu, 3 carta, 4 árvore, 5 vitória, 6 fim).
@@ -17,7 +20,7 @@ Quadros 1 a 3 no loop das ondas, com a árvore aprovada por Jota em 2026-12-23. 
 - Abrir: importe `project.godot` no Godot 4.8 e aperte F5.
 - Regra: manchas saem da sujeira e atacam o cursor em ondas. Cada estouro limpa o quadro à volta, e o que foi limpo fica limpo. O solvente é a vida e o tempo da run. Com 92% limpo, o nó acorda como chefe.
 - `dados/ondas.json`: tipos de mancha (tamanho, vida, velocidade, valor, quanto limpa) e ritmo das ondas. `dados/quadros.json`: nomes, cartas, pistas, dureza e vida do nó.
-- `scripts/manchas.gd` ondas, ataques e chefe; `jogo.gd` regras e fases; `parede.gd` blocos limpos; `progresso.gd` árvore e arquivo salvo; `atelie.gd` telas entre as runs; `musica.gd` relógio e música.
+- `scripts/manchas.gd` ondas, física e dano; `scripts/manchas/` um arquivo por tipo, chefe incluído; `jogo.gd` regras e fases; `parede.gd` blocos limpos; `progresso.gd` árvore e arquivo salvo; `atelie.gd` telas entre as runs; `musica.gd` relógio e música.
 - `arte/` e `audio/` são PROVISÓRIOS.
 - Simular: `ferramentas/simular.sh <godot> <pasta> [opções]`. Outras opções depois de `--`: `--demo`, `--forte`, `--limpo`, `--praia`, `--tela2`, `--quadro=1`, `--hab=1.6`, `--foto=<pasta>`.
 - Página: exporte Web e rode `python3 ferramentas/preparar_pagina.py <pasta>`.

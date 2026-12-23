@@ -171,6 +171,7 @@ func _entrada() -> void:
 
 func _inicio() -> void:
 	_faixa(560, 520)
+	_txt(tr("TITULO"), 0, 380, 190, CREME, 1920, HORIZONTAL_ALIGNMENT_CENTER)
 	if tem_salvo:
 		_txt(tr("MENU_CONTINUAR"), 0, 720, 76, CREME, 1920, HORIZONTAL_ALIGNMENT_CENTER)
 		_txt(tr("MENU_APAGAR_CONFIRMA") if _confirma > 0.0 else tr("MENU_APAGAR"), 710, 1034, 30, OURO if _confirma > 0.0 else CINZA, 500, HORIZONTAL_ALIGNMENT_CENTER)

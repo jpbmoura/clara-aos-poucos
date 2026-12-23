@@ -1,0 +1,10 @@
+{
+  "extraKnownMarketplaces": {
+    "godot-claude-code-skills": {
+      "source": { "source": "github", "repo": "MindsMaster/godot-claude-code-skills" }
+    }
+  },
+  "enabledPlugins": {
+    "godot-skills@godot-claude-code-skills": true
+  }
+}

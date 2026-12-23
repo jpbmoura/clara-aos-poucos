@@ -1,0 +1,29 @@
+---
+name: novo-quadro
+description: Acrescenta um quadro ou uma tela ao jogo Clara, aos Poucos - arte, textos, pistas, nó, manchas e dureza. Use ao implementar os quadros 4 a 10 ou ao mudar a ordem das telas.
+---
+
+# Novo quadro
+
+Cada tela é uma entrada em `dados/quadros.json`; um quadro com três telas são três entradas com o mesmo `quadro`. A ordem da lista é a ordem do jogo.
+
+1. **Arte.** Dois PNG em `arte/`, `<id>_verdadeira.png` e `<id>_falsa.png`, de 288x162 (3x3 pixels por bloco). Fora do nó, as duas só diferem nas pistas. Na falsa, alfa 0 quer dizer "sem camada azul aqui". Os `.aseprite` e geradores ficam em `arte-fonte/`.
+2. **Entrada nos dados.** Copie a tela mais parecida e troque:
+
+   | Campo | O que é |
+   |---|---|
+   | `id` | minúsculo, sem acento, único. O save usa o id: **nunca renomeie nem reaproveite um id publicado** |
+   | `quadro`, `tela` | número do quadro e `[esta, total]` |
+   | `carta`, `carta_metade`, `antes`, `regra` | textos aprovados do GDD, sem reescrever |
+   | `pistas` | três, com `nome` e `area` em blocos `[x, y, largura, altura]` numa parede de 96x54 |
+   | `no`, `vida_no` | área do nó em blocos e vida. Tela sem nó não tem `no` |
+   | `manchas` | tipos sorteados além da comum; veja `nova-mancha` |
+   | `dureza`, `adere`, `valor`, `alcance` | vida das manchas, resistência da sujeira, preço do pixel, alcance do respingo |
+   | `ritmo_ref` | andamento em que os números foram ajustados: 80 para tela nova |
+   | `mare` | só se houver maré |
+
+3. **Inserir no meio é seguro.** O save guarda cada tela pelo id. `scripts/progresso.gd` só precisa mudar se um campo salvo mudar; nesse caso suba `VERSAO`, escreva a conversão e um caso em `testes/teste_save.gd`.
+4. **Ritmo.** Ajuste com a skill `balancear-arvore`. Do quadro 4 em diante a sujeira precisa resistir muito mais, senão a tela acaba em uma ou duas runs.
+5. **Confira** com `conferir-jogo` (completo) e olhe a tela com `--quadro=<posição na lista, de 0> --foto=<pasta>`: pistas e nó devem cair sobre o desenho certo.
+
+Antes do fim do jogo, nenhum texto pode revelar a morte de Clara nem explicar a fita, a cadeira vazia ou a frase do pai.
