@@ -67,6 +67,14 @@ func pendurar(em: CanvasItem, m: Mancha) -> void:
 	for k in n:
 		_gota(em, m.pino.lerp(m.p, k / float(n)), 2, m.cor.lerp(Color.WHITE, 0.2), 0.35 if m.nasce > 0.0 else 0.8)
 
+## O rastro de quem dança em roda: contas atrás dela, sobre o círculo. Parada, na troca de sentido, não deixa nenhuma.
+func rastro(em: CanvasItem, m: Mancha) -> void:
+	var centro := (m.p + m.par.p) * 0.5
+	var braco := m.p - centro
+	var passo := -signf(braco.cross(m.v)) * minf(m.v.length() / 430.0, 1.0) * 0.17
+	for k in range(2, 8):
+		_gota(em, centro + braco.rotated(passo * k), 2, m.cor.lerp(Color.WHITE, 0.2), 0.9 - k * 0.1)
+
 func _folha(nome: String) -> Texture2D:
 	if not _folhas.has(nome):
 		var arq := "res://arte/manchas/%s.png" % nome
@@ -87,6 +95,8 @@ func _variante(m: Mancha, folha: Texture2D) -> int:
 		if not m.par:
 			return 3 + int(absf(m.vgiro) * 1000.0) % 2      # perdeu o par: uma metade só
 		return _giro(m, (m.p + m.par.p) * 0.5)
+	if m.firme and quadro == 7:
+		return _giro(m, m.campo.casa_no)
 	if m.firme and m.par:
 		return 0 if m.p.x < m.par.p.x else 1      # as metades ficam com o rasgo para dentro
 	return int(absf(m.vgiro) * 1000.0) % n
