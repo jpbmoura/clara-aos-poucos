@@ -8,6 +8,7 @@ signal opcao_mudou             ## jogo.gd reaplica som, janela e golpes
 signal creditos
 signal licencas
 signal parede
+signal final
 
 const GRANDE := Rect2(948, 150, 864, 486)
 const LACO := ["01100000110", "11110001111", "11111011111", "11111111111", "01110101110", "00011011000", "00110001100"]
@@ -54,17 +55,11 @@ func abrir() -> void:
 	_retratar()
 	_abrir_pagina("inicio", 1.7)
 
-## O nome do jogo ocupa duas linhas, cortado na vírgula. Em chinês, a quebra de linha já faz o papel dela.
+## O nome do jogo ocupa duas linhas, cortado na vírgula.
 func _nomear() -> void:
 	var nome := tr("TITULO")
-	var corte := "，" if nome.contains("，") else ", "
-	# os caracteres chineses são mais altos: o título encolhe e a segunda linha desce, para não se tocarem
-	var alto := Idioma.ideograma(nome[0])
-	_titulo.tam = 210 if alto else 250
-	_titulo.position.y = 144.0 if alto else 92.0
-	_resto.position.y = 346.0 if alto else 306.0
-	_titulo.texto = nome.get_slice(corte, 0) + ("," if corte == ", " else "")
-	_resto.texto = nome.get_slice(corte, 1)
+	_titulo.texto = nome.get_slice(", ", 0) + ","
+	_resto.texto = nome.get_slice(", ", 1)
 
 func adiantar() -> bool:
 	if lista.pronta():
@@ -99,6 +94,8 @@ func _abrir_pagina(p: String, espera := 0.0) -> void:
 				r.append(acao.call("novo", tr("MENU_NOVO")))
 			if prog.quadro > 0:
 				r.insert(1, acao.call("parede", tr("MENU_PAREDE")))
+			if prog.terminou():            # não há o que continuar; quem fechou o jogo no meio do final ainda pode vê-lo
+				r[0] = acao.call("final", tr("MENU_FINAL"))
 			r.append(acao.call("opcoes", tr("MENU_OPCOES")))
 			r.append(acao.call("creditos", tr("MENU_CREDITOS")))
 			if not OS.has_feature("web"):
@@ -128,6 +125,7 @@ func _escolheu(id: String) -> void:
 		"creditos": creditos.emit()
 		"licencas": licencas.emit()
 		"parede": parede.emit()
+		"final": final.emit()
 		"sair": get_tree().quit()
 		"voltar": _abrir_pagina("inicio")
 		_: _abrir_pagina(id)

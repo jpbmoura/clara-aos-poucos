@@ -1,12 +1,12 @@
 # Clara, aos Poucos
 
-Jogo incremental em Godot 4.8. Por enquanto, quadros 1 a 8. Regras de trabalho em `CLAUDE.md`; tarefas comuns em `.claude/skills/`.
+Jogo incremental em Godot 4.8. Os dez quadros e o final estão no jogo. Regras de trabalho em `CLAUDE.md`; tarefas comuns em `.claude/skills/`.
 
 - Conferir tudo: `sh ferramentas/conferir.sh <godot> [rapido|completo|exportar]`.
 - Progresso salvo: pasta `ClaraAosPoucos`, em `%APPDATA%` no Windows e `~/Library/Application Support` no macOS. Vai em `arvore.json`, com duas cópias; um arquivo estragado é guardado à parte.
 
 - Árvore: `dados/arvore.json`, gerado de `ferramentas/arvore/` com `node ferramentas/exportar_arvore.js ferramentas/arvore`. Não editar à mão. Regras de compra e revelação em `scripts/progresso.gd`; desenho, câmera e clique em `scripts/bancada.gd`; ficha do pote em `scripts/atelie.gd`.
-- Cada efeito é lido por `prog.efeito("id")`, que já devolve porcentagem como fração. Todos os potes funcionam, menos o último (vermelho da fita), que é só da Despedida. Os das tintas do quadro 4 em diante só aparecem quando esses quadros existirem; para vê-los antes, use `--tem=vela:1,pendulo:1`.
+- Cada efeito é lido por `prog.efeito("id")`, que já devolve porcentagem como fração. Todos os potes funcionam. Para começar com algum já comprado, use `--tem=vela:1,pendulo:1`.
 - Tinta: uma por quadro restaurado. Preços são os da árvore aprovada; o que foi ajustado para o ritmo bater com ela é `dureza` e `vida_no`, em `dados/quadros.json`.
 - Conferir uma tela parada: `-- --demo --ver=4 --saldo=900 --tem=forca:2,largura:1 --foto=<pasta>` (2 menu, 3 carta, 4 árvore, 5 vitória, 6 fim, 7 final).
 - A maré alterna: um ciclo entra por baixo e o seguinte por cima, e cada run começa pelo lado oposto ao da anterior. `baixa` e `alta` são contadas a partir do lado seco. Testes: `--medo` (robô cauteloso), `--pobre` (metade da árvore) e a coluna `sujo=` (sujeira em cada sexto da parede, de cima para baixo).
@@ -15,8 +15,8 @@ Jogo incremental em Godot 4.8. Por enquanto, quadros 1 a 8. Regras de trabalho e
 - Música: Choro com refrão (lá menor, 80 bpm) em seis camadas que nunca param (`audio/choro-*.ogg`, `dados/musica.json`, volumes em `MISTURA`, `scripts/musica.gd`). A maré conta batidas da música (`musica.batida`) e `ritmo_ref`, em `dados/quadros.json`, guarda o andamento em que cada quadro foi ajustado, para o dano por segundo não mudar. Cada quadro tem seu tema (campo `tema` em `quadros.json`), todos em lá menor, com o mesmo andamento e duração, e `abrir_tema()` troca de um para o outro sem parar. Além do Choro há três melodias, com número de 1 (leve) a 3 (triste): Poeira de luz (`poeira`), Recado (`recado`) e Fim de tarde (`tarde`), feitas por `ferramentas/melodias.py`. A batida é a do Choro. O arranjo de O Batizado vem de `ferramentas/quadros_musica.py`.
 - Temas previstos para os quadros que faltam: Baile `tarde-2`, Estação `recado-2`, Colo `poeira-3`, Ateliê `tarde-3`. Já estão em `audio/`.
 - Menu e carta final: o Choro, só no piano (camada `piano`, feita por `ferramentas/piano.py`). Run: com a batida. Árvore: abafado.
-- Atribuição obrigatória, CC BY 3.0, na tela de licenças (opções do menu, `dados/licencas.json`): Salamander Grand Piano, de Alexander Holm; tonejs-instruments, de Nicholaus P. Brosowsky (violoncelo de flcellogrl, violão de quartertone, violino e contrabaixo da VSCO 2).
-- Teclas no menu, só no editor, sem gravar progresso: 3 a 9 vão a A Praia, O Batizado, O Quintal, A Escola, O Baile, A Estação e O Colo, com a árvore típica (`atalho`, `atalhos`); 0 abre o final.
+- Créditos obrigatórios, CC BY 3.0: Salamander Grand Piano, de Alexander Holm; tonejs-instruments, de Nicholaus P. Brosowsky (violoncelo de flcellogrl, violão de quartertone, violino e contrabaixo da VSCO 2).
+- Teclas no menu, só no editor, sem gravar progresso: 3 a 9 vão a A Praia, O Batizado, O Quintal, A Escola, O Baile, A Estação e O Colo, e 0 a O Ateliê, com a árvore típica (`atalho`, `atalhos`); C abre o final.
 - Telas fora da run: `scripts/telas/`, uma por arquivo, todas filhas de `Tela`. `atelie.gd` abre e fecha. Peças comuns: `letreiro.gd` (título que se limpa bloco a bloco), `escrita.gd` (texto letra a letra), `papel.gd` (carta), `plaqueta.gd` (nome e ano), `quadro.gd` (moldura e quadro como o jogador o deixou), `lista.gd` (opções por mouse, setas ou controle).
 - Nas telas, um clique termina a animação e o seguinte avança. Tamanho mínimo de letra: 34 (exigência do Steam Deck).
 - Controle fora da run: `scripts/telas/direcional.gd` liga os botões às ações `ui_*` e transforma a alavanca em passos. Na árvore, a tabela de botões é a do GDD: direcional ou setas andam pelos potes, a alavanca leva o cursor, A (ou Enter) compra, Y (ou espaço) começa a run, B volta, Start abre as opções, LB e RB mudam o zoom e a alavanca direita arrasta a árvore. Na run, só as alavancas e Start valem. `Direcional.no_controle` diz se o último movimento foi do controle. Nunca testado num controle de verdade.
@@ -34,6 +34,7 @@ Jogo incremental em Godot 4.8. Por enquanto, quadros 1 a 8. Regras de trabalho e
 - As partidas de referência só batem linha a linha em Linux x86. Num Mac ARM elas se separam depois de 20 e poucas runs, por arredondamento: compare só o tempo total.
 - Filas (quadro 6): `scripts/manchas/fila.gd` e `no_fila.gd`, números em `tipos.fila` e `tipos.no_fila`. O campo `papel` diz ao desenho quem é líder, meio, última ou solta.
 - Abrigos (quadro 9, proposta sem aprovação): `scripts/manchas/abrigo.gd` e `no_colo.gd`, números em `tipos.abrigo` e `tipos.no_colo`. `abrigo` aponta quem guarda a mancha; `escala` amplia o desenho das que crescem.
+- O pano (quadro 10, proposta sem aprovação): `scripts/pano.gd`, com `pano.gdshader`, e `scripts/manchas/no_atelie.gd`; números em `pano` e `tipos.no_atelie`. Vale nas telas com o campo `pano`. Só esconde: não muda dano nem movimento.
 - Trens (quadro 8): `scripts/manchas/trem.gd` e `no_janela.gd`, números em `tipos.trem` e `tipos.no_janela`. `livre` deixa a mancha sair da tela; `fechada` a protege.
 - Rodas (quadro 7): `scripts/manchas/roda.gd` e `no_roda.gd`, números em `tipos.roda` e `tipos.no_roda`. Trocam de sentido no compasso da música.
 - Balanços (quadro 5): `scripts/manchas/balanco.gd` e `no_balanco.gd`, números em `tipos.balanco` e `tipos.no_balanco`. Uma tela pode ter chances próprias para cada mancha: campo `sorteio` em `dados/quadros.json`.

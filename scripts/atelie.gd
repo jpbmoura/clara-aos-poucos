@@ -85,6 +85,7 @@ func _ready() -> void:
 	parede_casa.seguir.connect(func() -> void: menu.emit())
 	parede_casa.achou.connect(func() -> void: prog.salvar())
 	menu_inicial.parede.connect(func() -> void: _mostrar(parede_casa))
+	menu_inicial.final.connect(func() -> void: abrir(FINAL))
 	fim.menu.connect(func() -> void: menu.emit())
 	fim.creditos.connect(func() -> void: _mostrar(creditos))
 	menu_inicial.creditos.connect(func() -> void: _mostrar(creditos))
@@ -110,7 +111,7 @@ func abrir(t: int) -> void:
 	idade = 0.0
 	menu_inicial.tem_salvo = tem_salvo
 	_mostrar({ INICIO: menu_inicial, CARTA: _primeira() if prog.quadro == 0 else chegada, VITORIA: carta_quadro, FIM: fim, FINAL: final }.get(t))
-	if t in [INICIO, CARTA, LOJA, FIM, FINAL]:
+	if t in [INICIO, CARTA, LOJA, FIM, FINAL] and not (t == FINAL and final.continua):
 		_cortina.color.a = 1.0
 	_pixels = prog.pixels
 	bancada.visible = t == LOJA

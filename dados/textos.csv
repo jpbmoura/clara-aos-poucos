@@ -1,5 +1,5 @@
 keys,pt_BR,en,es,zh
-TITULO,"Clara, aos Poucos","Clara, Little by Little","Clara, poco a poco",克拉拉，一点一点
+TITULO,"Clara, aos Poucos","Clara, Little by Little","Clara, Little by Little","Clara, Little by Little"
 NOME_ANO,"%s, %s","%s, %s","%s, %s",%s，%s
 RUN_REFEITA,Refeita,Back again,Rehecha,复原了
 RUN_NO_AGUA,"O nó, protegido pela água","The knot, shielded by the water","El nudo, protegido por el agua",蓝结，正受海水保护
@@ -90,6 +90,7 @@ RESUMO_BAGAGEM,", com %s da bagagem",", %s of it from luggage",", con %s del equ
 MENU_NOVO,Novo jogo,New game,Nueva partida,新游戏
 MENU_OPCOES,Opções,Options,Opciones,选项
 MENU_PAREDE,Parede da casa,The wall at home,La pared de la casa,家里的那面墙
+MENU_FINAL,Rever o final,See the ending again,Ver el final otra vez,重看结局
 PAREDE_TITULO,A parede da casa,The wall at home,La pared de la casa,家里的那面墙
 PAREDE_PISTAS,%d de %d pistas,%d of %d clues,%d de %d pistas,线索 %d / %d
 PAREDE_TOTAL,Pistas: %d de %d,Clues: %d of %d,Pistas: %d de %d,线索：%d / %d
@@ -100,7 +101,7 @@ MENU_VOLTAR,Voltar,Back,Volver,返回
 MENU_APAGAR_AVISO,Começar de novo apaga os quadros já limpos e todos os potes da bancada.,Starting over erases every painting you have cleaned and every jar on the bench.,Empezar de nuevo borra los cuadros que ya limpiaste y todos los tarros.,重新开始会清除所有已修复的画，以及工作台上的全部颜料罐。
 MENU_APAGAR_NAO,"Não, voltar","No, go back","No, volver",不，返回
 MENU_APAGAR_SIM,"Sim, apagar e começar","Yes, erase and start over","Sí, borrar y empezar",是，清除并重新开始
-MENU_TESTE,Só no editor:  3 a 9 quadros    0 final,Editor only:  3 to 9 paintings    0 ending,Solo en el editor:  3 a 9 cuadros    0 final,仅编辑器：  3 至 9 各幅画    0 结局
+MENU_TESTE,Só no editor:  3 a 9 e 0 quadros    C final,Editor only:  3 to 9 and 0 paintings    C ending,Solo en el editor:  3 a 9 y 0 cuadros    C final,仅编辑器：  3 至 9 与 0 各幅画    C 结局
 OPCAO_IDIOMA,Idioma,Language,Idioma,语言
 OPCAO_MUSICA,Música,Music,Música,音乐
 OPCAO_EFEITOS,Efeitos,Effects,Efectos,音效
@@ -140,3 +141,4 @@ LICAO_ANIL,Anil compra os potes especiais.,Indigo buys the special jars.,El añi
 LICAO_PISTA,Uma pista. Há três em cada quadro.,A clue. There are three in every painting.,Una pista. Hay tres en cada cuadro.,一条线索。每幅画里都有三条。
 LICAO_NO,"O nó guarda o dano, mesmo se o solvente acabar.","The knot keeps its damage, even if your solvent runs out.","El nudo conserva el daño, aunque se acabe el disolvente.",就算溶剂耗尽，蓝结受的伤也不会恢复。
 LICAO_NO_COLO,Fique parado perto do nó e ele se abre.,Hold still near the knot and it opens.,Quédate quieto cerca del nudo y se abre.,在蓝结旁边停住不动，它就会打开。
+LICAO_PANO,"O pano esconde manchas. Perto do pincel, ele se levanta.",The cloth hides stains. It lifts where the brush comes near.,"El paño esconde manchas. Cerca del pincel, se levanta.",布下面藏着污渍。画笔靠近，布就会掀起来。

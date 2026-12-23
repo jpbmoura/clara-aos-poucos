@@ -302,7 +302,6 @@
   "refrao": {"nome": "Estribillo", "texto": "Cada nota vuelve y golpea otra vez.", "unidade": "{} nota|{} notas"},
   "manta": {"nome": "Manta", "texto": "Estallar manchas sobre pintura limpia rinde más.", "unidade": "{}% sobre lo limpio"},
   "obra": {"nome": "La obra entera", "texto": "Luz, ola, vela, péndulo, tiza, pareja, tren y canción golpean todos juntos.", "unidade": "{} vez cada 4 compases"},
-  "poucos": {"nome": "Poco a poco", "texto": "Todo mejora un poco más, hasta el último cuadro.", "unidade": "{}% en todo"},
-  "fita": {"nome": "El último color", "texto": "No da ninguna fuerza. Queda guardado.", "unidade": ""}
+  "poucos": {"nome": "Poco a poco", "texto": "Todo mejora un poco más, hasta el último cuadro.", "unidade": "{}% en todo"}
  }
 }

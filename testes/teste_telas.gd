@@ -173,7 +173,7 @@ func _vencer() -> void:
 	j._nova_run()
 	await _espere(0.5)
 	j._venceu_no(Vector2(960, 540))
-	await _ate(func() -> bool: return j.atelie.tela == Atelie.VITORIA, 15.0)
+	await _ate(func() -> bool: return j.atelie.tela in [Atelie.VITORIA, Atelie.FINAL], 15.0)
 
 func _carta() -> void:
 	j.prog.zerar()
@@ -325,23 +325,29 @@ func _parede() -> void:
 	await _tecla("ui_cancel")
 	_confere("a parede volta ao menu", m.visible)
 
+## O último nó cai e o final abre sozinho, sem placa nem carta de quadro antes; depois, o menu guarda o final.
 func _fim() -> void:
 	j.prog.quadro = j.prog.quadros.size() - 1
 	j._por_quadro()
+	var f: Final = j.atelie.final
+	f.automatico = true
 	await _vencer()
-	await _espere(2.0)
-	await _clique()
-	await _clique(CartaQuadro.BOTAO.get_center())
-	_confere("depois da última tela vem o fim", j.atelie.fim.visible)
-	await _espere(5.0)
-	await _clique(j.atelie.fim._bt_menu().get_center())
-	_confere("o fim volta ao menu", j.atelie.menu_inicial.visible)
+	_confere("depois do último nó vem o final", f.visible and not j.atelie.carta_quadro.visible)
+	await _passar_final()
+	await _espere(1.0)
+	j.atelie.creditos.seguir.emit()
+	var m: Menu = j.atelie.menu_inicial
+	_confere("os créditos voltam ao menu", m.visible)
+	_confere("terminado o jogo, o menu troca Continuar por Rever o final", m.lista.itens[0].id == "final" and m.lista.itens.any(func(x: Dictionary) -> bool: return x.id == "parede"))
 	await _espere(1.5)
 
 func _final() -> void:
+	j.atelie.menu_inicial._escolheu("final")
+	_confere("e o final abre de novo pelo menu", j.atelie.final.visible)
+	await _passar_final()
+
+func _passar_final() -> void:
 	var f: Final = j.atelie.final
-	f.automatico = true
-	j.atelie.abrir(Atelie.FINAL)
 	var vistas := {}
 	var chegou := await _ate(func() -> bool:
 		vistas[f.parte] = true

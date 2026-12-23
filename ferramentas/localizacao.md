@@ -14,7 +14,7 @@ O português é o original e só muda com Jota. As outras línguas contam a mesm
 - Frases de gente. Nada de frase de efeito, de poesia acrescentada nem de explicação que o português não dá.
 - Antes do final, nenhuma palavra pode sugerir que Clara morreu: evitar eufemismos ("what became of her", 走了, 离开了) e, no chinês, 多摆一副碗筷, costume ligado a parente falecido. Por isso é "um prato" (盘子).
 - O quadro 2 não diz se o bebê é menino ou menina.
-- A penúltima frase forte do final repete o nome do jogo em cada língua. Mudou o nome, mude a carta.
+- O nome do jogo é "Clara, Little by Little" em todas as línguas, menos em português (decisão de Jota). Não traduzir. A carta final diz "aos poucos" na língua de cada um.
 - Espanhol: um só, neutro. Evitar palavra que muda de país para país.
 - Chinês: simplificado. O português não diz qual irmã é a mais velha; o chinês obriga, e Clara é 姐姐. Na carta do quadro 4 o nome sai como 克拉拉（Clara）, para a letra C do berço fazer sentido.
 

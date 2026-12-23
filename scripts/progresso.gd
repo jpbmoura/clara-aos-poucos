@@ -91,6 +91,10 @@ func ficha() -> Dictionary:
 func atual() -> Dictionary:
 	return quadros[mini(quadro, quadros.size() - 1)]
 
+## O último quadro da história está pronto. Numa versão cortada, como a demo, acabou() não basta.
+func terminou() -> bool:
+	return acabou() and int(quadros[-1].quadro) == 10
+
 func acabou() -> bool:
 	return quadro >= quadros.size()
 
@@ -171,8 +175,6 @@ func pode(x: Dictionary) -> bool:
 func estado(x: Dictionary) -> String:
 	if niveis[x.id] > 0:
 		return "pode" if pode(x) else "tem"
-	if x.id == "fita":
-		return ""                  # só existe depois do último nó, para não entregar o final
 	if pode(x):
 		return "pode"
 	if aberto(x):
