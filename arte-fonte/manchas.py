@@ -17,8 +17,9 @@ T=dict(comum=(5.6,3,AZUL),borrao=(9.8,2,AZUL),farpa=(6.4,16,("#24304a","#7f9fc8"
  balanco=(7.4,3,("#0f2a1c","#2f7040","#7cc060","#dff5c4")),
  fila=(6.2,4,("#2b2a2e","#8d8672","#d9d1b4","#fffbe8")),
  roda=(7.4,5,("#3a1526","#a3466c","#e88fa8","#ffe0e8")),
- no_1=(23,1,NOITE),no_2=(23,1,NOITE),no_3=(23,1,NOITE),no_4=(17.4,2,NOITE),no_5=(21.5,3,NOITE),no_6=(20.6,1,NOITE),no_7=(21.5,3,NOITE))
-VEIO=dict(no_1="#e3ad3c",no_2="#e6dcc4",no_3="#3fc4b8",no_4="#e2958f",no_5="#8fc46a",no_6="#dba45a",no_7="#d0608a",roda="#ffe0e8",mestre="#c4a4ff",borrao="#4a7cc0")      # nos nós, a cor da tinta do quadro
+ trem=(7.4,3,("#3a2010","#9a5a2c","#d9a066","#ffe2b8")),
+ no_1=(23,1,NOITE),no_2=(23,1,NOITE),no_3=(23,1,NOITE),no_4=(17.4,2,NOITE),no_5=(21.5,3,NOITE),no_6=(20.6,1,NOITE),no_7=(21.5,3,NOITE),no_8=(21,1,NOITE))
+VEIO=dict(no_1="#e3ad3c",no_2="#e6dcc4",no_3="#3fc4b8",no_4="#e2958f",no_5="#8fc46a",no_6="#dba45a",no_7="#d0608a",no_8="#b4bcd4",trem="#3a2010",roda="#ffe0e8",mestre="#c4a4ff",borrao="#4a7cc0")      # nos nós, a cor da tinta do quadro
 PENDE=('balanco','no_5'); GIRA=dict(roda=3,no_7=3)      # variantes: girando para um lado, parada, para o outro; na roda, mais duas para quem perdeu o par
 def corpo(tipo,r,var,fase,yy,xx):
     """devolve máscara, distância ao centro (1 na borda) e o rascunho usado para os veios"""
@@ -48,16 +49,21 @@ def corpo(tipo,r,var,fase,yy,xx):
     if tipo in GIRA and var<GIRA[tipo]:                                          # redemoinho: braços curvos para trás do giro; parada, retos
         n=5 if tipo=='roda' else 7; am=.21 if tipo=='roda' else .13; gira=(1-var)*t/n          # as quatro fases fecham um braço de volta
         d=np.hypot(xx,yy)/(r*(1+am*np.cos(n*(a-gira-(var-1)*1.25*np.hypot(xx,yy)/r)+(.4*math.sin(t) if var==1 else 0))))
+    if tipo=='trem':                                                             # 0 locomotiva para a esquerda, 1 para a direita, 2 vagão
+        t2=.4*math.sin(t); u=xx if var!=1 else -xx; caixa=np.maximum(abs(u)/(r*1.22),abs(yy+t2*.5)/(r*.74))
+        if var==2: d=np.maximum(caixa,(abs(u)/(r*1.22)+abs(yy)/(r*.74))/1.72)
+        else: d=np.minimum(np.where(u<0,np.hypot(u/(r*1.42),(yy+r*.1)/(r*.72)),np.maximum(u/(r*1.1),abs(yy+r*.12)/(r*.98))),np.minimum(np.maximum(abs(u+r*.62)/1.9,np.where(yy<0,-yy/(r*1.3+t2),9)),np.maximum(abs(u+r*.95-yy*.12)/(r*.62),abs(yy-r*.52)/(r*.26))))
+        for q in(-.62,.62): d=np.minimum(d,np.hypot(u-q*r,yy-r*.78+t2*(1 if q<0 else -1)*.6)/(r*.36))      # rodas de tinta
     if tipo=='roda' and var>2: d=np.where((xx<0)==(var==3),np.hypot(xx,yy)/r,np.hypot(xx,yy)/r*1.55+.12*np.sin(yy*1.7+f[3]))      # sem par: metade comida
     m=d<=1
     if tipo=='fila' and var==2: m=(q<=.80)|(abs(q-k)<=.19); d=np.where(q<=.80,d,.9)
-    n=dict(no_1=3,no_2=6,no_3=3,no_4=3,no_5=4,no_6=5,balanco=2,fila=(0,1,0,3)[min(var,3)],roda=0 if var<3 else 2,no_7=0).get(tipo,max(1,int(r//5)))
+    n=dict(no_1=3,no_2=6,no_3=3,no_4=3,no_5=4,no_6=5,balanco=2,fila=(0,1,0,3)[min(var,3)],roda=0 if var<3 else 2,no_7=0,no_8=5,trem=0).get(tipo,max(1,int(r//5)))
     for i in range(n):                                                           # escorridos
         px=(-.72+1.44*(i+.5)/n)*r*.95+rs.uniform(-1,1) if n>2 else (0 if tipo=='fila' else rs.uniform(-.6,.6)*r)
         if tipo=='no_4' and -lado*px>r*.3: continue
         L=r*rs.uniform(*((1.15,1.5) if tipo=='no_2' else (.95,1.3)))+max(1,r*.07)*math.sin(t+i*1.7); lw=.8+r/17
         e=((abs(xx-px)<lw)&(yy>0)&(yy<L))|(np.hypot(xx-px,yy-L)<lw+.75); d=np.where(e&~m,.9,d); m|=e
-    for i in range(0 if tipo in('fila','roda') and var<3 else max(2,int(r//5))):                                            # respingos soltos
+    for i in range(0 if tipo=='trem' or tipo in('fila','roda') and var<3 else max(2,int(r//5))):                                            # respingos soltos
         b=rs.uniform(0,6.28); q=r*(rs.uniform(1.3,1.45)+.06*math.sin(t+i*2)); s=rs.uniform(.75,1.05+r/18)
         if tipo=='no_4' and -lado*math.cos(b)>.3: continue
         e=np.hypot(xx-q*math.cos(b),yy-q*math.sin(b))<s; d=np.where(e&~m,.9,d); m|=e
@@ -69,10 +75,12 @@ def veios(tipo,r,xx,yy,d,fase,var=0):
     if tipo=='no_3': return (np.abs((yy+2.2*np.sin(xx*.42+t))%9-4.5)<.7)&(d<.82)
     if tipo=='no_4': return (np.abs(np.hypot(xx,yy+r*.1)%6.2-3)<.6)&(d<.8)
     if tipo=='no_5': u=xx+(var-1)*.42*yy; return ((abs(abs(u)-r*.44)<.6)&(yy<r*.34)&(d<.84))|((abs(yy-r*.34)<1.2)&(abs(u)<r*.6))      # cordas e tábua
+    if tipo=='trem': return (abs(yy+r*.12)<1.6)&(abs(abs(xx)-r*.55)<1.6) if var==2 else (abs(yy+r*.35)<1.6)&(abs((xx if var==0 else -xx)-r*.55)<1.6)      # janelas
+    if tipo=='no_8': return (d<.9)&(np.maximum(abs(xx)/(r*.52),abs(yy)/(r*.60))<=1)&((np.maximum(abs(xx)/(r*.52),abs(yy)/(r*.60))>.86)|(abs(xx)<.9)|(abs(yy+r*.12)<.9))      # uma janela
     if tipo=='no_7': h=np.hypot(xx,yy); return (np.cos(3*(np.arctan2(yy,xx)-(var-1)*1.9*h/r)+t*.35)>.86)&(h>r*.2)&(d<.84)      # três voltas de vestido
     if tipo=='roda' and var<3: h=np.hypot(xx,yy); return (abs(h-r*.5)<.6)&(np.sin(np.arctan2(yy,xx)*2-(1-var)*t)>-.3)
     if tipo=='no_6': return ((abs(np.hypot(xx,yy)%6.4-3.2)<.75)&(d<.82))&(np.sin(np.arctan2(yy,xx)*6+t*.5)>-.6)                      # roda de giz
-    if tipo in VEIO and tipo!='roda': return (np.sin((xx*.55+yy*1.1)*9/r+1)>.92)&(d<.78)
+    if tipo in VEIO and tipo not in('roda','trem'): return (np.sin((xx*.55+yy*1.1)*9/r+1)>.92)&(d<.78)
     return np.zeros_like(d,bool)
 def folha(tipo):
     r,nv,c=T[tipo]; K=[FORA,BRANCO]+[h(x) for x in c]+[h(VEIO.get(tipo,c[2]))]; lado=int(math.ceil(r*(3.5 if r>4 and tipo not in('gota',) else 2.9)/2)*2)+4
