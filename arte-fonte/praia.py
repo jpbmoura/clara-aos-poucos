@@ -32,7 +32,7 @@ def castelo():
     for u,h,w in((-48,38,28),(0,62,34),(46,38,28)):
         X=x+u-w/2; Y=y-30-h; s+= [re(X,Y,w,h,'areia2'),re(X,Y,6,h,'luz'),re(X+w-9,Y,9,h,'areia3')]+[re(X-4+k*(w+8-9)/2,Y-10,9,11,('luz','areia2','areia3')[k]) for k in range(3)]+[re(X-4,Y-1,w+8,5,'areia2'),re(X+w/2-3,Y+14,6,10,'vinho')]
     s+= [el(x,y-6,11,16,'vinho'),re(x-11,y-6,22,12,'vinho'),ln(f'M{x} {y-102} L{x} {y-134}','ferr',4),poly(f'M{x+2} {y-134} L{x+28} {y-126} L{x+2} {y-116}Z','lar'),re(x-40,y-20,8,4,'areia3'),re(x+34,y-20,8,4,'terra')]
-    s+= [poly(f'M{x+92} {y-28} L{x+130} {y-28} L{x+124} {y+8} L{x+98} {y+8}Z','te'),poly(f'M{x+114} {y-28} L{x+130} {y-28} L{x+124} {y+8} L{x+112} {y+8}Z','te2'),el(x+111,y-28,19,5,'tp'),ln(f'M{x+93} {y-28} Q{x+111} {y-62} {x+129} {y-28}','cr2',4),re(x+95,y-16,33,5,'am')]
+    u,v=x+126,y+12; s+= [el(u+4,v,34,7,'areia3'),ln(f'M{u-29} {v-56} Q{u} {v-98} {u+29} {v-56}','cr2',5),poly(f'M{u-32} {v-56} L{u+32} {v-56} L{u+24} {v} L{u-24} {v}Z','te'),poly(f'M{u+16} {v-56} L{u+32} {v-56} L{u+24} {v} L{u+13} {v}Z','te2'),el(u,v-56,32,7,'tp'),re(u-32,v-52,64,4,'ceu1')]                # baldinho
     return s+[ln(f'M{x-122} {y-34} L{x-104} {y+2}','palha2',5),poly(f'M{x-112} {y-4} L{x-98} {y-10} L{x-88} {y+10} L{x-100} {y+14}Z','lar'),re(x-130,y-40,14,6,'palha2')]
 def pegadas():
     s=[]
@@ -40,7 +40,6 @@ def pegadas():
         x=1190+i*24; y=476+math.sin(i*.6)*10+(i%2)*13; s+= [el(x,y,7,3.8,'areia3'),re(x+7,y-3,4,4,'areia2')]
     for i in range(12):
         x=2010+i*25; y=470+math.sin(i*.5)*9+(i%2)*12; s+= [el(x,y,7,3.8,'areia3'),re(x-10,y-3,4,4,'areia2')]
-    for i in range(9): x=236+i*13; y=400+i*4+(i%2)*7; s.append(re(x,y,5,4,'areia3'))                 # patinhas do gato
     for x,y,c in((90,470,'terra'),(150,520,'cin'),(196,440,'cr2'),(590,480,'cin'),(1000,470,'cr2'),(1090,560,'cin'),(1420,470,'cin'),(1456,476,'terra'),(2080,520,'cin'),(2120,440,'terra'),(2230,500,'cin'),(2256,506,'cr3')): s+= [el(x+3,y+4,11,4,'areia3'),el(x,y,8,6,c),re(x-5,y-5,5,4,'cr')]   # seixos
     for x,y in((100,560),(2190,556)): s+= [ln(f'M{x} {y} L{x+15*math.cos(a):.0f} {y+11*math.sin(a):.0f}','terra',7) for a in [k*1.257-1.57 for k in range(5)]]+[el(x,y,6,5,'lar')]     # estrelas-do-mar
     return s
@@ -86,7 +85,10 @@ def barracas():
     s+= [el(354,300,17,17,'terra'),el(354,300,14,14,'cr'),el(354,300,7,7,'terra')]+[re(352+u-1,298+v-1,6,6,'lar') for u,v in((-12,0),(10,0),(0,-12),(0,10))]
     s+= [re(520,282,30,46,'te'),re(520,282,30,6,'cr'),re(520,300,30,6,'cr'),re(520,316,30,6,'cr'),re(544,282,6,46,'te2')]
     return s
-def gato(): return [el(216,356,24,16,'preto'),el(208,362,18,9,'ameixa'),el(238,332,14,13,'preto'),poly('M226 326 L227 306 L238 320Z','preto'),poly('M250 326 L249 306 L238 320Z','preto'),re(231,329,4.4,4.4,'am'),re(241,329,4.4,4.4,'am'),ln('M194 360 Q174 352 182 328','preto',7)]
+def letra():                                                      # pista: letra C no baldinho
+    u,v=596,532; return [ln(f'M{u+10} {v-38} Q{u-2} {v-46} {u-10} {v-36} L{u-10} {v-18} Q{u-2} {v-6} {u+10} {v-15}','cr',6)]
+def sapatos(): return [re(1012,556,4,4,'areia3')]                 # pista: os três pares são carimbados pixel a pixel
+PARES=[(['.ff...ff.','ffff.ffff','ffff.ffff','fllf.fllf','faaf.faaf','faaf.faaf','ffff.ffff','.aa...aa.'],251,131),(['.r...r.','rrr.rrr','rrr.rrr','rar.rar','rar.rar','rar.rar','.a...a.'],263,132),(['tt.tt','tt.tt','ww.ww','at.ta','tt.tt','ww.ww'],273,133)]
 def guardasol():
     s=[poly('M640 562 L1010 548 L1030 574 L700 602Z','areia3')]
     s+= [poly('M640 520 L930 500 L1000 566 L690 592Z','cr'),poly('M640 520 L712 515 L766 586 L690 592Z','te'),poly('M786 510 L858 505 L922 573 L844 579Z','te'),poly('M690 592 L1000 566 L1000 572 L692 599Z','te2')]
@@ -116,9 +118,8 @@ def beira():
     R=random.Random(3)
     for i in range(60): x=R.uniform(0,2290); y=R.choice([580,588,596]); s.append(re(round(x/4)*4,y,R.choice([12,20,32]),4,'luz' if 1560<x<1900 and R.random()<.7 else 'areia2'))
     return s
-def concha():
-    s=[el(1330,570,28,5,'palha2'),poly('M1330 570 L1300 548 Q1302 528 1316 530 Q1322 520 1330 526 Q1340 518 1346 530 Q1360 530 1360 548Z','cr'),poly('M1330 570 L1346 530 Q1360 530 1360 548Z','cr2')]
-    return s+[ln(f'M1330 564 L{x} {y}','ros',3.6) for x,y in((1312,540),(1330,534),(1348,540))]+[re(1322,564,16,6,'pes')]
+def pezinhos(): return [re(1200,560,4,4,'palha2')]                # pista: pegadas de criança, que passam por trás do pai e param no vão entre os dois
+PE=['.pp..p','ppppp.','.ppp.p']
 def gaivota(): return [ln('M1330 196 Q1348 176 1364 196 Q1380 176 1400 194','ameixa',6),ln('M1990 76 Q2002 64 2012 76 Q2022 64 2034 74','ameixa',5)]
 def pai():
     s=[el(8,4,76,11,'palha2'),poly('M-46 -230 L-50 -34 L-12 -34 L-4 -190 L8 -190 L20 -46 L58 -46 L46 -230Z','cr2'),poly('M10 -190 L20 -46 L58 -46 L46 -230 L26 -230Z','cr3'),ln('M-28 -216 L-32 -40','cr',5)]
@@ -152,16 +153,20 @@ def mar():
     for i in range(90): x=R.uniform(0,2290); s.append(re(round(x/4)*4,R.choice([588,592,596]),R.choice([4,8]),4,'cr'))         # espuma solta
     for x in range(0,2304,64): s.append(ln(f'M{x} {618+(x//64%3)*3} q16 -9 32 0 t32 0','ceu1',3.7))
     return s
-FU=[el(764,246,15,13,'ceu1'),ln('M753 238 L760 250','ferr',4)]
-C=[('céu',lambda:[]),('sol',sol),('nuvens',nuvens),('serra e vila',horizonte),('gaivotas',gaivota),('dunas',dunas),('farol',farol),('areia',graos),('pegadas e seixos',pegadas),('barracas',barracas),('pista: gato na sombra',gato),('guarda-sol e toalha',guardasol),('pista: furo no guarda-sol',lambda:FU),('castelo de areia',castelo),('caranguejo',caranguejo),('barco',barco),('beira da água',beira),('algas',algas),('pista: concha',concha),('Augusto',lambda:[g(1532,592,pai(),.86)]),('Inês',lambda:[g(1924,592,mae(),-.86,.86)]),('Clara com a fita',lambda:[g(1728,592,clara(),1.06)]),('mar',mar)]
-nomes=[n for n,_ in C]; so=('pista: gato na sombra','pista: furo no guarda-sol','pista: concha','Clara com a fita'); cor=dict(a='ameixa',w='cr',v='vinho',p='p3',r='ros',m='ameixa')
+C=[('céu',lambda:[]),('sol',sol),('nuvens',nuvens),('serra e vila',horizonte),('gaivotas',gaivota),('dunas',dunas),('farol',farol),('areia',graos),('pegadas e seixos',pegadas),('barracas',barracas),('guarda-sol e toalha',guardasol),('castelo de areia',castelo),('pista: letra no baldinho',letra),('caranguejo',caranguejo),('barco',barco),('beira da água',beira),('algas',algas),('pista: três pares de sapatos',sapatos),('pista: pegadas pequenas',pezinhos),('Augusto',lambda:[g(1532,592,pai(),.86)]),('Inês',lambda:[g(1924,592,mae(),-.86,.86)]),('Clara com a fita',lambda:[g(1728,592,clara(),1.06)]),('mar',mar)]
+nomes=[n for n,_ in C]; so=('pista: três pares de sapatos','pista: letra no baldinho','pista: pegadas pequenas','Clara com a fita'); cor=dict(a='ameixa',w='cr',v='vinho',p='p3',r='ros',m='ameixa',f='ferr',l='lar',t='te2')
 for i,dx in enumerate((0,W)):
     L=raster([f() for _,f in C],dx); y,x=np.mgrid[0:162,0:288]; X=x*4+dx
     ceu=degrade(np.clip(1-np.hypot((X-1728)*.55,(y*4-190)*1.1)/760,0,1)*4.4-.3,('ceu1','ceu1','ceu2','luz','am')); L[0]=ceu
     fr=L[nomes.index('dunas')]; som=np.clip((y*4-380)/190,0,1)*1.15
     onda=np.sin(y*1.05+np.sin(X*.0105)*2.6+np.sin(X*.027+y*.12)*1.3); som=som+(onda>.72)*.55-(onda<-.8)*.35+(.5-BAY[y%4,x%4])*.62   # marcas do vento na areia
     q=degrade(som,('luz','areia','areia2','areia2') if 0 else ('areia','areia2','areia3')); m=(fr==N().index('areia')); fr[m]=q[m]   # a areia escurece até a água
+    if i==0:
+        k=L[nomes.index('pista: três pares de sapatos')]; k[:]=-1
+        for m,u,v in PARES: carimbo(k,m,u,v,cor)
     if i==1:
+        k=L[nomes.index('pista: pegadas pequenas')]; k[:]=-1
+        for j in range(11): carimbo(k,PE[::-1] if j%2 else PE,10+j*11,141-j*2-(j%2)*5,dict(p='palha2'))
         p,z,c=L[nomes.index('Augusto')],L[nomes.index('Inês')],L[nomes.index('Clara com a fita')]
         ox=95; 
         for x0 in(90,98): carimbo(p,['aw','aa','aa'] if x0<95 else ['wa','aa','aa'],x0,47,cor)

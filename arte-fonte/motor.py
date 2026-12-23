@@ -25,6 +25,10 @@ def carimbo(L,linhas,x,y,cor,esp=False):
     for j,l in enumerate(linhas):
         for i,c in enumerate(l[::-1] if esp else l):
             if c!='.' and 0<=x+i<288: L[y+j,x+i]=N().index(cor[c])
+def urso(x=84,y=560):
+    """urso de pano sentado; está em O Berço e volta em O Quintal"""
+    s=[el(x,y+46,56,9,'vinho'),el(x-20,y-62,12,12,'palha2'),el(x+20,y-62,12,12,'palha2'),el(x-20,y-61,6,6,'pes'),el(x+20,y-61,6,6,'pes'),el(x-30,y+4,11,22,'palha2'),el(x+30,y+4,11,22,'palha2'),el(x,y+12,31,34,'palha'),el(x,y+16,18,22,'papel2'),el(x-24,y+38,16,12,'palha'),el(x+24,y+38,16,12,'palha'),el(x-24,y+39,8,6,'pes'),el(x+24,y+39,8,6,'pes')]
+    return s+[el(x,y-40,31,27,'palha'),el(x-8,y-48,16,10,'papel2'),el(x,y-30,14,10,'luz'),re(x-4,y-36,8,5,'ameixa'),re(x-2,y-31,4,6,'ameixa'),re(x-14,y-46,5,7,'ameixa'),re(x+10,y-46,5,7,'ameixa'),poly(f'M{x} {y-14} L{x-18} {y-22} L{x-18} {y-4}Z','te'),poly(f'M{x} {y-14} L{x+18} {y-22} L{x+18} {y-4}Z','te2'),re(x-3,y-17,6,8,'tp'),ln(f'M{x} {y-4} L{x} {y+34}','palha2',3.6)]
 def cobertura(parte,cx,cy,semente,no):
     """blocos com tinta azul: os mais perto do centro, com borda irregular"""
     if parte>=1: return np.ones((54,96),bool)

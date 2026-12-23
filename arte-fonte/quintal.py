@@ -128,9 +128,6 @@ def helena():
     s+= [re(-38,-70,77,12,'cr'),poly('M0 -64 L-28 -84 L-34 -58 L0 -58Z','cr'),poly('M0 -64 L28 -84 L34 -58 L0 -58Z','cr'),poly('M-4 -62 L-20 -20 L-8 -22 L2 -58Z','cr'),poly('M2 -62 L20 -22 L8 -22 L-2 -58Z','cr2'),el(0,-64,7,7,'cr3'),poly('M-30 -124 Q0 -110 30 -124 L24 -132 L-24 -132Z','cr')]
     s+= [re(-11,-142,22,18,'p3'),el(22,-172,23,30,'p1'),el(44,-166,5,5,'p1'),el(28,-156,8,5,'ros'),poly('M-42 -138 Q-54 -224 4 -226 Q46 -224 46 -190 Q32 -192 26 -180 Q26 -156 16 -138 Q-14 -126 -42 -138Z','ameixa'),poly('M-38 -142 Q-48 -196 -20 -216 Q-32 -176 -24 -136Z','preto'),poly('M2 -221 Q30 -220 40 -198 Q20 -204 2 -221Z','uva')]
     return s
-def boneca():                                                     # pista: boneca de pano na grama
-    s=[el(4,2,44,7,'gr3'),ln('M-10 -20 L-30 -4 M8 -20 L30 -6','cr',10),re(-29,-10,5,7,'ros'),re(22,-13,5,7,'ros'),el(-37,-3,8,6,'ameixa'),el(38,-5,8,6,'ameixa'),poly('M-12 -60 L12 -60 L26 -16 Q0 -8 -26 -16Z','te2'),poly('M4 -60 L12 -60 L26 -16 L12 -13Z','tp'),poly('M-10 -54 L10 -54 L14 -18 L-14 -18Z','cr'),ln('M-14 -54 L-30 -34 M14 -54 L30 -36','p1',9)]
-    return s+[el(0,-78,20,19,'p1'),poly('M-22 -76 Q-24 -102 0 -101 Q24 -102 22 -76 Q12 -90 0 -91 Q-12 -90 -22 -76Z','am'),ln('M-22 -78 L-29 -54 M22 -78 L29 -54','papel2',8),el(-10,-71,4,3,'ros'),el(10,-71,4,3,'ros')]
 # ---------- terceira tela
 AX,BX=3290,2304+520                                               # tronco e balanço
 def tronco():
@@ -195,11 +192,11 @@ def borboletas(): return [t for x,y,c in((1560,440,'am'),(1980,400,'pes'),(2560,
 HX,HY,KH=1690,622,1.22; CY=446                                    # Helena: posição e escala; altura do assento
 FX,FY=BX-2,CY-202                                                 # rosto de Clara
 C=[('céu',lambda:[]),('nuvens',nuvens),('sol, serra e vila',serra),('cerca',cerca),('grama',lambda:[poly(f'M0 412 Q400 398 900 410 Q1500 400 2100 410 Q2800 398 {T} 410 L{T} 660 L0 660Z','grama')]),('canteiro',canteiro),('casa',casa),('gato',gato),('varal',varal),('pista: dois vestidos no varal',vestidos),
- ('poço',poco),('carrinho de mão',carrinho),('capim e flores',graminha),('terreiro',terreiro),('toalha e louça de brinquedo',toalha),('Helena',lambda:[g(HX,HY,helena(),KH)]),('pista: boneca de pano',lambda:[g(1900,612,boneca(),1.0)]),
+ ('poço',poco),('carrinho de mão',carrinho),('capim e flores',graminha),('terreiro',terreiro),('toalha e louça de brinquedo',toalha),('Helena',lambda:[g(HX,HY,helena(),KH)]),('pista: urso do berço',lambda:[g(1904,614,urso(0,-46),.86)]),
  ('copa do fundo',lambda:copa(0)),('tronco e galho',tronco),('pista: duas marcas no tronco',marcas),('chão do balanço',chao_balanco),('balanço',balanco),('Clara no balanço',lambda:[g(BX,CY,clara())]),('Clara com a fita',lambda:[g(FX,FY,cabeca_clara(),1,1,-5)]),('copa da frente',lambda:copa(1)),('borboletas',borboletas)]
 nomes=[n for n,_ in C]; cor=dict(a='ameixa',w='cr',v='vinho',p='p3',r='ros',k='preto')
 NO=[34,14,18,35]
-SO=('pista: dois vestidos no varal','pista: boneca de pano','pista: duas marcas no tronco','Clara no balanço','Clara com a fita')
+SO=('pista: dois vestidos no varal','pista: urso do berço','pista: duas marcas no tronco','Clara no balanço','Clara com a fita')
 def luz(X,Y): return np.clip(1-np.hypot((X-SOL)*.62,(Y-214)*1.15)/560,0,1)*2.6+np.clip(1-np.hypot((X-BX)*.8,(Y-250)*1.1)/330,0,1)*1.7+np.clip(1-np.hypot((X-760)*.6,(Y-300))/420,0,1)*1.3
 def pinta(L,i):
     dx=i*W; y,x=np.mgrid[0:162,0:288]; X=x*4+dx; Y=y*4; lz=luz(X,Y); b=BAY[y%4,x%4]
@@ -212,7 +209,7 @@ def pinta(L,i):
 def rostos(L,dx):
     if dx==W:
         c=L[nomes.index('Helena')]; hx,hy=int(HX-dx+30*KH)//4,int(HY-172*KH)//4; carimbo(c,['a','a','a'],hx+1,hy-1,cor); carimbo(c,['vv'],hx,hy-4,cor)
-        c=L[nomes.index('pista: boneca de pano')]; bx,by=(1900-dx)//4,(612-79)//4; carimbo(c,['a...a'],bx-3,by,cor); carimbo(c,['vvv'],bx-2,by+3,cor)
+        c=L[nomes.index('pista: urso do berço')]; u=(1904-dx)//4; carimbo(c,['a','a'],u-3,133,cor); carimbo(c,['a','a'],u+3,133,cor)
     if dx==2*W:
         c=L[nomes.index('Clara com a fita')]; cx,cy=(FX-dx)//4,FY//4
         carimbo(c,['.aa.','a..a'],cx-7,cy-1,cor); carimbo(c,['.aa.','a..a'],cx+3,cy-2,cor); carimbo(c,['vvv'],cx-6,cy-3,cor); carimbo(c,['vvv'],cx+3,cy-4,cor); carimbo(c,['pp'],cx-1,cy+2,cor); carimbo(c,['.vv.','vwwv','vrrv','.vv.'],cx-2,cy+4,cor)

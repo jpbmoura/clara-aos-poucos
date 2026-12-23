@@ -12,7 +12,7 @@ def quarto():
     for i,x in enumerate(range(20,1152,64)):                      # papel de parede: listras com filete e ramos floridos
         s+= [re(x,0,20,430,'papel2'),re(x-4,0,4,430,'am' if x<700 else 'papel')]
         for j,y in enumerate(range(30-(i%2)*44,424,88)):
-            if not(700<x+42<790 and y<150) and not(560<x+42<700 and 110<y<200): s+= ramo(x+42,y,1 if (i+j)%2 else -1)      # nada atrás do coração do móbile, que é pista
+            if not(700<x+42<790 and y<150) and not(560<x+42<700 and 110<y<200): s+= ramo(x+42,y,1 if (i+j)%2 else -1)      # nada atrás da nota do móbile, que é pista
     s+= [re(0,0,1152,20,'lar'),re(0,0,1152,8,'terra'),re(0,8,1152,4,'pes'),re(0,20,1152,4,'ferr')]+[re(x,12,8,4,'ferr') for x in range(4,1152,20)]
     s+=retrato()
     s+= [re(0,416,1152,20,'lar'),re(0,416,1152,4,'pes'),re(0,428,1152,4,'ferr'),re(0,436,1152,44,'terra'),re(0,436,1152,4,'vinho')]
@@ -41,10 +41,6 @@ def janela():
     s+= [re(262,352,30,32,'ferr'),re(262,352,6,32,'terra'),re(258,348,38,9,'terra'),re(266,364,22,4,'am')]+[ln(f'M277 348 Q{277+a} 320 {277+b} {c}','gr3',6) for a,b,c in((-6,-22,312),(0,0,296),(8,22,314))]+[el(264,334,8,4.4,'gr2'),el(290,330,8,4.4,'gr2'),el(255,308,9,9,'pes'),el(277,292,10,10,'cr'),el(300,310,9,9,'pes'),el(277,292,4,4,'am'),el(255,308,3,3,'cr'),el(300,310,3,3,'cr')]
     s+= [re(100,364,46,20,'uva'),re(100,364,46,4,'cr2'),re(96,352,42,12,'te2'),re(96,352,42,4,'te'),re(132,356,6,4,'cr')]      # livros no peitoril
     return s
-def urso():
-    """urso de pano sentado perto da janela"""
-    x,y=84,560; s=[el(x,y+46,56,9,'vinho'),el(x-20,y-62,12,12,'palha2'),el(x+20,y-62,12,12,'palha2'),el(x-20,y-61,6,6,'pes'),el(x+20,y-61,6,6,'pes'),el(x-30,y+4,11,22,'palha2'),el(x+30,y+4,11,22,'palha2'),el(x,y+12,31,34,'palha'),el(x,y+16,18,22,'papel2'),el(x-24,y+38,16,12,'palha'),el(x+24,y+38,16,12,'palha'),el(x-24,y+39,8,6,'pes'),el(x+24,y+39,8,6,'pes')]
-    return s+[el(x,y-40,31,27,'palha'),el(x-8,y-48,16,10,'papel2'),el(x,y-30,14,10,'luz'),re(x-4,y-36,8,5,'ameixa'),re(x-2,y-31,4,6,'ameixa'),re(x-14,y-46,5,7,'ameixa'),re(x+10,y-46,5,7,'ameixa'),poly(f'M{x} {y-14} L{x-18} {y-22} L{x-18} {y-4}Z','te'),poly(f'M{x} {y-14} L{x+18} {y-22} L{x+18} {y-4}Z','te2'),re(x-3,y-17,6,8,'tp'),ln(f'M{x} {y-4} L{x} {y+34}','palha2',3.6)]
 def tapete():
     s=[ln(f'M{620+332*math.cos(a):.0f} {586+50*math.sin(a):.0f} L{620+350*math.cos(a):.0f} {588+58*math.sin(a):.0f}','cr3',4) for a in [k/64*6.283 for k in range(64)]]      # franja
     s+= [el(620,590,336,50,'vinho'),el(620,584,332,50,'tp'),el(620,582,318,46,'am'),el(620,582,310,44,'vinho'),el(620,582,290,39,'te2'),el(620,582,236,30,'am'),el(620,582,229,28,'tp')]
@@ -69,7 +65,8 @@ def mobile():
     s+= [poly('M480 96 Q492 78 510 88 L528 82 L520 100 Q504 112 480 96Z','te'),poly('M496 92 L506 74 L514 92Z','te2'),re(486,91,4,4,'ameixa')]
     s+= ['<path d="M590 74 Q564 78 566 94 Q570 112 592 110 Q578 100 578 90 Q578 80 590 74Z" fill="%s"/>'%P['cr'],ln('M584 44 L584 78','vinho',3.6),poly('M668 72 L674 86 L688 88 L678 97 L681 112 L668 104 L655 112 L658 97 L648 88 L662 86Z','cr')]
     return s
-def enfeite(): return [coracao(746,100,.95,'lar'),coracao(742,97,.35,'pes')]        # pista
+def nota():                                                       # pista: colcheia pendurada
+    x,y=746,84; return [ln(f'M{x+4} {y-4} L{x+4} {y+34}','tpp',5),poly(f'M{x+2} {y-6} Q{x+8} {y+8} {x+22} {y+12} Q{x+26} {y+20} {x+18} {y+28} Q{x+18} {y+16} {x+2} {y+12}Z','tpp'),el(x-5,y+34,12,9,'tpp'),re(x-11,y+29,5,4,'te2')]
 def berco():
     F='palha'; s=[]
     s+= [poly('M420 236 L826 236 L842 330 L404 330Z','ameixa'),poly('M428 250 L820 250 L830 330 L416 330Z','cr3'),poly('M428 262 L820 262 L832 330 L414 330Z','cr2')]
@@ -112,7 +109,9 @@ def frente():
     s+= [ln('M392 240 Q398 280 392 322','palha2',4),ln('M396 356 Q390 430 396 490','palha2',4),ln('M842 286 Q848 330 842 362','palha2',4),ln('M844 396 Q838 450 844 500','palha2',4)]
     s+= [poly('M330 566 Q620 640 916 566 L926 584 Q620 668 320 584Z','ameixa'),poly('M330 566 Q620 640 916 566 L920 573 Q620 650 326 573Z','uva'),re(376,552,54,20,'vinho'),re(818,552,56,20,'vinho')]
     return s
-def talha(): return [coracao(622,434,1.75,'palha2'),coracao(624,438,1.45,'vinho'),coracao(624,440,1.2,'lar')]      # pista
+def talha():                                                      # pista: letra C cavada na madeira, com serifa
+    x,y=622,438; c=lambda d,k,w:ln(f'M{x+22+d} {y-20+d} Q{x+10+d} {y-34+d} {x-4+d} {y-33+d} Q{x-28+d} {y-30+d} {x-28+d} {y+d} Q{x-28+d} {y+31+d} {x-3+d} {y+33+d} Q{x+12+d} {y+33+d} {x+24+d} {y+19+d}',k,w)
+    return [c(4,'papel2',13),c(0,'ferr',14),c(-2,'vinho',8),re(x+16,y-36,8,22,'vinho')]
 def brinquedos():
     s=[el(1004,612,74,9,'vinho'),ln('M948 600 Q1004 624 1062 598','ferr',9)]                                      # cavalinho
     s+= [ln('M972 560 L966 604 M1034 560 L1042 602','cr2',11),poly('M960 520 Q1000 508 1036 520 Q1052 540 1040 566 L966 566 Q950 544 960 520Z','cr'),poly('M960 548 Q1000 560 1046 544 Q1048 558 1040 566 L966 566 Q958 560 960 548Z','cr3')]
@@ -122,7 +121,7 @@ def brinquedos():
     return s
 def luzchao(): return [poly('M150 490 L238 486 L340 556 L236 562Z','lar'),poly('M250 485 L338 482 L446 550 L354 555Z','lar'),poly('M166 496 L230 492 L262 514 L192 518Z','pes'),poly('M262 491 L326 488 L362 510 L298 513Z','pes'),ln('M196 520 L400 512','terra',4)]
 NO=[35,9,34,17]
-C=[('quarto',quarto),('janela',janela),('luz no chão',luzchao),('urso',urso),('tapete',tapete),('cavalete',cavalete),('pista: pintura começada',esboco),('móbile',mobile),('pista: enfeite do móbile',enfeite),('brinquedos',brinquedos),('berço por dentro',berco),('bebê com a fita',bebe),('berço',frente),('mãozinhas na grade',maozinhas),('pista: coração entalhado',talha)]
+C=[('quarto',quarto),('janela',janela),('luz no chão',luzchao),('urso',urso),('tapete',tapete),('cavalete',cavalete),('pista: pintura começada',esboco),('móbile',mobile),('pista: nota no móbile',nota),('brinquedos',brinquedos),('berço por dentro',berco),('bebê com a fita',bebe),('berço',frente),('mãozinhas na grade',maozinhas),('pista: letra C entalhada',talha)]
 L=raster([f() for _,f in C]); y,x=np.mgrid[0:162,0:288]
 g=np.clip(1-np.hypot((x*4-190)*.62,y*4-230)/640,0,1)*2.7+.35; base=degrade(g,('lar','papel2','papel','am'))
 L[0]=np.where(L[0]<0,base,L[0])
@@ -139,5 +138,5 @@ b=L[n0.index('bebê com a fita')]; cor=dict(a='ameixa',w='cr',v='vinho',p='p3',r
 olho=['.aa.','aaaa','awwa','aawa','.aa.'] if 0 else ['.aaa','aaaa','awwa','awaa','.aa.']
 carimbo(b,['.aa.','awwa','awaa','aaaa','.aa.'],cx-9,cy-1,cor); carimbo(b,['.aa.','awwa','awaa','aaaa','.aa.'],cx+5,cy-1,cor)
 carimbo(b,['vvv'],cx-8,cy-5,cor); carimbo(b,['vvv'],cx+5,cy-5,cor); carimbo(b,['pp'],cx-1,cy+4,cor); carimbo(b,['v....v','.vrrv.','..vv..'],cx-3,cy+7,cor)
-exporta('berco',1918,[n for n,_ in C],L,('bebê com a fita','mãozinhas na grade','pista: pintura começada','pista: enfeite do móbile','pista: coração entalhado'),NO,.7,(50,25),4)
+exporta('berco',1918,[n for n,_ in C],L,('bebê com a fita','mãozinhas na grade','pista: pintura começada','pista: nota no móbile','pista: letra C entalhada'),NO,.7,(50,25),4)
 ver(['berco'])

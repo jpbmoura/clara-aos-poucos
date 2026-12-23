@@ -157,13 +157,16 @@ def clara():
 def cabeca_clara():
     return [el(0,2,48,38,'p1'),poly('M-54 -8 Q-64 40 -48 52 Q-38 60 -22 54 L22 54 Q38 60 48 52 Q64 40 54 -8Z','ferr'),poly('M-47 -20 Q-48 28 -24 42 Q0 54 24 42 Q48 28 47 -20 Q0 -46 -47 -20Z','p1'),poly('M-42 -14 Q-46 28 -24 42 Q-14 48 -4 48 Q-30 26 -30 -24Z','p2'),poly('M-53 8 Q-60 -54 0 -58 Q60 -54 53 8 Q44 -14 38 -24 Q0 -32 -38 -24 Q-44 -14 -53 8Z','ferr'),poly('M-42 -24 Q-34 -50 0 -54 Q-22 -40 -24 -26Z','terra'),el(-24,16,9,6,'ros'),el(30,15,9,6,'ros'),laco(26,-50,.98,12)]
 def mao_clara(): return [el(68,-205,11,9,'p1'),ln('M62 -202 L74 -200','p3',3.4)]
-def sapatinho():                                                  # pista: um sapatinho no chão
-    x,y=900,618; return [el(x+2,y+7,30,5,'vinho'),poly(f'M{x-24} {y+5} Q{x-28} {y-14} {x-14} {y-18} L{x} {y-17} Q{x+2} {y-8} {x+16} {y-7} Q{x+28} {y-4} {x+26} {y+5}Z','cr'),poly(f'M{x-24} {y+1} L{x+27} {y+1} L{x+26} {y+6} L{x-24} {y+6}Z','cr3'),re(x-14,y-18,14,5,'uva'),el(x+4,y-13,7,5,'ceu1'),re(x+2,y-15,4,4,'cr')]
+def desenho():                                                    # pista: folha com o desenho de uma criança: sol, casa e gente de risquinho
+    x,y=846,600; q=lambda u,v:f'{x+u-v*.35:.0f} {y+v:.0f}'
+    s=[poly(f'M{q(4,46)} L{q(116,46)} L{q(112,40)} L{q(0,40)}Z','vinho'),poly(f'M{q(4,0)} L{q(108,0)} L{q(116,42)} L{q(2,42)}Z','cr'),poly(f'M{q(96,0)} L{q(108,0)} L{q(116,42)} L{q(104,42)}Z','cr2')]
+    return s
+RISCOS=['yy......o.........','yy.pp..ooo...hh...','...pp.ooooo..pp...','..uuuu.o.o..tttt..','...uu..ooo...tt...','..uuuu.o.o..tttt..','..p..p.o.o..p..p..','gggggggggggggggggg']
 KC,YC=(1.0,1.27),252                                            # Clara: escala do corpo e altura do rosto
 X=dict(padre=404,pia=606,madrinha=792,padrinho=1010,clara=1514,mae=1690,pai=1914)
 F=lambda n,s,k=K,ky=None:(lambda:[g(X[n],CHAO,s(),k,ky)])
 C=[('parede',lambda:[]),('arcos, vitrais e santos',paredes),('azulejos',azulejos),('piso',lambda:[re(0,504,2304,144,'ferr')]),('bancos e tias',bancos),('mesa do altar',altar),('pista: duas velas acesas',velas),('copos-de-leite',lambda:flores(1170)+flores(1360)+flores(268)),
- ('padre',F('padre',padre)),('pia batismal',F('pia',pia,1)),('braço do padre',F('padre',braco_padre)),('madrinha',F('madrinha',madrinha)),('padrinho',F('padrinho',lambda:braco('ferr','vinho',1)+homem('ferr','vinho','terra','cin2','cin','te2')+braco('ferr','vinho',-1),.94,K)),('pista: sapatinho no chão',sapatinho),
+ ('padre',F('padre',padre)),('pia batismal',F('pia',pia,1)),('braço do padre',F('padre',braco_padre)),('madrinha',F('madrinha',madrinha)),('padrinho',F('padrinho',lambda:braco('ferr','vinho',1)+homem('ferr','vinho','terra','cin2','cin','te2')+braco('ferr','vinho',-1),.94,K)),('pista: desenho de criança',desenho),
  ('Augusto',F('pai',lambda:braco('ameixa','preto',1)+homem('ameixa','preto','uva','ameixa','uva','te2')+braco('ameixa','preto',-1),.94,K)),('Inês',F('mae',mae)),('Clara com a fita',lambda:[g(X['clara'],CHAO,clara(),*KC),g(X['clara'],CHAO-YC,cabeca_clara(),.7)]),('ombros de Inês',F('mae',ombros_mae)),('Helena bebê',F('mae',bebe)),('braços de Inês',F('mae',bracos_mae)),('bracinho de Helena',F('mae',bracinho)),('pista: tinta na manga',F('mae',tinta)),('mão de Clara',lambda:[g(X['clara'],CHAO,mao_clara(),*KC)])]
 nomes=[n for n,_ in C]; cor=dict(a='ameixa',w='cr',v='vinho',p='p3',r='ros',c='cin2',f='ferr')
 NO=[22,21,17,32]
@@ -196,9 +199,10 @@ if __name__=='__main__':
         gp=np.where(xad==1,2.25,.85)+lz*.8+tz+(.5-BAY[y%4,x%4])*.55; ch=degrade(gp,('vinho','ferr','terra','lar','pes')); L[3]=np.where(L[3]>=0,ch,L[3])
         for n,t in(('padre','padre'),('madrinha','mulher'),('padrinho','grisalho')): face(L[nomes.index(n)],X[n],t,dx)
         face(L[nomes.index('Inês')],X['mae'],'mulher',dx); face(L[nomes.index('Augusto')],X['pai'],'homem',dx)
+        if not i: carimbo(L[nomes.index('pista: desenho de criança')],RISCOS,213,150,dict(y='am',o='terra',t='te2',u='uva',g='gr2',p='p2',h='ameixa'))
         if i:
             c=L[nomes.index('Clara com a fita')]; cx=(X['clara']-dx)//4; cy=(CHAO-YC)//4
             carimbo(c,['wa','aa','aa'],cx-4,cy,cor); carimbo(c,['wa','aa','aa'],cx+4,cy,cor); carimbo(c,['vv'],cx-4,cy-2,cor); carimbo(c,['vv'],cx+4,cy-2,cor); carimbo(c,['p'],cx+1,cy+3,cor); carimbo(c,['v..v','.vv.'],cx-1,cy+5,cor)
             b=L[nomes.index('Helena bebê')]; bx=(X['mae']-dx-int(36*K))//4; by=(CHAO-int(312*K))//4; carimbo(b,['wa','aa'],bx-4,by-1,cor); carimbo(b,['wa','aa'],bx+3,by-1,cor); carimbo(b,['v..v','.vv.'],bx-1,by+2,cor)
-        so=('pista: duas velas acesas','pista: sapatinho no chão','pista: tinta na manga','Clara com a fita','mão de Clara')
+        so=('pista: duas velas acesas','pista: desenho de criança','pista: tinta na manga','Clara com a fita','mão de Clara')
         exporta(f'batizado{i+1}',1922,nomes,L,so,NO if i else None)

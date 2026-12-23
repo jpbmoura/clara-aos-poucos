@@ -18,7 +18,7 @@
 			"carta": "Um pincel! Procurei outra explicação, mas é um pincel mesmo, e no dia do casamento. Minha mãe passava as tardes lá em cima e dizia que ia costurar. Agora que penso nisso, nunca vi descer de lá nem uma barra de saia. Então foi ela quem pintou, e eu com esses quadros há quase cinquenta anos sem saber.",
 			"pistas": [
 				{
-					"nome": "A mão no braço dele",
+					"nome": "Os dedos dela sujos de tinta",
 					"area": [
 						42,
 						45,
@@ -36,12 +36,12 @@
 					]
 				},
 				{
-					"nome": "Uma flor na lapela",
+					"nome": "O mesmo azul na lapela dele",
 					"area": [
 						31,
-						34,
-						5,
-						5
+						33,
+						4,
+						8
 					]
 				}
 			],
@@ -79,12 +79,12 @@
 			"carta": "Esse berço eu conheço, dormi nele até não caber mais. Só que a plaquinha diz 1918, e eu sou de 1922. Fiz a conta duas vezes, nos dedos, para não passar vergonha com você. De quem é esse bebê?",
 			"pistas": [
 				{
-					"nome": "Um coração entalhado",
+					"nome": "Uma letra C entalhada no berço",
 					"area": [
 						48,
 						33,
-						8,
-						6
+						7,
+						7
 					]
 				},
 				{
@@ -97,11 +97,11 @@
 					]
 				},
 				{
-					"nome": "Enfeites no móbile",
+					"nome": "Uma nota musical no móbile",
 					"area": [
 						60,
 						6,
-						4,
+						5,
 						5
 					]
 				}
@@ -151,21 +151,21 @@
 			"carta_metade": "",
 			"pistas": [
 				{
-					"nome": "Um furo no guarda-sol",
+					"nome": "Três pares de sapatos, um pequeno",
 					"area": [
-						62,
-						19,
-						3,
-						3
+						83,
+						43,
+						10,
+						4
 					]
 				},
 				{
-					"nome": "Um gato na sombra",
+					"nome": "A letra C no baldinho",
 					"area": [
-						15,
-						25,
+						47,
+						39,
 						6,
-						6
+						7
 					]
 				}
 			],
@@ -209,12 +209,12 @@
 			"carta_metade": "Passei o dia cantarolando uma coisa que nem sei de onde tirei. A vizinha perguntou se era da novela.",
 			"pistas": [
 				{
-					"nome": "Uma concha",
+					"nome": "Pegadas pequenas na areia",
 					"area": [
-						12,
-						43,
-						5,
-						5
+						3,
+						38,
+						38,
+						10
 					]
 				}
 			],
@@ -280,12 +280,12 @@
 					]
 				},
 				{
-					"nome": "Um sapatinho no chão",
+					"nome": "Um desenho de criança no chão",
 					"area": [
-						72,
+						69,
 						50,
-						6,
-						3
+						11,
+						4
 					]
 				}
 			]
@@ -424,11 +424,11 @@
 			],
 			"pistas": [
 				{
-					"nome": "Uma boneca de pano",
+					"nome": "O urso que estava no berço",
 					"area": [
 						58,
 						42,
-						9,
+						8,
 						10
 					]
 				}

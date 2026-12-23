@@ -151,11 +151,12 @@ def noiva():
     return s
 def dedos():
     return [poly('M766 480 L754 512 Q734 520 720 508 Q710 496 716 480 Q724 464 744 464 Q758 466 766 480Z','p1'),poly('M754 512 Q734 520 720 508 Q712 500 713 490 Q726 504 757 503Z','p2'),ln('M718 482 L736 485 M716 493 L734 496 M722 504 L736 507','p3',3.6),ln('M746 468 L734 474','p2',5)]
-def flor():
-    s=[]
-    for j in range(5): s.append(el(396+9*math.cos(j*1.257),432+9*math.sin(j*1.257),7,7,'cr'))
-    s+= [el(396,432,5,5,'am'),ln('M398 444 L406 468','te2',5),giro(410,458,9,5,'te2',-30)]
-    return s
+def lapela():
+    """pista: respingos do mesmo azul que cobre os quadros"""
+    s=[el(396,428,12,11,'anil'),el(405,436,7,6,'anil'),el(388,446,5,5,'anil'),el(412,452,5,5,'anil'),el(380,418,4,4,'anil'),el(410,412,4,4,'anil'),el(398,480,4,5,'anil'),ln('M395 430 L395 466','anil',7),el(395,467,5,6,'anil'),ln('M406 436 L406 456','anil',4.5)]
+    return s+[el(393,424,5,4,'anil2'),re(392,440,4,12,'anil2')]
+def dedos_sujos(): return [re(520,552,4,4,'te')]                  # pista: carimbada pixel a pixel, da cor da tinta do vestido
+SUJO=['...tt....','..ttt....','.tt...t..','ttt..tt..','..ttt....','tt.......','.ttT..t..','..T......']
 def mao():
     s=[]
     s+= [poly('M622 408 Q592 440 590 500 Q584 536 558 546 L566 574 Q624 566 640 508Z','cr2'),poly('M618 416 Q606 440 606 500 Q600 540 562 556 L566 574 Q624 566 640 508Z','cr'),ln('M600 470 Q600 510 588 532','cr3',4),re(550,544,14,30,'am'),re(550,544,4,30,'lar')]
@@ -173,7 +174,7 @@ def tinta():
     s=[]
     for x,y,a,b in((688,582,11,8),(698,588,8,6),(712,606,5,4),(738,556,8,5),(664,558,5,5),(724,628,6,4),(680,628,6,4)): s.append(el(x,y,a,b,'te'))
     return s+[ln('M686 588 L686 612','te',4.5),el(686,612,4,5,'te'),ln('M680 580 L688 578','ceu1',4),ln('M740 560 L740 568','te',4)]
-CAM=[('vitral e colunas',fundo),('convidados',convidados),('arco de flores',arco),('véu',veu),('noivo',noivo),('noiva',noiva),('pista: flor na lapela',flor),('pista: mão no braço dele',mao),('pista: tinta no vestido',tinta),('pincel',pincel)]
+CAM=[('vitral e colunas',fundo),('convidados',convidados),('arco de flores',arco),('véu',veu),('noivo',noivo),('noiva',noiva),('pista: azul na lapela dele',lapela),('mão de Inês',mao),('pista: dedos sujos de tinta',dedos_sujos),('pista: tinta no vestido',tinta),('pincel',pincel)]
 def camadas():
     svg=f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H*len(CAM)}" shape-rendering="crispEdges">'+''.join(f'<svg x="0" y="{i*H}" width="{W}" height="{H}">{"".join(f())}</svg>' for i,(_,f) in enumerate(CAM))+'</svg>'
     (OUT/'c.html').write_text('<body style="margin:0;background:transparent">'+svg)
@@ -220,5 +221,6 @@ def junta(L,sem=()):
 NO=[57,25,12,21]
 if __name__=="__main__":
     import motor
-    CAM.append(('só no azul: braço solto',braco_azul)); L=camadas(); rostos(L); extra=L.pop(); CAM.pop(); n=[c[0] for c in CAM]; i=n.index('pista: mão no braço dele')
-    motor.exporta('casamento',1916,n,L,('pincel','pista: flor na lapela','pista: tinta no vestido'),NO,.5,(50,27),3,trocas={n[i]:extra})
+    P.update(anil='#4d80ad',anil2='#86b0d4')                 # o azul do pai, no tom em que cobre os quadros
+    CAM.append(('só no azul: braço solto',braco_azul)); L=camadas(); rostos(L); d,m=[L[[c[0] for c in CAM].index(k)] for k in('pista: dedos sujos de tinta','mão de Inês')]; d[:]=-1; motor.carimbo(d,SUJO,126,136,dict(t='te',T='te2')); d[m<0]=-1; extra=L.pop(); CAM.pop(); n=[c[0] for c in CAM]; i=n.index('mão de Inês')
+    motor.exporta('casamento',1916,n,L,('pincel','pista: azul na lapela dele','pista: dedos sujos de tinta','pista: tinta no vestido'),NO,.5,(50,27),3,trocas={n[i]:extra})
