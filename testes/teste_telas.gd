@@ -43,6 +43,7 @@ func _init() -> void:
 	await process_frame
 	j.prog.grava = false
 	Opcoes.grava = false
+	Opcoes.apresentadas = false
 	j.musica.simula = true
 	j.prog.zerar()
 	j._por_quadro()
@@ -81,7 +82,17 @@ func _abertura() -> void:
 	await _espere(0.5)
 	await _tecla("ui_accept")
 	var a: Abertura = j.atelie.abertura
-	_confere("Começar abre a abertura", a.visible)
+	var bv: BoasVindas = j.atelie.boas_vindas
+	_confere("na primeira vez, antes da carta vêm volume e modo suave", bv.visible and not a.visible)
+	await _ate(bv.lista.pronta)
+	await _espere(1.0)
+	await _tecla("ui_left")
+	_confere("o volume muda música e efeitos juntos", Opcoes.musica == Opcoes.efeitos and Opcoes.musica == 7)
+	await _tecla("ui_right")
+	await _tecla("ui_up")
+	await _espere(0.5)
+	await _tecla("ui_accept")
+	_confere("depois vem a abertura", a.visible)
 	await _espere(6.4 if _devagar else 0.5)
 	if not _devagar:
 		await _clique()                # pula o letreiro
@@ -102,7 +113,7 @@ func _abertura() -> void:
 func _chegar() -> void:
 	var c: Chegada = j.atelie.chegada
 	if _devagar:
-		await _ate(c._regra.pronto)
+		await _ate(c.pronta)
 		await _espere(1.5)
 	else:
 		await _clique()
@@ -220,7 +231,18 @@ func _bancada() -> void:
 	await _botao_controle(JOY_BUTTON_DPAD_LEFT)
 	await _espere(1.0)
 	await _botao_controle(JOY_BUTTON_START)
-	_confere("Start começa a run", j.fase == j.RUN)
+	_confere("Start na bancada abre as opções", m.visible and m._pagina == "opcoes" and m.lista.itens.any(func(x: Dictionary) -> bool: return x.id == "vibracao"))
+	await _espere(1.0)
+	await _botao_controle(JOY_BUTTON_B)
+	_confere("B volta das opções", m._pagina == "inicio")
+	await _ate(m.lista.pronta)
+	await _botao_controle(JOY_BUTTON_A)
+	_confere("A continua o jogo", j.atelie.tela == Atelie.LOJA)
+	await _espere(1.0)
+	await _botao_controle(JOY_BUTTON_Y)
+	_confere("Y começa a run", j.fase == j.RUN)
+	await _botao_controle(JOY_BUTTON_B)
+	_confere("B não faz nada na run", not paused)
 	await _espere(1.0)
 	var onde := Vector2(300, 300)
 	j._pos = onde

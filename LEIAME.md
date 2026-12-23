@@ -18,7 +18,7 @@ Jogo incremental em Godot 4.8. Por enquanto, quadros 1 a 6. Regras de trabalho e
 - Teclas no menu, só no editor, sem gravar progresso: 3 a 6 vão a A Praia, O Batizado, O Quintal e A Escola, com a árvore típica (`atalho`, `atalhos`); 9 abre o final.
 - Telas fora da run: `scripts/telas/`, uma por arquivo, todas filhas de `Tela`. `atelie.gd` abre e fecha. Peças comuns: `letreiro.gd` (título que se limpa bloco a bloco), `escrita.gd` (texto letra a letra), `papel.gd` (carta), `plaqueta.gd` (nome e ano), `quadro.gd` (moldura e quadro como o jogador o deixou), `lista.gd` (opções por mouse, setas ou controle).
 - Nas telas, um clique termina a animação e o seguinte avança. Tamanho mínimo de letra: 34 (exigência do Steam Deck).
-- Controle fora da run: `scripts/telas/direcional.gd` liga os botões às ações `ui_*` e transforma a alavanca em passos. Na árvore, direcional ou setas andam pelos potes, A (ou Enter) compra, Start (ou espaço) começa a run, LB e RB mudam o zoom. `Direcional.no_controle` diz se o último movimento foi do controle. Nunca testado num controle de verdade.
+- Controle fora da run: `scripts/telas/direcional.gd` liga os botões às ações `ui_*` e transforma a alavanca em passos. Na árvore, a tabela de botões é a do GDD: direcional ou setas andam pelos potes, a alavanca leva o cursor, A (ou Enter) compra, Y (ou espaço) começa a run, B volta, Start abre as opções, LB e RB mudam o zoom e a alavanca direita arrasta a árvore. Na run, só as alavancas e Start valem. `Direcional.no_controle` diz se o último movimento foi do controle. Nunca testado num controle de verdade.
 - Opções: `scripts/telas/opcoes.gd`, gravadas em `opcoes.cfg`, fora do progresso.
 - Pausa: Esc ou perder o foco. A run congela, a música segue abafada e a volta conta até fechar um compasso, para a maré e o golpe forte não saírem do lugar.
 - Fundos das telas: `python3 arte-fonte/interface.py` (sala, mesa, envelope, luminária).
@@ -27,8 +27,8 @@ Jogo incremental em Godot 4.8. Por enquanto, quadros 1 a 6. Regras de trabalho e
 - Demãos: `demaos`, em `dados/quadros.json`, é quantas camadas de azul há por bloco; a última é a pintura nítida e as de cima são cal lisa, desenhada em `parede.gdshader`. O respingo cresce e o pixel por camada cai na mesma proporção, então a duração não muda.
 - Nó: guarda o dano entre as runs (`no_vida` no save). Duração alvo da luta, somadas as runs: 15, 18, 20 e 25 s nos quadros 1 a 4 (GDD); a coluna `luta=` das partidas simuladas mede, sem contar o tempo debaixo da água. `teto_no`, em `dados/ondas.json`, limita o que o verniz e a corrente tiram dele de uma vez.
 - Manchas em par (quadro 4, aprovada por Jota): `scripts/manchas/gemea.gd`, números em `tipos.gemea` de `dados/ondas.json`.
+- Controle: `scripts/controle.gd` move o pincel na run (alavanca esquerda; a direita, devagar), com a velocidade das opções. Testado só por código, sem controle de verdade.
 - Filas (quadro 6, proposta sem aprovação): `scripts/manchas/fila.gd` e `no_fila.gd`, números em `tipos.fila` e `tipos.no_fila`. O campo `papel` diz ao desenho quem é líder, meio, última ou solta.
-- Controle: `scripts/controle.gd` move o pincel na run (alavanca esquerda ou direcional). Testado só por código, sem controle de verdade.
 - Balanços (quadro 5, proposta sem aprovação): `scripts/manchas/balanco.gd` e `no_balanco.gd`, números em `tipos.balanco` e `tipos.no_balanco`. Uma tela pode ter chances próprias para cada mancha: campo `sorteio` em `dados/quadros.json`.
 - Teto de manchas na tela: `limite`, em `dados/ondas.json`. Com 60, Enxame, Nuvem e Salão cheio no máximo perdiam de 20 a 35% dos estouros; com 120, no máximo 6%. O que não cabe espera a vez.
 - Tecla G: um ou dois golpes por batida.
