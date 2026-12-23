@@ -89,6 +89,7 @@ RESUMO_BAGAGEM,", com %s da bagagem"
 MENU_NOVO,Novo jogo
 MENU_OPCOES,Opções
 MENU_PAREDE,Parede da casa
+MENU_FINAL,Rever o final
 PAREDE_TITULO,A parede da casa
 PAREDE_PISTAS,%d de %d pistas
 PAREDE_TOTAL,Pistas: %d de %d
@@ -98,7 +99,7 @@ MENU_VOLTAR,Voltar
 MENU_APAGAR_AVISO,Começar de novo apaga os quadros já limpos e todos os potes da bancada.
 MENU_APAGAR_NAO,"Não, voltar"
 MENU_APAGAR_SIM,"Sim, apagar e começar"
-MENU_TESTE,Só no editor:  3 A Praia    4 O Batizado    9 final
+MENU_TESTE,Só no editor:  3 a 9 e 0 quadros    C final
 OPCAO_MUSICA,Música
 OPCAO_EFEITOS,Efeitos
 OPCAO_TELA_CHEIA,Tela cheia
@@ -136,3 +137,4 @@ LICAO_ANIL,Anil compra os potes especiais.
 LICAO_PISTA,Uma pista. Há três em cada quadro.
 LICAO_NO,"O nó guarda o dano, mesmo se o solvente acabar."
 LICAO_NO_COLO,"Fique parado perto do nó e ele se abre."
+LICAO_PANO,"O pano esconde manchas. Perto do pincel, ele se levanta."

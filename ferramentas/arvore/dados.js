@@ -126,8 +126,6 @@ var ARVORE = [];
 
   no('obra', 'obra', 'Obra inteira', 0, -5, 'luz3', T, 1, 1, 1, 10, ['d', 1.6], ['+', 0, 1, ' vez a cada 4 compassos'], 'FF81BDA5A5BD81FF', 'Luz, onda, vela, pêndulo, giz, par, trem e canto batem todos juntos.');
   no('obra', 'poucos', 'Aos poucos', 0, -6, 'obra', P, 0.35, 1.21, 20, 10, ['d', 1.1], ['x', 100, 1.1, '% em tudo'], '03030F0F3F3FFFFF', 'Tudo melhora mais um pouco, até o último quadro.');
-  // No jogo este pote só pode aparecer depois do último nó. Na Despedida, os pixels pintam Clara; este vermelho, só a fita no cabelo dela.
-  no('obra', 'fita', 'A última tinta', 0, -7, 'poucos', T, 1, 1, 1, 11, ['-', 1], ['+', 0, 0, ''], '0066FFDB3C66C381', 'Não dá força nenhuma. Fica guardada.');
 })();
 var POR_ID = {};
 ARVORE.forEach(function (u) { POR_ID[u.id] = u; });

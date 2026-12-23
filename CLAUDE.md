@@ -21,6 +21,5 @@ Jogo incremental para a Steam (em inglês, "Clara, Little by Little"). O jogador
 
 ## A resolver antes de publicar
 - Créditos (`dados/creditos.json`): as gravações CC BY 3.0 têm de continuar lá.
-- O final (tecla 9 no menu, no editor) ainda não está ligado ao quadro 10.
 - A Steam pede declaração do uso de IA na arte e na música.
 - Pesquisa de marca registrada do nome.
