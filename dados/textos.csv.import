@@ -6,10 +6,10 @@ uid="uid://bkq3ye5m3eio"
 
 [deps]
 
-files=["res://dados/textos.pt_BR.translation"]
+files=["res://dados/textos.pt_BR.translation", "res://dados/textos.en.translation", "res://dados/textos.es.translation", "res://dados/textos.zh.translation"]
 
 source_file="res://dados/textos.csv"
-dest_files=["res://dados/textos.pt_BR.translation"]
+dest_files=["res://dados/textos.pt_BR.translation", "res://dados/textos.en.translation", "res://dados/textos.es.translation", "res://dados/textos.zh.translation"]
 
 [params]
 

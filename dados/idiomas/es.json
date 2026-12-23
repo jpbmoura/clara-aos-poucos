@@ -1,0 +1,307 @@
+{
+ "abertura": {
+  "titulo": "Una carta de Helena",
+  "texto": "Buenas tardes. Me llamo Helena, tengo 73 años y diez cuadros por limpiar. Aparecieron en la pared de casa cuando murió mi madre, en 1946, ya así de azules. Quien los colgó fue mi padre. Le pregunté por qué más de una vez, él cambiaba de tema, y un día me di por vencida. Se los voy a mandar de uno en uno, que pesan, y yo ya no tengo brazos para eso.",
+  "ps": "P. D.: Si el sobre le llega con olor a almuerzo, la culpa es mía. Puse un plato de más en la mesa, manía que heredé de mi madre, y aproveché el lugar vacío para escribirle."
+ },
+ "nomes": [
+  "La boda",
+  "La cuna",
+  "La playa",
+  "El bautizo",
+  "El patio",
+  "La escuela",
+  "El baile",
+  "La estación",
+  "En brazos",
+  "El estudio"
+ ],
+ "quadros": {
+  "casamento": {
+   "carta": "¡Un pincel! Busqué otra explicación, pero no, es un pincel, y en el día de la boda. Mi madre se pasaba las tardes allá arriba y decía que iba a coser. Ahora que lo pienso, nunca vi bajar de ahí ni un dobladillo. Así que fue ella quien los pintó, y yo con estos cuadros desde hace casi cincuenta años sin saberlo.",
+   "carta_metade": "¿Llegó entero el paquete? El muchacho del correo lo soltó en el mostrador como si fuera un saco de piedras. Estuve a punto de salir tras él.",
+   "pistas": [
+    "Los dedos de ella, manchados de pintura",
+    "Pintura en el vestido",
+    "El mismo azul en la solapa de él"
+   ]
+  },
+  "berco": {
+   "carta": "Esta cuna la conozco, dormí en ella hasta que ya no cupe. Pero la plaquita dice 1918, y yo soy de 1922. Hice la cuenta dos veces, con los dedos, para no pasar vergüenza con usted. ¿De quién es este bebé?",
+   "carta_metade": "Reconocí ese azul. Es cal con añil. Mi padre pintaba con eso el muro de casa y acababa con el pelo todo salpicado. Mi madre no lo dejaba sentarse en el sofá.",
+   "pistas": [
+    "Una letra C tallada en la cuna",
+    "Un lienzo empezado junto a la cuna",
+    "Una nota musical en el móvil"
+   ]
+  },
+  "praia1": {
+   "regra": "El mar entra en este cuadro, una vez por abajo y otra por arriba. Las flechas avisan de qué lado: vete al otro. Bajo el agua las manchas quedan protegidas, y tu disolvente se escapa si entra el centro del cuadrado. Cuando el agua se retira, las manchas quedan varadas y sufren el doble: es el momento de avanzar.",
+   "pistas": [
+    "Tres pares de zapatos, uno pequeño",
+    "La letra C en el cubito"
+   ]
+  },
+  "praia2": {
+   "carta": "Llamé por teléfono a mi prima, que lo sabe todo de la familia, o finge que lo sabe. Ella oyó decir que esa niña era de unos vecinos. Puede ser. Pero fíjese bien, va de la mano de los dos. Nadie lleva así a la hija de un vecino.",
+   "carta_metade": "Me pasé el día tarareando algo que ni sé de dónde saqué. La vecina me preguntó si era de la telenovela.",
+   "pistas": [
+    "Huellas pequeñas en la arena"
+   ]
+  },
+  "batizado1": {
+   "pistas": [
+    "Dos velas, una para cada niña",
+    "Un dibujo infantil en el suelo"
+   ]
+  },
+  "batizado2": {
+   "carta": "Disculpe la letra, me tiembla la mano. ¿Recuerda el papel pegado detrás del lienzo? Debajo está escrito, con letra de mi madre: Clara y Helena. Helena soy yo. Entonces la niña de la cinta se llama Clara, y yo tengo una hermana. Setenta y tres años, y a nadie le pareció que hiciera falta contármelo.",
+   "carta_metade": "El bebé gordito soy yo. Le aviso desde ahora que no acepto comentarios.",
+   "pistas": [
+    "Pintura en la manga de la madre"
+   ]
+  },
+  "quintal1": {
+   "pistas": [
+    "Dos vestidos iguales, uno más grande"
+   ]
+  },
+  "quintal2": {
+   "pistas": [
+    "El oso que estaba en la cuna"
+   ]
+  },
+  "quintal3": {
+   "carta": "Detrás de este está escrito: Clara cantándole a su hermana. Lo leí en voz alta, sola en la cocina. Fue el año en que nos mudamos, y ella no vino con nosotros. Hago memoria y solo me veo en el regazo de mi madre, con polvo en los ojos. ¿Adónde fue Clara?",
+   "carta_metade": "De este columpio sí me acuerdo, del ruido que hacía la cuerda en la rama. De lo demás, casi nada. Yo tenía 4 años, y a esa edad una guarda cada tontería y deja pasar lo principal.",
+   "pistas": [
+    "La altura de las dos en el tronco"
+   ]
+  },
+  "escola1": {
+   "pistas": [
+    "La escuela no tiene nombre"
+   ]
+  },
+  "escola2": {
+   "pistas": [
+    "No hay nada escrito en el libro"
+   ]
+  },
+  "escola3": {
+   "carta": "Llevo toda la semana dándole vueltas y creo que ya entendí. En aquel tiempo, cuando la vida apretaba, se mandaba a un hijo a casa de algún pariente, y allá se criaba. Así que Clara creció lejos. Me alegró ver que fue a la escuela. Después me dio rabia y me puse a lavar los platos. ¿Por qué ella, y no yo?",
+   "carta_metade": "Esta escuela no es la mía. La mía ni portón tenía. Tenía una cabra.",
+   "pistas": [
+    "El columpio del patio, en otro árbol"
+   ]
+  },
+  "baile1": {
+   "pistas": [
+    "La banda toca una hoja en blanco"
+   ]
+  },
+  "baile2": {
+   "pistas": [
+    "Las mismas flores de la boda"
+   ]
+  },
+  "baile3": {
+   "carta": "En 1936 yo tenía 14 años y creía saber todo lo que pasaba en aquella casa. Si él iba a ver a Clara, volvía y no decía ni una palabra. Yo habría ido con él, bastaba con que me llamara. Y los cubrió a los dos, a ella y a sí mismo. No logro imaginar de qué se avergonzaba.",
+   "carta_metade": "Mi padre decía que no sabía bailar. En las fiestas se quedaba arrimado a la pared, cuidándole el bolso a mi madre.",
+   "pistas": [
+    "El bolso de la madre, solo en la silla"
+   ]
+  },
+  "estacao1": {
+   "pistas": [
+    "El tren no tiene número"
+   ]
+  },
+  "estacao2": {
+   "pistas": [
+    "El reloj no marca ninguna hora"
+   ]
+  },
+  "estacao3": {
+   "pistas": [
+    "Hilo de coser en su bolsillo"
+   ]
+  },
+  "estacao4": {
+   "carta": "Mi madre siempre estaba saliendo a comprar hilo. Tardaba toda la tarde, y nadie preguntaba por el hilo. Ahora creo que sé adónde iba. Lo que no entiendo es por qué Clara nunca me escribió. Ni una tarjeta de Navidad. Ella sabía que yo existía, está escrito detrás del cuadro.",
+   "carta_metade": "Escribí a los registros civiles de la ciudad de donde nos fuimos. Según mis cuentas, ella tiene 77 años. Compré unos sellos de más, para cuando llegue la dirección.",
+   "pistas": []
+  },
+  "colo1": {
+   "pistas": [
+    "Una puerta que no se abre"
+   ]
+  },
+  "colo2": {
+   "pistas": [
+    "Ninguna foto en el portarretratos"
+   ]
+  },
+  "colo3": {
+   "carta": "Un bebé. Me quedé mirándolo toda la tarde y se me quemó la comida. Ese sillón nunca fue nuestro, la ventana tampoco, no reconozco nada de ahí. Hoy puse el plato de más a propósito. Me pareció una tontería, llegué a levantarlo para guardarlo, y al final lo dejé.",
+   "carta_metade": "El club nos presta el salón para mostrar los cuadros. Puse el nombre de ella en la invitación, al lado del mío. El muchacho de la imprenta me preguntó si era mi socia.",
+   "pistas": [
+    "Un costurero sin hilo"
+   ]
+  },
+  "atelie1": {
+   "pistas": [
+    "La misma luna de «En brazos»",
+    "Tres lienzos vueltos hacia la pared"
+   ]
+  },
+  "atelie2": {
+   "pistas": [
+    "El hilo que ella nunca abrió"
+   ]
+  },
+  "atelie3": {
+   "carta_metade": "Uno de los registros contestó. El sobre está encima del refrigerador. Todavía no lo he abierto.",
+   "pistas": []
+  }
+ },
+ "final": [
+  "Abrí el sobre. Clara murió en 1926. Tenía ocho años.",
+  "La escuela, el baile, el tren, el bebé. Nada de eso pasó. Mi madre fue pintando, poco a poco, la vida que Clara no tuvo.",
+  "Yo había comprado sellos para escribirle. Los guardé en el cajón.",
+  "De su cara no me acordaba. De la canción, sí. Hoy la canté entera, sola en la cocina, y solo pude haberla aprendido de ella.",
+  "Su plato se queda en la mesa."
+ ],
+ "licencas": [
+  {
+   "titulo": "Tipografías",
+   "linhas": [
+    "Jersey 15, de The Soft Type Project Authors",
+    "Kalam, de Indian Type Foundry",
+    "Fusion Pixel, de TakWolf",
+    "Long Cang, de The Long Cang Project Authors",
+    "Licencia SIL Open Font License 1.1"
+   ]
+  },
+  {
+   "titulo": "Hecho con",
+   "linhas": [
+    "Godot Engine",
+    "godotengine.org"
+   ]
+  }
+ ],
+ "tintas": [
+  "Oro de la alianza",
+  "Blanco del ajuar",
+  "Turquesa del mar",
+  "Rosa de la manta",
+  "Verde del mango",
+  "Ocre del portón",
+  "Vino del salón",
+  "Gris del humo",
+  "Ámbar de la ventana",
+  "Rojo de la cinta"
+ ],
+ "ramos": {
+  "Golpe": "Golpe",
+  "Solvente": "Disolvente",
+  "Colheita": "Cosecha",
+  "Limpeza": "Limpieza",
+  "Segunda luz": "Segunda luz",
+  "Maré": "Marea",
+  "Vela": "Vela",
+  "Pêndulo": "Péndulo",
+  "Giz": "Tiza",
+  "Par": "Pareja",
+  "Trilho": "Vía",
+  "Cantiga": "Canción",
+  "Obra inteira": "La obra entera"
+ },
+ "upgrades": {
+  "forca": {"nome": "Fuerza", "texto": "Cada golpe quita más vida a las manchas.", "unidade": "{}%"},
+  "pulso": {"nome": "Pulso firme", "texto": "La Fuerza sigue desde aquí, a pasos más grandes.", "unidade": "{}%"},
+  "mestre": {"nome": "Mano de maestro", "texto": "El golpe de quien ha pasado la vida en esto.", "unidade": "{}%"},
+  "largura": {"nome": "Anchura", "texto": "El cuadrado llega más lejos.", "unidade": "{}%"},
+  "trincha": {"nome": "Brocha", "texto": "Cambia el pincel fino por uno ancho. El cuadrado crece de golpe.", "unidade": "{}% de alcance"},
+  "forte": {"nome": "Tiempo fuerte", "texto": "El primer golpe de cada compás pega más.", "unidade": "{}%"},
+  "acorde": {"nome": "Acorde", "texto": "Acierta cuatro pulsos seguidos y el quinto sale triple, con un acorde.", "unidade": "{}x en el quinto golpe"},
+  "certeiro": {"nome": "Golpe de suerte", "texto": "Algunos golpes salen dorados y valen el triple.", "unidade": "{}% de probabilidad"},
+  "dourado": {"nome": "Golpe dorado", "texto": "El golpe dorado pega todavía más.", "unidade": "{}%"},
+  "demao1": {"nome": "Primera mano", "texto": "El primer golpe a cada mancha entra de lleno.", "unidade": "{}% a mancha intacta"},
+  "demao2": {"nome": "Última mano", "texto": "Una mancha a la mitad se desprende más fácil.", "unidade": "{}% bajo la mitad"},
+  "braco": {"nome": "Brazo suelto", "texto": "El golpe viene del hombro. Cada nivel suma más fuerza que el anterior.", "unidade": "{}%"},
+  "corpo": {"nome": "Cuerpo entero", "texto": "Todo el cuerpo va en el golpe. Cada nivel pesa más que el anterior.", "unidade": "{}%"},
+  "bisturi": {"nome": "Bisturí", "texto": "Más daño al nudo, la última pelea de cada cuadro.", "unidade": "{}% contra el nudo"},
+  "contratempo": {"nome": "Contratiempo", "texto": "Un golpe más entre los pulsos.", "unidade": "{}% de fuerza"},
+  "frasco": {"nome": "Frasco", "texto": "Más disolvente al empezar la partida.", "unidade": "{} s"},
+  "garrafao": {"nome": "Garrafón", "texto": "Un frasco más grande al lado del primero.", "unidade": "{} s más"},
+  "luva": {"nome": "Guante", "texto": "Tocar una mancha cuesta menos disolvente.", "unidade": "{} s"},
+  "reflexo": {"nome": "Reflejo", "texto": "Si una mancha te toca, el cursor responde y empuja todo a su alrededor.", "unidade": "{}% de daño alrededor"},
+  "folego": {"nome": "Último aliento", "texto": "Una vez por partida, el disolvente agotado vuelve.", "unidade": "{} s"},
+  "embalo": {"nome": "Impulso creciente", "texto": "Cuanto más dura la partida, más fuerte es el golpe. El cursor se va encendiendo.", "unidade": "{}% por segundo"},
+  "gotas": {"nome": "Gotas", "texto": "Las gotas de disolvente devuelven más tiempo.", "unidade": "{} s"},
+  "contagotas": {"nome": "Cuentagotas", "texto": "Cualquier mancha puede soltar una gota al estallar.", "unidade": "{}% por estallido"},
+  "tampa": {"nome": "Tapón", "texto": "El disolvente se escurre más despacio.", "unidade": "{}% de la velocidad"},
+  "reaproveitar": {"nome": "Colador", "texto": "Cada mancha maestra que estalla devuelve disolvente colado.", "unidade": "{} s por maestra"},
+  "peneira": {"nome": "Criba", "texto": "Todo rinde más píxeles.", "unidade": "{}%"},
+  "fina": {"nome": "Criba fina", "texto": "Atrapa lo que la primera dejaba pasar.", "unidade": "{}%"},
+  "premio": {"nome": "Oleada limpia", "texto": "Acabar con la oleada antes de la siguiente da un extra.", "unidade": "{}% extra"},
+  "veio": {"nome": "Veta de añil", "texto": "Las manchas maestras sueltan más añil.", "unidade": "{} por maestra"},
+  "chamariz": {"nome": "Señuelo", "texto": "Una mancha maestra más cada tres oleadas.", "unidade": "{} mancha maestra más"},
+  "enxame": {"nome": "Enjambre", "texto": "Vienen más manchas por oleada: más peligro y más píxeles.", "unidade": "{}% de manchas"},
+  "nuvem": {"nome": "Nube", "texto": "El Enjambre sigue desde aquí. La pantalla se llena.", "unidade": "{}% de manchas"},
+  "pepita": {"nome": "Pepita", "texto": "De vez en cuando aparece una mancha dorada. Vale por veinte.", "unidade": "{}% de probabilidad"},
+  "dobra": {"nome": "Doble", "texto": "Un estallido puede rendir el doble.", "unidade": "{}% de probabilidad"},
+  "lupa": {"nome": "Lupa", "texto": "Las pistas escondidas brillan cuando el cursor pasa cerca.", "unidade": "{} pista cercana"},
+  "respingo": {"nome": "Salpicadura", "texto": "Cada mancha que estalla limpia más del cuadro.", "unidade": "{} bloques"},
+  "poca": {"nome": "Charco", "texto": "La salpicadura se extiende antes de secarse.", "unidade": "{} bloques más"},
+  "esponja": {"nome": "Esponja", "texto": "Con solo pasar, el cuadrado ya va limpiando la suciedad.", "unidade": "{} bloques por pulso"},
+  "corrente": {"nome": "Cadena", "texto": "El estallido salta a las manchas vecinas.", "unidade": "{} salto|{} saltos"},
+  "elo": {"nome": "Eslabón", "texto": "El salto pierde menos fuerza en el camino.", "unidade": "{}% de la fuerza"},
+  "espirro": {"nome": "Rociada", "texto": "Cada mancha que estalla lanza gotitas que hieren a las demás.", "unidade": "{} gotitas"},
+  "pingos": {"nome": "Más gotitas", "texto": "Más gotitas por estallido.", "unidade": "{} gotitas"},
+  "pingo2": {"nome": "Gotas gruesas", "texto": "Las gotitas atraviesan la primera mancha y pegan más.", "unidade": "{}% de la fuerza"},
+  "luz": {"nome": "Segunda luz", "texto": "Un cuadrado más pequeño sale del cursor y caza manchas por su cuenta.", "unidade": "{} luz"},
+  "luzforte": {"nome": "Luz fuerte", "texto": "Las luces que cazan solas pegan más.", "unidade": "{}% de la fuerza"},
+  "luzligeira": {"nome": "Luz ligera", "texto": "Las luces corren más rápido.", "unidade": "{}%"},
+  "luz3": {"nome": "Otras luces", "texto": "Una luz más sale a ayudar.", "unidade": "{} luz|{} luces"},
+  "mare": {"nome": "Marea", "texto": "Cada cierto tiempo, una ola parte del cursor. Llega incluso bajo el agua.", "unidade": "{} ola cada 8 pulsos"},
+  "cheia": {"nome": "Marea alta", "texto": "La ola pega más y llega más lejos.", "unidade": "{}% de la fuerza"},
+  "ressaca": {"nome": "Resaca", "texto": "La ola vuelve antes.", "unidade": "cada {} pulsos"},
+  "sal": {"nome": "Sal", "texto": "La mancha sobre pintura ya limpia se reseca y sufre más.", "unidade": "{}% de daño"},
+  "rede": {"nome": "Red", "texto": "Tres estallidos en un mismo golpe rinden más píxeles.", "unidade": "{}%"},
+  "vela": {"nome": "Vela", "texto": "Donde el cursor se detiene queda una vela encendida, golpeando sola.", "unidade": "{} vela"},
+  "pavio": {"nome": "Mecha", "texto": "La vela dura más.", "unidade": "{} s"},
+  "chama": {"nome": "Llama", "texto": "La vela arde más fuerte y más lejos.", "unidade": "{}% de la fuerza"},
+  "procissao": {"nome": "Procesión", "texto": "Más velas encendidas al mismo tiempo.", "unidade": "{} vela|{} velas"},
+  "benta": {"nome": "Agua bendita", "texto": "Las gotas de disolvente también rinden píxeles.", "unidade": "{} píxeles por gota"},
+  "pendulo": {"nome": "Péndulo", "texto": "Un peso se balancea alrededor del cursor y golpea todo a su paso.", "unidade": "{} péndulo"},
+  "peso": {"nome": "Peso", "texto": "El péndulo pega más.", "unidade": "{}% de la fuerza"},
+  "corda": {"nome": "Cuerda larga", "texto": "El balanceo llega más lejos.", "unidade": "{}%"},
+  "dois": {"nome": "Dos péndulos", "texto": "Un segundo peso, del otro lado.", "unidade": "{} peso|{} pesos"},
+  "impulso": {"nome": "Empujón", "texto": "Estallar manchas en movimiento rinde más.", "unidade": "{}% en movimiento"},
+  "giz": {"nome": "Tiza", "texto": "El cursor deja un trazo de tiza que hiere a quien lo toca.", "unidade": "{} trazo"},
+  "gizgrosso": {"nome": "Tiza gruesa", "texto": "El trazo se hace más ancho y hiere más.", "unidade": "{}% de la fuerza"},
+  "traco": {"nome": "Trazo largo", "texto": "El trazo tarda más en borrarse.", "unidade": "{} s"},
+  "fila": {"nome": "En fila", "texto": "Herir una mancha hiere también a las otras del mismo tipo.", "unidade": "{}% del daño compartido"},
+  "recreio": {"nome": "Recreo", "texto": "Suena la campana: una oleada fácil y llena de píxeles.", "unidade": "{} de cada 5 oleadas"},
+  "par": {"nome": "Pareja", "texto": "Un segundo cursor baila enfrente, reflejando tus movimientos.", "unidade": "{}% de la fuerza"},
+  "passo": {"nome": "Al mismo paso", "texto": "La pareja pega casi tan fuerte como tú.", "unidade": "{}% de la fuerza"},
+  "giro": {"nome": "Giro", "texto": "Cuando los dos se encuentran, el golpe barre un círculo.", "unidade": "{} giro por encuentro"},
+  "salao": {"nome": "Salón lleno", "texto": "Más manchas entran a la pista.", "unidade": "{}% de manchas"},
+  "trilho": {"nome": "Vía", "texto": "En cada compás, un tren de luz cruza la pantalla a la altura del cursor.", "unidade": "{} tren por compás"},
+  "locomotiva": {"nome": "Locomotora", "texto": "El tren pega más.", "unidade": "{}% de la fuerza"},
+  "dupla": {"nome": "Vía doble", "texto": "Otro tren cruza la pantalla de arriba abajo.", "unidade": "{} vía|{} vías"},
+  "apito": {"nome": "Silbato", "texto": "El tren silba y todas las manchas se paran a escuchar.", "unidade": "{} s cada 16 pulsos"},
+  "bagagem": {"nome": "Equipaje", "texto": "Cuantas más oleadas aguantas, más rinde la partida al final.", "unidade": "{}% por oleada"},
+  "cantiga": {"nome": "Canción", "texto": "Sobre la pintura limpia, cada pulso suelta una nota que busca una mancha.", "unidade": "{} nota por pulso"},
+  "voz": {"nome": "Voz", "texto": "Las notas pegan más.", "unidade": "{}% de la fuerza"},
+  "colo": {"nome": "En brazos", "texto": "Las manchas se amansan cerca del cursor.", "unidade": "{}% más lentas"},
+  "refrao": {"nome": "Estribillo", "texto": "Cada nota vuelve y golpea otra vez.", "unidade": "{} nota|{} notas"},
+  "manta": {"nome": "Manta", "texto": "Estallar manchas sobre pintura limpia rinde más.", "unidade": "{}% sobre lo limpio"},
+  "obra": {"nome": "La obra entera", "texto": "Luz, ola, vela, péndulo, tiza, pareja, tren y canción golpean todos juntos.", "unidade": "{} vez cada 4 compases"},
+  "poucos": {"nome": "Poco a poco", "texto": "Todo mejora un poco más, hasta el último cuadro.", "unidade": "{}% en todo"}
+ }
+}

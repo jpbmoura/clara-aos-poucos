@@ -1,0 +1,307 @@
+{
+ "abertura": {
+  "titulo": "A letter from Helena",
+  "texto": "Good afternoon. My name is Helena, I am 73 years old, and I have ten paintings that need cleaning. They turned up on the wall at home when my mother died, in 1946, already blue like this. It was my father who hung them. I asked him why, more than once, and he would change the subject, and one day I gave up. I'll send them one at a time, because they're heavy and I no longer have the arms for it.",
+  "ps": "P.S. If the envelope arrives smelling of lunch, that's my fault. I put one plate too many on the table, a habit I got from my mother, and used the empty spot to write to you."
+ },
+ "nomes": [
+  "The Wedding",
+  "The Cradle",
+  "The Beach",
+  "The Christening",
+  "The Backyard",
+  "The School",
+  "The Dance",
+  "The Station",
+  "In Her Arms",
+  "The Studio"
+ ],
+ "quadros": {
+  "casamento": {
+   "carta": "A paintbrush! I looked for some other explanation, but it's a paintbrush, and on her wedding day. My mother spent her afternoons upstairs and said she was sewing. Now that I think of it, I never saw so much as a hem come down from there. So she was the one who painted them, and I've had them nearly fifty years without knowing.",
+   "carta_metade": "Did the parcel arrive in one piece? The boy at the post office dropped it on the counter like a sack of potatoes. I nearly went after him.",
+   "pistas": [
+    "Paint on her fingers",
+    "Paint on the dress",
+    "The same blue on his lapel"
+   ]
+  },
+  "berco": {
+   "carta": "This cradle I know. I slept in it until I didn't fit anymore. But the little plaque says 1918, and I was born in 1922. I did the sum twice, on my fingers, so as not to embarrass myself in front of you. Whose baby is this?",
+   "carta_metade": "I recognized that blue. It's limewash with indigo. My father used to paint the garden wall with it, and his hair would end up all speckled. My mother wouldn't let him sit on the sofa.",
+   "pistas": [
+    "A letter C carved into the cradle",
+    "A canvas just begun, beside the cradle",
+    "A musical note on the mobile"
+   ]
+  },
+  "praia1": {
+   "regra": "The sea comes into this painting, once from below and once from above. The arrows warn you which side: go to the other. Underwater, stains are protected, and your solvent leaks if the center of the square goes in. When the water pulls back, stains are left stranded and take double damage: that's your moment.",
+   "pistas": [
+    "Three pairs of shoes, one small",
+    "The letter C on the little bucket"
+   ]
+  },
+  "praia2": {
+   "carta": "I telephoned my cousin, who knows everything about this family, or pretends to. She'd heard that the girl was a neighbor's. Could be. But look closely, she's holding hands with both of them. Nobody holds on to a neighbor's child like that.",
+   "carta_metade": "I've been humming something all day and I have no idea where I got it. The woman next door asked if it was from a soap opera.",
+   "pistas": [
+    "Small footprints in the sand"
+   ]
+  },
+  "batizado1": {
+   "pistas": [
+    "Two candles, one for each girl",
+    "A child's drawing on the floor"
+   ]
+  },
+  "batizado2": {
+   "carta": "Forgive the handwriting, my hand is shaking. You know the paper glued to the back of the canvas? Underneath it, in my mother's writing, it says: Clara and Helena. Helena is me. So the girl with the ribbon is called Clara, and I have a sister. Seventy-three years old, and nobody thought it was worth telling me.",
+   "carta_metade": "The chubby baby is me. I'll say it now: I'm not taking comments.",
+   "pistas": [
+    "Paint on the mother's sleeve"
+   ]
+  },
+  "quintal1": {
+   "pistas": [
+    "Two matching dresses, one bigger"
+   ]
+  },
+  "quintal2": {
+   "pistas": [
+    "The bear that was in the cradle"
+   ]
+  },
+  "quintal3": {
+   "carta": "On the back of this one it says: Clara singing to her sister. I read it out loud, alone in the kitchen. That was the year we moved, and she didn't come with us. I try to remember, and all I see is myself in my mother's lap, with dust in my eyes. Where did Clara go?",
+   "carta_metade": "This swing I do remember, the noise the rope made on the branch. The rest, hardly at all. I was 4, and at that age you hold on to every silly little thing and let the important part slip by.",
+   "pistas": [
+    "Both girls' heights on the trunk"
+   ]
+  },
+  "escola1": {
+   "pistas": [
+    "The school has no name"
+   ]
+  },
+  "escola2": {
+   "pistas": [
+    "There is nothing written in the book"
+   ]
+  },
+  "escola3": {
+   "carta": "I've had this on my mind all week, and I think I understand. In those days, when times were hard, people would send a child to live with relatives, and the child grew up there. So Clara was raised far away. I was glad to see she went to school. Then I got angry and went to wash the dishes. Why her, and not me?",
+   "carta_metade": "This isn't my school. Mine didn't even have a gate. It had a goat.",
+   "pistas": [
+    "The backyard swing, on another tree"
+   ]
+  },
+  "baile1": {
+   "pistas": [
+    "The band is playing from a blank page"
+   ]
+  },
+  "baile2": {
+   "pistas": [
+    "The same flowers as the wedding"
+   ]
+  },
+  "baile3": {
+   "carta": "In 1936 I was 14 and thought I knew everything that went on in that house. If he was going to see Clara, he came home and never said a word. I would have gone too, he only had to ask. And he covered them both, her and himself. I can't imagine what he was ashamed of.",
+   "carta_metade": "My father said he didn't know how to dance. At parties he'd stand against the wall, minding my mother's handbag.",
+   "pistas": [
+    "The mother's handbag, alone on the chair"
+   ]
+  },
+  "estacao1": {
+   "pistas": [
+    "The train has no number"
+   ]
+  },
+  "estacao2": {
+   "pistas": [
+    "The clock tells no time at all"
+   ]
+  },
+  "estacao3": {
+   "pistas": [
+    "Sewing thread in her pocket"
+   ]
+  },
+  "estacao4": {
+   "carta": "My mother was always going out to buy thread. It took her all afternoon, and nobody ever asked about the thread. Now I think I know where she was going. What I don't understand is why Clara never wrote to me. Not even a Christmas card. She knew I existed, it's written on the back of the painting.",
+   "carta_metade": "I've written to the records offices in the town we came from. By my count, she is 77 now. I bought a few extra stamps, for when the address comes.",
+   "pistas": []
+  },
+  "colo1": {
+   "pistas": [
+    "A door that doesn't open"
+   ]
+  },
+  "colo2": {
+   "pistas": [
+    "No photograph in the frame"
+   ]
+  },
+  "colo3": {
+   "carta": "A baby. I sat looking at it all afternoon and let the beans burn. That armchair was never ours, the window wasn't either, I don't recognize a thing in there. Today I put out the extra plate on purpose. I thought it was silly, I even picked it up to put it away, and in the end I left it.",
+   "carta_metade": "The club is lending us its hall to show the paintings. I put her name on the invitation, next to mine. The young man at the print shop asked if she was my business partner.",
+   "pistas": [
+    "A sewing basket with no thread"
+   ]
+  },
+  "atelie1": {
+   "pistas": [
+    "The same moon as In Her Arms",
+    "Three canvases turned to the wall"
+   ]
+  },
+  "atelie2": {
+   "pistas": [
+    "The thread she never opened"
+   ]
+  },
+  "atelie3": {
+   "carta_metade": "One of the records offices has written back. The envelope is on top of the refrigerator. I haven't opened it yet.",
+   "pistas": []
+  }
+ },
+ "final": [
+  "I opened the envelope. Clara died in 1926. She was eight years old.",
+  "The school, the dance, the train, the baby. None of it happened. My mother had been painting, little by little, the life Clara never had.",
+  "I had bought stamps to write to her. I put them away in the drawer.",
+  "Her face, I didn't remember. The song, I did. Today I sang it all the way through, alone in the kitchen, and I can only have learned it from her.",
+  "Her plate stays on the table."
+ ],
+ "licencas": [
+  {
+   "titulo": "Typefaces",
+   "linhas": [
+    "Jersey 15, by The Soft Type Project Authors",
+    "Kalam, by Indian Type Foundry",
+    "Fusion Pixel, by TakWolf",
+    "Long Cang, by The Long Cang Project Authors",
+    "SIL Open Font License 1.1"
+   ]
+  },
+  {
+   "titulo": "Made with",
+   "linhas": [
+    "Godot Engine",
+    "godotengine.org"
+   ]
+  }
+ ],
+ "tintas": [
+  "Wedding-ring Gold",
+  "Layette White",
+  "Sea Turquoise",
+  "Blanket Pink",
+  "Mango-tree Green",
+  "Schoolgate Ochre",
+  "Ballroom Burgundy",
+  "Smoke Gray",
+  "Window Amber",
+  "Ribbon Red"
+ ],
+ "ramos": {
+  "Golpe": "Strike",
+  "Solvente": "Solvent",
+  "Colheita": "Harvest",
+  "Limpeza": "Cleaning",
+  "Segunda luz": "Second Light",
+  "Maré": "Tide",
+  "Vela": "Candle",
+  "Pêndulo": "Pendulum",
+  "Giz": "Chalk",
+  "Par": "Partner",
+  "Trilho": "Rails",
+  "Cantiga": "Song",
+  "Obra inteira": "The Whole Work"
+ },
+ "upgrades": {
+  "forca": {"nome": "Strength", "texto": "Each strike takes more life from the stains.", "unidade": "{}%"},
+  "pulso": {"nome": "Steady Hand", "texto": "Strength carries on from here, in bigger steps.", "unidade": "{}%"},
+  "mestre": {"nome": "Master's Hand", "texto": "The strike of someone who has spent a lifetime at it.", "unidade": "{}%"},
+  "largura": {"nome": "Width", "texto": "The square reaches farther.", "unidade": "{}%"},
+  "trincha": {"nome": "Flat Brush", "texto": "Trade the fine brush for a wide one. The square grows all at once.", "unidade": "{}% reach"},
+  "forte": {"nome": "Downbeat", "texto": "The first strike of every bar hits harder.", "unidade": "{}%"},
+  "acorde": {"nome": "Chord", "texto": "Land four beats in a row and the fifth hits triple, with a chord.", "unidade": "{}x on the fifth strike"},
+  "certeiro": {"nome": "Lucky Strike", "texto": "Some strikes come out golden and count triple.", "unidade": "{}% chance"},
+  "dourado": {"nome": "Golden Strike", "texto": "Golden strikes hit even harder.", "unidade": "{}%"},
+  "demao1": {"nome": "First Coat", "texto": "The first strike on each stain lands in full.", "unidade": "{}% on intact stains"},
+  "demao2": {"nome": "Last Coat", "texto": "A stain that is half gone comes loose more easily.", "unidade": "{}% below half"},
+  "braco": {"nome": "Loose Arm", "texto": "The strike comes from the shoulder. Each level adds more than the last.", "unidade": "{}%"},
+  "corpo": {"nome": "Whole Body", "texto": "Your whole body goes into it. Each level weighs more than the last.", "unidade": "{}%"},
+  "bisturi": {"nome": "Scalpel", "texto": "More damage to the knot, the last fight of each painting.", "unidade": "{}% vs. the knot"},
+  "contratempo": {"nome": "Offbeat", "texto": "One more strike between the beats.", "unidade": "{}% strength"},
+  "frasco": {"nome": "Flask", "texto": "More solvent at the start of the run.", "unidade": "{} s"},
+  "garrafao": {"nome": "Demijohn", "texto": "A bigger bottle beside the first one.", "unidade": "{} s more"},
+  "luva": {"nome": "Glove", "texto": "Touching a stain costs less solvent.", "unidade": "{} s"},
+  "reflexo": {"nome": "Reflex", "texto": "If a stain touches you, the cursor hits back and shoves everything around it.", "unidade": "{}% damage around"},
+  "folego": {"nome": "Second Wind", "texto": "Once per run, solvent that has run out comes back.", "unidade": "{} s"},
+  "embalo": {"nome": "Momentum", "texto": "The longer the run, the harder you strike. The cursor slowly lights up.", "unidade": "{}% per second"},
+  "gotas": {"nome": "Drops", "texto": "Drops of solvent give back more time.", "unidade": "{} s"},
+  "contagotas": {"nome": "Dropper", "texto": "Any stain may let a drop fall when it bursts.", "unidade": "{}% per burst"},
+  "tampa": {"nome": "Stopper", "texto": "Solvent drains more slowly.", "unidade": "{}% of the speed"},
+  "reaproveitar": {"nome": "Strainer", "texto": "Every master stain that bursts gives back strained solvent.", "unidade": "{} s per master stain"},
+  "peneira": {"nome": "Sieve", "texto": "Everything yields more pixels.", "unidade": "{}%"},
+  "fina": {"nome": "Fine Sieve", "texto": "Catches what the first one let through.", "unidade": "{}%"},
+  "premio": {"nome": "Clean Wave", "texto": "Finish a wave before the next one comes and earn a bonus.", "unidade": "{}% bonus"},
+  "veio": {"nome": "Vein of Indigo", "texto": "Master stains give up more indigo.", "unidade": "{} per master stain"},
+  "chamariz": {"nome": "Lure", "texto": "One more master stain every three waves.", "unidade": "{} more master stain"},
+  "enxame": {"nome": "Swarm", "texto": "More stains in each wave: more danger and more pixels.", "unidade": "{}% stains"},
+  "nuvem": {"nome": "Cloud", "texto": "Swarm carries on from here. The screen fills up.", "unidade": "{}% stains"},
+  "pepita": {"nome": "Nugget", "texto": "Now and then a golden stain turns up. It is worth twenty.", "unidade": "{}% chance"},
+  "dobra": {"nome": "Double", "texto": "A burst may pay twice.", "unidade": "{}% chance"},
+  "lupa": {"nome": "Magnifying Glass", "texto": "Hidden clues glow when the cursor passes close by.", "unidade": "{} clue nearby"},
+  "respingo": {"nome": "Splash", "texto": "Each stain that bursts cleans more of the painting.", "unidade": "{} blocks"},
+  "poca": {"nome": "Puddle", "texto": "The splash spreads before it dries.", "unidade": "{} more blocks"},
+  "esponja": {"nome": "Sponge", "texto": "The square wipes away grime just by passing over it.", "unidade": "{} blocks per beat"},
+  "corrente": {"nome": "Chain", "texto": "The burst jumps to nearby stains.", "unidade": "{} jump|{} jumps"},
+  "elo": {"nome": "Link", "texto": "The jump loses less strength on the way.", "unidade": "{}% of the strength"},
+  "espirro": {"nome": "Spatter", "texto": "Each burst stain flings droplets that hurt the others.", "unidade": "{} droplets"},
+  "pingos": {"nome": "More Droplets", "texto": "More droplets per burst.", "unidade": "{} droplets"},
+  "pingo2": {"nome": "Heavy Droplets", "texto": "Droplets go through the first stain and hit harder.", "unidade": "{}% of the strength"},
+  "luz": {"nome": "Second Light", "texto": "A smaller square leaves the cursor and hunts stains on its own.", "unidade": "{} light"},
+  "luzforte": {"nome": "Strong Light", "texto": "The lights that hunt on their own hit harder.", "unidade": "{}% of the strength"},
+  "luzligeira": {"nome": "Swift Light", "texto": "The lights move faster.", "unidade": "{}%"},
+  "luz3": {"nome": "More Lights", "texto": "One more light comes out to help.", "unidade": "{} light|{} lights"},
+  "mare": {"nome": "Tide", "texto": "Now and then a swell rolls out from the cursor. It reaches even underwater.", "unidade": "{} swell every 8 beats"},
+  "cheia": {"nome": "High Tide", "texto": "The swell hits harder and travels farther.", "unidade": "{}% of the strength"},
+  "ressaca": {"nome": "Undertow", "texto": "The swell comes back sooner.", "unidade": "every {} beats"},
+  "sal": {"nome": "Salt", "texto": "Stains over clean paint dry out and take more damage.", "unidade": "{}% damage"},
+  "rede": {"nome": "Net", "texto": "Three bursts in one strike yield more pixels.", "unidade": "{}%"},
+  "vela": {"nome": "Candle", "texto": "Where the cursor rests, a lit candle stays behind, striking on its own.", "unidade": "{} candle"},
+  "pavio": {"nome": "Wick", "texto": "The candle lasts longer.", "unidade": "{} s"},
+  "chama": {"nome": "Flame", "texto": "The candle burns stronger and farther.", "unidade": "{}% of the strength"},
+  "procissao": {"nome": "Procession", "texto": "More candles lit at the same time.", "unidade": "{} candle|{} candles"},
+  "benta": {"nome": "Holy Water", "texto": "Drops of solvent yield pixels too.", "unidade": "{} pixels per drop"},
+  "pendulo": {"nome": "Pendulum", "texto": "A weight swings around the cursor and hits everything in its path.", "unidade": "{} swing"},
+  "peso": {"nome": "Weight", "texto": "The pendulum hits harder.", "unidade": "{}% of the strength"},
+  "corda": {"nome": "Long Rope", "texto": "The swing goes farther out.", "unidade": "{}%"},
+  "dois": {"nome": "Two Swings", "texto": "A second weight, on the other side.", "unidade": "{} weight|{} weights"},
+  "impulso": {"nome": "Push", "texto": "Bursting stains on the move yields more.", "unidade": "{}% on the move"},
+  "giz": {"nome": "Chalk", "texto": "The cursor leaves a chalk line that hurts whatever touches it.", "unidade": "{} line"},
+  "gizgrosso": {"nome": "Thick Chalk", "texto": "The line gets wider and hurts more.", "unidade": "{}% of the strength"},
+  "traco": {"nome": "Long Line", "texto": "The line takes longer to fade.", "unidade": "{} s"},
+  "fila": {"nome": "Single File", "texto": "Hurting one stain also hurts the others of its kind.", "unidade": "{}% of the damage shared"},
+  "recreio": {"nome": "Recess", "texto": "The bell rings: an easy wave, full of pixels.", "unidade": "{} of every 5 waves"},
+  "par": {"nome": "Partner", "texto": "A second cursor dances across from you, mirroring your every move.", "unidade": "{}% of the strength"},
+  "passo": {"nome": "In Step", "texto": "Your partner hits almost as hard as you do.", "unidade": "{}% of the strength"},
+  "giro": {"nome": "Twirl", "texto": "When the two of you meet, the strike sweeps a full circle.", "unidade": "{} twirl per meeting"},
+  "salao": {"nome": "Full House", "texto": "More stains join the dance floor.", "unidade": "{}% stains"},
+  "trilho": {"nome": "Rails", "texto": "Every bar, a train of light crosses the screen level with the cursor.", "unidade": "{} train per bar"},
+  "locomotiva": {"nome": "Locomotive", "texto": "The train hits harder.", "unidade": "{}% of the strength"},
+  "dupla": {"nome": "Double Track", "texto": "Another train crosses the screen from top to bottom.", "unidade": "{} track|{} tracks"},
+  "apito": {"nome": "Whistle", "texto": "The train whistles and every stain stops to listen.", "unidade": "{} s every 16 beats"},
+  "bagagem": {"nome": "Luggage", "texto": "The more waves you last, the more the run pays at the end.", "unidade": "{}% per wave"},
+  "cantiga": {"nome": "Song", "texto": "Over clean paint, each beat lets go a note that seeks out a stain.", "unidade": "{} note per beat"},
+  "voz": {"nome": "Voice", "texto": "The notes hit harder.", "unidade": "{}% of the strength"},
+  "colo": {"nome": "In Arms", "texto": "Stains grow gentle near the cursor.", "unidade": "{}% slower"},
+  "refrao": {"nome": "Refrain", "texto": "Each note comes back and strikes again.", "unidade": "{} note|{} notes"},
+  "manta": {"nome": "Blanket", "texto": "Bursting stains over clean paint yields more.", "unidade": "{}% over clean paint"},
+  "obra": {"nome": "The Whole Work", "texto": "Light, swell, candle, pendulum, chalk, partner, train and song all strike together.", "unidade": "{} time every 4 bars"},
+  "poucos": {"nome": "Little by Little", "texto": "Everything gets a little better, until the last painting.", "unidade": "{}% to everything"}
+ }
+}

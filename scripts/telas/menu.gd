@@ -6,6 +6,7 @@ extends Tela
 signal zerar
 signal opcao_mudou             ## jogo.gd reaplica som, janela e golpes
 signal creditos
+signal licencas
 signal parede
 signal final
 
@@ -38,21 +39,27 @@ func _ready() -> void:
 	lista.mudou.connect(func(id: String, v: int) -> void:
 		Ajustes.mudar(id, v)
 		musica.passar()
-		opcao_mudou.emit())
+		opcao_mudou.emit()
+		if id == "idioma":
+			_nomear()
+			lista.trocar(_opcoes()))
 	acaso.seed = 3
 	for i in 46:
 		_pos.append(Vector3(acaso.randf_range(760, 1900), acaso.randf_range(60, 1000), acaso.randf() * TAU))
 
 func abrir() -> void:
 	super()
-	# o nome do jogo ocupa duas linhas, cortado na vírgula
-	var nome := tr("TITULO").split(", ")
-	_titulo.texto = nome[0] + ","
-	_resto.texto = nome[1]
+	_nomear()
 	_titulo.revelar(1.1, 0.7)
 	_resto.revelar(0.9, 1.3)
 	_retratar()
 	_abrir_pagina("inicio", 1.7)
+
+## O nome do jogo ocupa duas linhas, cortado na vírgula.
+func _nomear() -> void:
+	var nome := tr("TITULO")
+	_titulo.texto = nome.get_slice(", ", 0) + ","
+	_resto.texto = nome.get_slice(", ", 1)
 
 func adiantar() -> bool:
 	if lista.pronta():
@@ -95,14 +102,20 @@ func _abrir_pagina(p: String, espera := 0.0) -> void:
 				r.append(acao.call("sair", tr("MENU_SAIR")))
 			lista.mostrar(r, espera)
 		"opcoes":
-			lista.tam = 46
-			var itens := Ajustes.itens(self)
+			var itens := _opcoes()
 			lista.passo = minf(64.0, 480.0 / itens.size())
+			lista.tam = mini(46, int(lista.passo * 0.88))
 			lista.mostrar(itens, espera)
 		"novo":
 			_aviso = tr("MENU_APAGAR_AVISO")
 			lista.mostrar([acao.call("voltar", tr("MENU_APAGAR_NAO")), acao.call("apagar", tr("MENU_APAGAR_SIM"))], espera)
 	lista.position.y = 640.0 if _aviso != "" else 520.0
+
+## As opções da pausa e, só aqui, a porta para as licenças.
+func _opcoes() -> Array:
+	var r := Ajustes.itens(self)
+	r.insert(r.size() - 1, { "id": "licencas", "texto": tr("MENU_LICENCAS"), "tipo": "acao" })
+	return r
 
 func _escolheu(id: String) -> void:
 	musica.confirmar()
@@ -110,6 +123,7 @@ func _escolheu(id: String) -> void:
 		"jogar": seguir.emit()
 		"apagar": zerar.emit()
 		"creditos": creditos.emit()
+		"licencas": licencas.emit()
 		"parede": parede.emit()
 		"final": final.emit()
 		"sair": get_tree().quit()
@@ -160,7 +174,7 @@ func _draw() -> void:
 	draw_texture_rect(_grande, GRANDE, false, tom)
 	if not prog.acabou():
 		var q := prog.atual()
-		var s := "%s, %s" % [q.nome, q.ano]
+		var s := tr("NOME_ANO") % [q.nome, q.ano]
 		if tem_salvo:
 			s += "   " + tr("BANCADA_LIMPO") % floori(prog.ficha().limpo * 100.0)
 		txt(s, GRANDE.position.x, 720, 34, Color(AREIA, l * trecho(1.2, 1.8)), GRANDE.size.x, HORIZONTAL_ALIGNMENT_CENTER)

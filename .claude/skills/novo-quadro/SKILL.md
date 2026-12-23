@@ -32,4 +32,6 @@ Cada tela é uma entrada em `dados/quadros.json`; um quadro com três telas são
 5. **Árvore.** Terminar um quadro dá a tinta dele, que abre uma ferramenta nova e os potes ligados a ela. Eles já têm código, mas a força foi escolhida sem o quadro existir: jogue a tela com eles (`--tem=vela:1,pavio:2`) e ajuste se um deles dominar ou não fizer diferença.
 6. **Confira** com `conferir-jogo` (completo) e olhe a tela com `--quadro=<posição na lista, de 0> --foto=<pasta>`: pistas e nó devem cair sobre o desenho certo.
 
+7. **Outras línguas.** `regra`, `carta`, `carta_metade` e nomes das pistas também em `dados/idiomas/{en,es,zh}.json`, na mesma ordem, seguindo `ferramentas/localizacao.md`. `teste_idiomas.gd` acusa o que faltar.
+
 Antes do fim do jogo, nenhum texto pode revelar a morte de Clara nem explicar a fita, a cadeira vazia ou a frase do pai.

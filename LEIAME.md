@@ -39,6 +39,7 @@ Jogo incremental em Godot 4.8. Os dez quadros e o final estão no jogo. Regras d
 - Rodas (quadro 7): `scripts/manchas/roda.gd` e `no_roda.gd`, números em `tipos.roda` e `tipos.no_roda`. Trocam de sentido no compasso da música.
 - Balanços (quadro 5): `scripts/manchas/balanco.gd` e `no_balanco.gd`, números em `tipos.balanco` e `tipos.no_balanco`. Uma tela pode ter chances próprias para cada mancha: campo `sorteio` em `dados/quadros.json`.
 - Teto de manchas na tela: `limite`, em `dados/ondas.json`. Com 60, Enxame, Nuvem e Salão cheio no máximo perdiam de 20 a 35% dos estouros; com 120, no máximo 6%. O que não cabe espera a vez.
+- Línguas: português, inglês, espanhol e chinês simplificado. `scripts/idioma.gd` escolhe e lê; textos, tom e glossário em `ferramentas/localizacao.md`. Na primeira vez vale a língua do sistema, ou inglês; quem já jogava continua em português. `-- --idioma=en` abre numa língua sem gravar.
 - Tecla G: um ou dois golpes por batida.
 
 - Abrir: importe `project.godot` no Godot 4.8 e aperte F5.
@@ -49,5 +50,5 @@ Jogo incremental em Godot 4.8. Os dez quadros e o final estão no jogo. Regras d
 - `painel.gd`: barras e números da run, encaixados nas faixas da moldura. A moldura sai de `arte-fonte/moldura.py`, com o buraco da pintura em (96, 54) e 1728x972.
 - Simular: `ferramentas/simular.sh <godot> <pasta> [opções]`. Outras opções depois de `--`: `--demo`, `--forte`, `--limpo`, `--praia`, `--tela2`, `--quadro=1`, `--hab=1.6`, `--foto=<pasta>`.
 - Página: exporte Web e rode `python3 ferramentas/preparar_pagina.py <pasta>`.
-- Fontes: Jersey 15 (`fontes/OFL.txt`) e Kalam, na assinatura de Helena (`fontes/OFL-Kalam.txt`). As duas são OFL.
+- Fontes: Jersey 15 (`fontes/OFL.txt`) e Kalam, na assinatura de Helena (`fontes/OFL-Kalam.txt`). Em chinês, Fusion Pixel 12 (`fontes/OFL-FusionPixel.txt`) e, na assinatura, Long Cang (`fontes/OFL-LongCang.txt`). Todas são OFL.
 - Arte: `arte-fonte/` guarda os `.aseprite` e os scripts que os geram; o Godot ignora essa pasta.

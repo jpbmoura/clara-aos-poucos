@@ -245,7 +245,7 @@ func _quadro() -> void:
 			var c := b.get_center()
 			var cor := OURO if b.has_point(get_local_mouse_position()) else AREIA
 			draw_colored_polygon(PackedVector2Array([c + Vector2(24 * d, 0), c + Vector2(-18 * d, -42), c + Vector2(-18 * d, 42)]), cor)
-	txt("%s, %s" % [q.nome, q.ano], 132, 968, 48)
+	txt(tr("NOME_ANO") % [q.nome, q.ano], 132, 968, 48)
 	if _telas.size() > 1:
 		txt(tr("BANCADA_TELA") % [_tela + 1, _telas.size()], 132, 1024, 34, AREIA)
 	for n in q.pistas.size():

@@ -12,6 +12,8 @@ var quadros: Array
 var upgrades: Array
 var tintas: Array             ## uma por quadro: nome e cor
 var _por_id := {}
+var _quadros_pt: Dictionary    ## os arquivos como estão, em português
+var _arvore_pt: Dictionary
 var ondas: Dictionary
 var abertura: Dictionary
 var atalhos: Dictionary        ## o mesmo, para quem testa a partir de um quadro seguinte
@@ -28,18 +30,45 @@ var frases: Array = []         ## frases dos primeiros minutos já vistas; recom
 var grava := true
 
 func _init() -> void:
-	var q: Dictionary = (load("res://dados/quadros.json") as JSON).data
-	quadros = q.quadros
-	abertura = q.abertura
+	_quadros_pt = (load("res://dados/quadros.json") as JSON).data
+	var q := _quadros_pt
+	quadros = (q.quadros as Array).duplicate(true)      # cópias: traduzir() escreve nelas
+	abertura = (q.abertura as Dictionary).duplicate()
 	atalho = q.atalho
 	atalhos = q.atalhos
-	var a: Dictionary = (load("res://dados/arvore.json") as JSON).data
-	upgrades = a.upgrades
-	tintas = a.tintas
+	_arvore_pt = (load("res://dados/arvore.json") as JSON).data
+	var a := _arvore_pt
+	upgrades = (a.upgrades as Array).duplicate(true)
+	tintas = (a.tintas as Array).duplicate(true)
 	for x in upgrades:
 		_por_id[x.id] = x
 	ondas = (load("res://dados/ondas.json") as JSON).data
+	traduzir()
 	zerar()
+
+## Põe os textos na língua atual. `unidade` fica em português, porque efeito() a lê; a ficha mostra `medida`.
+func traduzir() -> void:
+	var q := _quadros_pt
+	var a := _arvore_pt
+	var t := Idioma.textos
+	abertura = Idioma.parte("abertura", q.abertura)
+	for i in quadros.size():
+		var novo: Dictionary = t.get("quadros", {}).get(quadros[i].id, {})
+		for campo: String in ["regra", "carta", "carta_metade"]:
+			quadros[i][campo] = novo.get(campo, q.quadros[i][campo])
+		quadros[i].nome = t.nomes[int(quadros[i].quadro) - 1] if t.has("nomes") else q.quadros[i].nome
+		for p in quadros[i].pistas.size():
+			quadros[i].pistas[p].nome = novo.pistas[p] if novo.has("pistas") else q.quadros[i].pistas[p].nome
+	for i in tintas.size():
+		tintas[i].nome = t.tintas[i] if t.has("tintas") else a.tintas[i].nome
+		tintas[i].quadro = t.nomes[i] if t.has("nomes") else a.tintas[i].quadro
+	for i in upgrades.size():
+		var de: Dictionary = a.upgrades[i]
+		var novo: Dictionary = t.get("upgrades", {}).get(de.id, de)
+		upgrades[i].nome = novo.nome
+		upgrades[i].texto = novo.texto
+		upgrades[i].medida = novo.unidade
+		upgrades[i].ramo = t.get("ramos", {}).get(de.ramo, de.ramo)
 
 func zerar() -> void:
 	quadro = 0
@@ -107,8 +136,8 @@ func efeito(id: String) -> float:
 
 func descreve(id: String, n: int) -> String:
 	var v := valor(id, n)
-	var s := str(roundi(v)) if absf(v - roundf(v)) < 0.05 or v > 40.0 else ("%.1f" % v).replace(".", ",")
-	return s + str(u(id).unidade)
+	var s := str(roundi(v)) if absf(v - roundf(v)) < 0.05 or v > 40.0 else Idioma.decimal(v)
+	return Idioma.medida(s, str(u(id).medida))
 
 # ---------- a árvore ----------
 
@@ -269,9 +298,4 @@ func _aplicar(d: Dictionary) -> void:
 			fichas[i].pistas.append(int(x))
 
 static func numero(v: float) -> String:
-	var s := str(floori(v))
-	var r := ""
-	while s.length() > 3:
-		r = "." + s.right(3) + r
-		s = s.left(-3)
-	return s + r
+	return Idioma.inteiro(v)
