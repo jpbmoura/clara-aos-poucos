@@ -62,6 +62,7 @@ func _init() -> void:
 	await process_frame
 	j.set_process(false)
 	_todos_tem_codigo()
+	_degraus()
 	_vela(); _pendulo(); _giz(); _par(); _trilho(); _cantiga(); _obra()
 	print("%d falhas" % _falhas)
 	quit(1 if _falhas > 0 else 0)
@@ -76,6 +77,18 @@ func _todos_tem_codigo() -> void:
 		if not ('"%s"' % u.id) in tudo and not ("niveis.%s" % u.id) in tudo:
 			sem.append(u.id)
 	_confere("todo pote tem código", sem.is_empty(), ", ".join(sem))
+
+## Braço solto e Corpo todo: cada nível multiplica a força por mais que o anterior.
+func _degraus() -> void:
+	_run()
+	var sem: float = j._forca
+	for id: String in ["braco", "corpo"]:
+		var ok := true
+		for n in range(2, int(j.prog.u(id).max) + 1):
+			var antes: float = j.prog.valor(id, n - 1)
+			ok = ok and j.prog.valor(id, n) / antes > antes / j.prog.valor(id, n - 2) + 0.05
+		_run({ id: 1 })
+		_confere(id, ok and _perto(j._forca / sem, j.prog.u(id).passo), "%.2f vezes a força" % (j._forca / sem))
 
 func _vela() -> void:
 	_run({ vela = 1 })

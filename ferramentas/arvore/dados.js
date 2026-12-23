@@ -42,6 +42,8 @@ var ARVORE = [];
   no('golpe', 'dourado', 'Golpe dourado', -2, -3, 'certeiro', P, 0.9, 2.22, 6, 5, ['d', 1.12], ['+', 300, 50, '%'], '101038FE38101000', 'O golpe dourado bate ainda mais.');
   no('golpe', 'demao1', 'Primeira demão', -3, -2, 'certeiro', P, 0.8, 2.11, 6, 4, ['d', 1.09], ['+', 0, 25, '% em mancha inteira'], 'FFFF5A5210000000', 'O primeiro golpe em cada mancha pega em cheio.');
   no('golpe', 'demao2', 'Última demão', -3, -3, 'demao1', P, 0.8, 2.11, 6, 6, ['d', 1.12], ['+', 0, 25, '% abaixo da metade'], '00000010525AFFFF', 'Mancha pela metade se solta mais fácil.');
+  no('golpe', 'braco', 'Braço solto', -4, -2, 'demao1', P, 2.5, 3.2, 4, 5, ['d', 1.45], ['^', 100, 1.3, '%', 0.1], '060F1E3C78F0E040', 'O golpe vem do ombro. Cada nível soma mais força que o anterior.');
+  no('golpe', 'corpo', 'Corpo todo', -4, -3, 'braco', P, 2.5, 2.5, 6, 8, ['d', 1.65], ['^', 100, 1.4, '%', 0.1], '1818FF7E3C3C66C3', 'O corpo inteiro vai no golpe. Cada nível pesa mais que o último.', 1);
   no('golpe', 'bisturi', 'Bisturi', 1, -3, 'contratempo', P, 1, 2.22, 8, 2, ['b', 1.18], ['+', 100, 25, '% contra o nó'], '03070E1C38304080', 'Mais dano no nó, a última luta de cada quadro.');
   no('golpe', 'contratempo', 'Contratempo', 1, -2, 'largura', A, 1, 1.8, 3, 1, ['d', 1.17], ['+', 0, 20, '% de força'], '10387C11133E1210', 'Um golpe a mais entre as batidas.');
   // ---- Solvente
