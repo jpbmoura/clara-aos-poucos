@@ -2,7 +2,7 @@ extends Mancha
 ## Trem de manchas: uma locomotiva e vagões, só na horizontal. O trilho acende antes; na batida forte ele parte, cruza a
 ## tela depressa e, do outro lado, escolhe outro trilho. Saia da linha e bata nos vagões que passam.
 ## Sem a locomotiva, os vagões que sobram andam devagar.
-## PROPOSTA, sem aprovação de Jota. Tudo que dá para ajustar está em dados/ondas.json, em tipos.trem:
+## Tudo que dá para ajustar está em dados/ondas.json, em tipos.trem:
 ##   vagoes    quantos vão atrás da locomotiva
 ##   espaco    distância entre um e outro, em unidades do mundo
 ##   lider     quantas vezes a vida dos vagões, para a locomotiva

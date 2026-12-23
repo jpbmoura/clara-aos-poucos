@@ -1,7 +1,7 @@
 extends Mancha
 ## Fila: uma líder e as outras atrás, cada uma seguindo a da frente. Sem a líder, as outras se espalham correndo.
 ## Enquanto a fila anda, a última vale mais: a escolha é desfazer do fim para o começo ou acertar logo a líder.
-## PROPOSTA, sem aprovação de Jota. Tudo que dá para ajustar está em dados/ondas.json, em tipos.fila:
+## Tudo que dá para ajustar está em dados/ondas.json, em tipos.fila:
 ##   ponta    meia da líder e da última, que são maiores que as outras
 ##   quantas  tamanho da fila, com a líder
 ##   espaco   distância entre uma e outra, em unidades do mundo

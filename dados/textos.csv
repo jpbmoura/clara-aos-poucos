@@ -96,10 +96,10 @@ PAREDE_TOTAL,Pistas: %d de %d,Clues: %d of %d,Pistas: %d de %d,线索：%d / %d
 MENU_CREDITOS,Créditos,Credits,Créditos,制作名单
 MENU_SAIR,Sair,Quit,Salir,退出
 MENU_VOLTAR,Voltar,Back,Volver,返回
-MENU_APAGAR_AVISO,Começar de novo apaga os quadros já limpos e todos os potes da bancada.,Starting over erases every painting you have cleaned and every jar on the bench.,Empezar de nuevo borra los cuadros que ya limpiaste y todos los tarros del banco de trabajo.,重新开始会清除所有已修复的画，以及工作台上的全部颜料罐。
+MENU_APAGAR_AVISO,Começar de novo apaga os quadros já limpos e todos os potes da bancada.,Starting over erases every painting you have cleaned and every jar on the bench.,Empezar de nuevo borra los cuadros que ya limpiaste y todos los tarros.,重新开始会清除所有已修复的画，以及工作台上的全部颜料罐。
 MENU_APAGAR_NAO,"Não, voltar","No, go back","No, volver",不，返回
 MENU_APAGAR_SIM,"Sim, apagar e começar","Yes, erase and start over","Sí, borrar y empezar",是，清除并重新开始
-MENU_TESTE,Só no editor:  3 A Praia    4 O Batizado    9 final,Editor only:  3 to 8 paintings    9 ending,Solo en el editor:  3 a 8 cuadros    9 final,仅编辑器：  3 至 8 各幅画    9 结局
+MENU_TESTE,Só no editor:  3 a 9 quadros    0 final,Editor only:  3 to 9 paintings    0 ending,Solo en el editor:  3 a 9 cuadros    0 final,仅编辑器：  3 至 9 各幅画    0 结局
 OPCAO_IDIOMA,Idioma,Language,Idioma,语言
 OPCAO_MUSICA,Música,Music,Música,音乐
 OPCAO_EFEITOS,Efeitos,Effects,Efectos,音效
@@ -137,3 +137,4 @@ LICAO_GOTA,Gotas devolvem tempo.,Drops give time back.,Las gotas devuelven tiemp
 LICAO_ANIL,Anil compra os potes especiais.,Indigo buys the special jars.,El añil compra los tarros especiales.,靛蓝可以购买特殊的颜料罐。
 LICAO_PISTA,Uma pista. Há três em cada quadro.,A clue. There are three in every painting.,Una pista. Hay tres en cada cuadro.,一条线索。每幅画里都有三条。
 LICAO_NO,"O nó guarda o dano, mesmo se o solvente acabar.","The knot keeps its damage, even if your solvent runs out.","El nudo conserva el daño, aunque se acabe el disolvente.",就算溶剂耗尽，蓝结受的伤也不会恢复。
+LICAO_NO_COLO,Fique parado perto do nó e ele se abre.,Hold still near the knot and it opens.,Quédate quieto cerca del nudo y se abre.,在蓝结旁边停住不动，它就会打开。

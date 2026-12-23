@@ -60,8 +60,8 @@ func _nomear() -> void:
 	# os caracteres chineses são mais altos: o título encolhe e a segunda linha desce, para não se tocarem
 	var alto := Idioma.ideograma(nome[0])
 	_titulo.tam = 210 if alto else 250
-	_titulo.position.y = 124.0 if alto else 92.0
-	_resto.position.y = 330.0 if alto else 306.0
+	_titulo.position.y = 144.0 if alto else 92.0
+	_resto.position.y = 346.0 if alto else 306.0
 	_titulo.texto = nome.get_slice(corte, 0) + ("," if corte == ", " else "")
 	_resto.texto = nome.get_slice(corte, 1)
 

@@ -342,7 +342,7 @@ func _atalho(qual: Key) -> void:
 			Opcoes.ajuste = clampf(Opcoes.ajuste + (0.01 if qual == KEY_RIGHT else -0.01), -0.25, 0.25)
 			_guardar_opcoes()
 			_avisar(tr("AVISO_AJUSTE") % roundi(musica.ajuste * 1000.0))
-		KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8:  # só no editor: vai direto ao quadro 3 a 8, sem tocar no progresso salvo
+		KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9:  # só no editor: vai direto ao quadro 3 a 9, sem tocar no progresso salvo
 			if OS.is_debug_build() and atelie.tela == Atelie.INICIO:
 				prog.grava = false
 				atelie.bancada.esquecer()
@@ -353,7 +353,7 @@ func _atalho(qual: Key) -> void:
 				_por_quadro()
 				musica.modo = Musica.LOJA
 				atelie.abrir(Atelie.CARTA)
-		KEY_9:                    # só no editor: o final
+		KEY_0:                    # só no editor: o final
 			if OS.is_debug_build() and atelie.tela == Atelie.INICIO:
 				atelie.abrir(Atelie.FINAL)
 
@@ -733,7 +733,7 @@ func _bater(passo: int, cel: Vector2) -> void:
 		manchas.texto(_pos + Vector2(0, -60), tr("RUN_ACORDE"), Manchas.OURO)
 		musica.pista()
 	if prog.niveis.esponja > 0:
-		parede.respingar(cel, roundi(prog.efeito("esponja") / parede.parte_da_camada()), mare)
+		parede.respingar(cel, roundi(prog.efeito("esponja") * float(prog.atual().get("esponja", 1.0)) / parede.parte_da_camada()), mare)
 		_estourar(parede.quebrados, cel, 0.5)
 	var acertou := _golpe(cel, dano, forte)
 	_seguidos = _seguidos + 1 if acertou > 0 or _seguidos < 0 else 0
@@ -855,7 +855,7 @@ func _acordar_no() -> void:
 	var a: Array = prog.atual().no
 	manchas.soltar_no(Vector2(a[0] + a[2] * 0.5, a[1] + a[3] * 0.5) * LADO, prog.atual().vida_no, prog.atual().get("chefe", "no"), prog.ficha().no_vida)
 	_avisar(tr("RUN_NO_ACORDOU"), Manchas.ANIL)
-	licoes.dizer("no")
+	licoes.dizer("no_colo" if prog.atual().get("chefe") == "no_colo" else "no")
 	musica._som("estouro", -5.0, 0.4)
 
 func _virgula(v: float) -> String:
@@ -1168,7 +1168,7 @@ func _robo(dt: float) -> void:
 		var d := m.p.distance_to(_pos)
 		if m.fere and m.nasce < 0.2 and d < m.meia + 60.0:
 			fuga += (_pos - m.p) / maxf(d, 1.0) * (m.meia + 60.0 - d) * 3.0
-		if not m.ocupa or m.molhada:
+		if not m.ocupa or m.molhada or m.abrigo:
 			continue
 		var n := d - (220.0 if m.encalhe > 0.5 else 0.0) - (260.0 if m.tipo == "gota" else 0.0) - (160.0 if m.tipo == "mestre" else 0.0) - (450.0 if m.firme else 0.0)
 		if n < nota:
