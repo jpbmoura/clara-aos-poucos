@@ -35,6 +35,7 @@ func _init() -> void:
 	_licoes()
 	_fila()
 	_rodas()
+	_trens()
 	_controle()
 	_no()
 	quit(1 if _falhas > 0 else 0)
@@ -157,7 +158,7 @@ func _licoes() -> void:
 	_abrir("casamento")
 	tique.call(2.0)
 	_confere("quem recomeça não vê a frase de novo", l.modulate.a == 0.0 and l._alvo != null)
-	for caso: Array in [["berco", "verniz"], ["praia1", ""], ["batizado1", "gemea"], ["quintal1", "balanco"], ["quintal2", ""], ["escola1", "fila"], ["baile1", "roda"]]:
+	for caso: Array in [["berco", "verniz"], ["praia1", ""], ["batizado1", "gemea"], ["quintal1", "balanco"], ["quintal2", ""], ["escola1", "fila"], ["baile1", "roda"], ["estacao1", "trem"]]:
 		_abrir(caso[0])
 		j.manchas._proxima()
 		var fila: Array = j.manchas._fila.map(func(x: Array) -> String: return x[1])
@@ -221,6 +222,45 @@ func _rodas() -> void:
 		o.mover(DT, Vector2.UP, 500.0)
 	_confere("depois volta ao valor de antes", o.valor == antes)
 
+func _trens() -> void:
+	_abrir("estacao1")
+	j.manchas.alvo = Vector2(960, 540)
+	var m: Mancha = j.manchas.criar("trem", Vector2(900, 540))
+	m.ao_nascer()
+	var trem: Array = j.manchas.lista.duplicate()
+	var andar := func(segundos: float) -> void:
+		for k in roundi(segundos / DT):
+			for o: Mancha in trem:
+				if not o.morta:
+					j.manchas._mover(o, DT)
+	andar.call(1.0)
+	var fora := trem.all(func(o: Mancha) -> bool: return o.p.x < 0.0 or o.p.x > 1920.0)
+	_confere("o trem espera fora da tela, com o trilho aceso", trem.size() == 5 and fora and m.parado == 1)
+	m.compasso(0)
+	andar.call(1.5)
+	_confere("na batida forte ele parte, em linha", absf(m.p.x - 960.0) < 960.0 and trem.all(func(o: Mancha) -> bool: return o.p.y == m.p.y))
+	_confere("os vagões mantêm a distância", absf(absf(trem[4].p.x - m.p.x) - 4 * 66.0) < 2.0, str(trem[4].p.x - m.p.x))
+	var lado: float = m.lado
+	m.morta = true
+	var x: float = trem[1].p.x
+	andar.call(0.5)
+	_confere("sem a locomotiva, o resto segue devagar", absf(trem[1].p.x - x) < 200.0 and absf(trem[1].p.x - x) > 60.0, str(trem[1].p.x - x))
+	andar.call(12.0)
+	_confere("do outro lado, volta por outro trilho", trem[1].lado == -lado and trem[1].parado == 1)
+	_abrir("estacao4")
+	j._acordar_no()
+	var c: Mancha = j.manchas.chefe
+	c.nasce = 0.0
+	j.manchas.batida = 10.0
+	c.mover(DT, Vector2.UP, 500.0)
+	_confere("o nó na janela aberta pode ser ferido", j.manchas.alcancavel(c))
+	c.compasso(0)
+	c.compasso(0)
+	c.mover(DT, Vector2.UP, 500.0)
+	var antes: float = c.hp
+	j.manchas.ferir(c, 1000.0, 9)
+	_confere("a caminho da outra janela, não", not j.manchas.alcancavel(c) and c.hp == antes)
+
 func _controle() -> void:
 	_confere("alavanca solta não move o pincel", Controle.curva(Vector2(0.1, -0.1)) == Vector2.ZERO)
 	_confere("alavanca no fim anda na velocidade cheia, também na diagonal", is_equal_approx(Controle.curva(Vector2(0, 1)).length(), 1.0)
@@ -267,7 +307,7 @@ func _no() -> void:
 	verniz.cheio = 1e6
 	j.manchas.ferir(verniz, 1e7, 0)
 	_confere("a descarga do verniz não acaba com o nó", chefe.hp > chefe.cheio * 0.9, "resta %.2f" % (chefe.hp / chefe.cheio))
-	for id: String in ["casamento", "batizado2", "quintal3", "escola3", "baile3"]:
+	for id: String in ["casamento", "batizado2", "quintal3", "escola3", "baile3", "estacao4"]:
 		j.prog.zerar()
 		_abrir(id)
 		j._acordar_no()

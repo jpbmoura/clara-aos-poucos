@@ -806,6 +806,205 @@
 				45
 			],
 			"chefe": "no_roda"
+		},
+		{
+			"id": "estacao1",
+			"tema": "recado-2",
+			"quadro": 8,
+			"nome": "A Estação",
+			"ano": "1941",
+			"sujeira": "14171a",
+			"adere": 100.0,
+			"ritmo_ref": 80,
+			"dureza": 3000.0,
+			"valor": 8.0,
+			"demaos": 4,
+			"alcance": 1.4,
+			"tela": [
+				1,
+				4
+			],
+			"verdadeira": "res://arte/estacao1_verdadeira.png",
+			"falsa": "res://arte/estacao1_falsa.png",
+			"vida_no": 0,
+			"antes": "“Em 1936 eu tinha 14 anos e achava que sabia de tudo o que se passava naquela casa. Se ele ia ver a Clara, voltava e não dizia uma palavra. Eu teria ido junto, era só me chamar. E ele cobriu os dois, ela e ele mesmo. Não consigo imaginar do que tinha vergonha.”",
+			"regra": "",
+			"carta": "",
+			"carta_metade": "",
+			"pistas": [
+				{
+					"nome": "Uma locomotiva sem número",
+					"area": [
+						55,
+						27,
+						9,
+						4
+					]
+				}
+			],
+			"manchas": [
+				"trem"
+			],
+			"sorteio": [
+				{
+					"tipo": "trem",
+					"desde": 1,
+					"ate": 0.13
+				}
+			]
+		},
+		{
+			"id": "estacao2",
+			"tema": "recado-2",
+			"quadro": 8,
+			"nome": "A Estação",
+			"ano": "1941",
+			"sujeira": "14171a",
+			"adere": 128.0,
+			"ritmo_ref": 80,
+			"dureza": 4000.0,
+			"valor": 8.0,
+			"demaos": 4,
+			"alcance": 1.4,
+			"tela": [
+				2,
+				4
+			],
+			"verdadeira": "res://arte/estacao2_verdadeira.png",
+			"falsa": "res://arte/estacao2_falsa.png",
+			"vida_no": 0,
+			"antes": "",
+			"regra": "",
+			"carta": "",
+			"carta_metade": "",
+			"pistas": [
+				{
+					"nome": "Um relógio sem ponteiros",
+					"area": [
+						49,
+						5,
+						8,
+						10
+					]
+				}
+			],
+			"manchas": [
+				"trem",
+				"roda"
+			],
+			"sorteio": [
+				{
+					"tipo": "trem",
+					"desde": 1,
+					"ate": 0.1
+				},
+				{
+					"tipo": "roda",
+					"desde": 2,
+					"ate": 0.25
+				}
+			]
+		},
+		{
+			"id": "estacao3",
+			"tema": "recado-2",
+			"quadro": 8,
+			"nome": "A Estação",
+			"ano": "1941",
+			"sujeira": "14171a",
+			"adere": 118.0,
+			"ritmo_ref": 80,
+			"dureza": 4700.0,
+			"valor": 8.0,
+			"demaos": 4,
+			"alcance": 1.4,
+			"tela": [
+				3,
+				4
+			],
+			"verdadeira": "res://arte/estacao3_verdadeira.png",
+			"falsa": "res://arte/estacao3_falsa.png",
+			"vida_no": 0,
+			"antes": "",
+			"regra": "",
+			"carta": "",
+			"carta_metade": "",
+			"pistas": [
+				{
+					"nome": "Um carretel no bolso dela",
+					"area": [
+						50,
+						31,
+						6,
+						11
+					]
+				}
+			],
+			"manchas": [
+				"trem",
+				"balanco"
+			],
+			"sorteio": [
+				{
+					"tipo": "trem",
+					"desde": 1,
+					"ate": 0.1
+				},
+				{
+					"tipo": "balanco",
+					"desde": 2,
+					"ate": 0.35
+				}
+			]
+		},
+		{
+			"id": "estacao4",
+			"tema": "recado-2",
+			"quadro": 8,
+			"nome": "A Estação",
+			"ano": "1941",
+			"sujeira": "14171a",
+			"adere": 130.0,
+			"ritmo_ref": 80,
+			"dureza": 5600.0,
+			"valor": 8.0,
+			"demaos": 4,
+			"alcance": 1.4,
+			"tela": [
+				4,
+				4
+			],
+			"verdadeira": "res://arte/estacao4_verdadeira.png",
+			"falsa": "res://arte/estacao4_falsa.png",
+			"vida_no": 1400000.0,
+			"antes": "",
+			"regra": "",
+			"carta": "Minha mãe vivia saindo para comprar linha. Demorava a tarde toda, e ninguém perguntava pela linha. Agora acho que sei aonde ela ia. Só não entendo por que a Clara nunca me escreveu. Nem um cartão de Natal. Ela sabia que eu existia, está escrito atrás do quadro.",
+			"carta_metade": "Escrevi para os cartórios da cidade de onde saímos. Pelas minhas contas, ela está com 77 anos. Comprei uns selos a mais, para quando vier o endereço.",
+			"pistas": [],
+			"manchas": [
+				"trem",
+				"verniz"
+			],
+			"sorteio": [
+				{
+					"tipo": "trem",
+					"desde": 1,
+					"ate": 0.1
+				},
+				{
+					"tipo": "verniz",
+					"desde": 2,
+					"ate": 0.32
+				}
+			],
+			"no": [
+				45,
+				11,
+				17,
+				22
+			],
+			"chefe": "no_janela"
 		}
 	],
 	"atalho": {
@@ -1034,6 +1233,79 @@
 				"giz": 1,
 				"gizgrosso": 1,
 				"traco": 1
+			}
+		},
+		"8": {
+			"pixels": 685376,
+			"anil": 52,
+			"tinta": 1,
+			"niveis": {
+				"forca": 10,
+				"pulso": 8,
+				"mestre": 3,
+				"largura": 8,
+				"trincha": 1,
+				"forte": 6,
+				"acorde": 1,
+				"certeiro": 8,
+				"dourado": 5,
+				"demao1": 6,
+				"demao2": 3,
+				"bisturi": 8,
+				"contratempo": 3,
+				"frasco": 10,
+				"garrafao": 4,
+				"luva": 5,
+				"reflexo": 1,
+				"folego": 2,
+				"embalo": 3,
+				"gotas": 6,
+				"contagotas": 5,
+				"tampa": 3,
+				"reaproveitar": 2,
+				"peneira": 10,
+				"fina": 4,
+				"premio": 6,
+				"veio": 2,
+				"chamariz": 1,
+				"enxame": 4,
+				"nuvem": 1,
+				"pepita": 5,
+				"dobra": 4,
+				"lupa": 1,
+				"respingo": 10,
+				"poca": 6,
+				"esponja": 5,
+				"corrente": 4,
+				"elo": 4,
+				"espirro": 1,
+				"pingos": 4,
+				"pingo2": 3,
+				"luz": 1,
+				"luzforte": 6,
+				"luzligeira": 5,
+				"luz3": 2,
+				"mare": 1,
+				"cheia": 6,
+				"ressaca": 2,
+				"sal": 5,
+				"rede": 5,
+				"vela": 1,
+				"pavio": 5,
+				"chama": 6,
+				"procissao": 3,
+				"benta": 5,
+				"pendulo": 1,
+				"peso": 5,
+				"corda": 5,
+				"dois": 1,
+				"impulso": 4,
+				"giz": 1,
+				"gizgrosso": 3,
+				"traco": 3,
+				"recreio": 2,
+				"par": 1,
+				"passo": 1
 			}
 		}
 	}

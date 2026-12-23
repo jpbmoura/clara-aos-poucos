@@ -33,6 +33,9 @@ func desenhar(em: CanvasItem, m: Mancha) -> void:
 		_carimbar(em, folha, 0, coluna, m.p, maxf(0.2, 1.0 - falta), Color(1, 1, 1, 0.45))
 		_carimbar(em, folha, CONTORNO, coluna, m.p, 1.0 + falta * 1.3, Color(1, 1, 1, 0.9 - falta * 0.4))
 		return
+	if m.fechada:                     # atrás do vidro: só o vulto
+		_carimbar(em, folha, VIDAS - 1, coluna, m.p, 0.8, Color(0.6, 0.6, 0.75, 0.4))
+		return
 	if m.mira != Vector2.ZERO:
 		_mirar(em, m)
 	if m.encalhe > 0.0:
@@ -74,6 +77,28 @@ func rastro(em: CanvasItem, m: Mancha) -> void:
 	var passo := -signf(braco.cross(m.v)) * minf(m.v.length() / 430.0, 1.0) * 0.17
 	for k in range(2, 8):
 		_gota(em, centro + braco.rotated(passo * k), 2, m.cor.lerp(Color.WHITE, 0.2), 0.9 - k * 0.1)
+
+## O trilho de um trem: dois fios de contas de borda a borda, que piscam enquanto ele não parte.
+func trilho(em: CanvasItem, m: Mancha) -> void:
+	var forca := (0.55 + 0.35 * sin(m.idade * 12.0)) if m.parado > 0 else 0.3
+	var largura := Parede.LARG * Parede.LADO
+	for k in int(largura / 32.0):
+		var x := k * 32.0 + 16.0
+		_gota(em, Vector2(x, m.p.y - m.meia), 2, m.cor, forca)
+		_gota(em, Vector2(x, m.p.y + m.meia), 2, m.cor, forca)
+	if m.parado > 0:                 # setas do lado de onde ele vem
+		for k in 5:
+			var x := (60.0 + k * 34.0) if m.lado > 0.0 else largura - 60.0 - k * 34.0
+			for d in 3:
+				for s: float in [-1.0, 1.0]:
+					_gota(em, Vector2(x - m.lado * d * 7.0, m.p.y + s * d * 7.0), 2, Color.WHITE, forca if posmod(k - int(m.idade * 8.0), 5) < 2 else 0.25)
+
+## Janela por onde o nó passa. A da vez acende antes de ele chegar.
+func janela(em: CanvasItem, r: Rect2, aberta: bool, a_caminho: bool) -> void:
+	if aberta:
+		em.draw_rect(r, Color(1.0, 0.85, 0.5, 0.22 if a_caminho else 0.12))
+	em.draw_rect(r, Color(ESCURO, 0.8), false, 14.0)
+	em.draw_rect(r, Color("ffd05c") if aberta else Color(0.5, 0.5, 0.55, 0.6), false, 6.0)
 
 func _folha(nome: String) -> Texture2D:
 	if not _folhas.has(nome):
