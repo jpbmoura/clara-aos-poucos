@@ -17,9 +17,30 @@ def rosto(cx,cy,v,homem):
     if homem: s+= [poly(f'M{X(-16)} {cy+42} Q{X(2)} {cy+26} {X(13)} {cy+33} Q{X(25)} {cy+26} {X(42)} {cy+41} Q{X(26)} {cy+46} {X(13)} {cy+42} Q{X(0)} {cy+49} {X(-16)} {cy+42}Z','ameixa'),ln(f'M{X(4)} {cy+54} L{X(23)} {cy+53}','p3',5)]
     else: s+= [poly(f'M{X(-3)} {cy+42} Q{X(8)} {cy+36} {X(14)} {cy+39} Q{X(20)} {cy+36} {X(29)} {cy+41} Q{X(16)} {cy+55} {X(-3)} {cy+42}Z','ferr'),ln(f'M{X(-4)} {cy+41} Q{X(13)} {cy+46} {X(30)} {cy+40}','vinho',3.6)]
     return s
+def vela(x,y,h,k=1):
+    """vela acesa: y é a base do pavio"""
+    return [re(x-5*k,y,10*k,h,'cr2'),re(x-5*k,y,4*k,h,'cr3'),el(x,y-13*k,7*k,13*k,'lar'),el(x,y-11*k,5*k,10*k,'am'),el(x,y-8*k,2.6*k,5*k,'cr')]
+def lanceta(x,d):
+    """janela ogival cortada pela borda; d: lado de onde vem a sombra"""
+    f=lambda m,c:poly(f'M{x-46+m} 372 L{x-46+m} 214 Q{x-44+m} {150+m} {x} {118+m*1.3:.0f} Q{x+44-m} {150+m} {x+46-m} 214 L{x+46-m} 372Z',c); s=[f(-10,'vinho'),f(-5,'terra'),f(4,'ferr'),f(9,'lar')]
+    for j,y in enumerate(range(196,366,42)):
+        for i in(-1,0,1):
+            c=('am','te2','pes','luz')[(j*2+i)%4]; s.append(poly(f'M{x+i*25} {y-19} L{x+i*25+11} {y} L{x+i*25} {y+19} L{x+i*25-11} {y}Z',c)); s.append(poly(f'M{x+i*25} {y-19} L{x+i*25+11} {y} L{x+i*25} {y}Z',{'am':'luz','te2':'te','pes':'am','luz':'cr'}[c]))
+        for i in(-.5,.5): s.append(el(x+i*25,y+21,4.5,4.5,'pes'))
+    s+= [el(x,156,11,11,'am'),el(x,156,5,5,'cr'),ln(f'M{x-12.5} 190 L{x-12.5} 372 M{x+12.5} 190 L{x+12.5} 372','ferr',3.6),re(x-60,372,120,12,'lar'),re(x-60,372,120,4,'pes'),re(x-54,384,108,8,'vinho')]
+    return s
+def candelabro(x):
+    s=[re(x-6,470,12,180,'vinho'),re(x-4,470,8,180,'am'),re(x-4,470,3.6,180,'lar'),el(x,520,10,8,'lar'),el(x,518,5,4,'am'),el(x,584,9,7,'lar'),el(x,582,4,3,'am')]
+    s+= [ln(f'M{x-32} 452 Q{x-32} 488 {x} 490 Q{x+32} 488 {x+32} 452','vinho',13),ln(f'M{x-32} 452 Q{x-32} 484 {x} 486 Q{x+32} 486 {x+32} 452','am',5)]
+    for d,y in((-32,446),(0,430),(32,446)): s+= [re(x+d-10,y+4,20,6,'am'),re(x+d-10,y+8,20,4,'ferr')]+vela(x+d,y-36,40)
+    return s+[re(x-4,440,8,34,'am')]
 def fundo():
-    s=[]; cx,cy=576,190
-    s+= [el(cx,cy,266,266,'vinho'),el(cx,cy,258,258,'ferr'),el(cx,cy,246,246,'terra')]
+    s=[]; cx,cy=576,190; s+=lanceta(14,1)+lanceta(1138,-1)
+    s+= [el(cx,cy,284,284,'vinho'),el(cx,cy,278,278,'lar'),el(cx,cy,256,256,'vinho')]
+    for k in range(0,360,12):                               # aduelas de pedra em volta da rosácea
+        a=math.radians(k+3); s.append(ln(f'M{cx+258*math.cos(a):.1f} {cy+258*math.sin(a):.1f} L{cx+277*math.cos(a):.1f} {cy+277*math.sin(a):.1f}','ferr',4))
+        if k%24==0: a0=math.radians(k+4); a1=math.radians(k+14); s.append(ln(f'M{cx+272*math.cos(a0):.1f} {cy+272*math.sin(a0):.1f} A272 272 0 0 1 {cx+272*math.cos(a1):.1f} {cy+272*math.sin(a1):.1f}','pes',4))
+    s+= [el(cx,cy,250,250,'ferr'),el(cx,cy,244,244,'terra')]
     for k in range(12):
         a0,a1=math.radians(k*30+2.4),math.radians(k*30+27.6)
         for r0,r1,cs in((150,236,('am','pes','luz','te','pes','am')),(62,140,('luz','cr','luz','cr','luz','am'))):
@@ -29,14 +50,30 @@ def fundo():
                 q=[(cx+r*math.cos(a),cy+r*math.sin(a)) for r,a in((r0,a0),(r0+20,a0),(r0+22,m),(r0+20,a1),(r0,a1))]
                 c={'am':'luz','pes':'am','luz':'cr','te':'ceu1'}[cs[k%6]]
                 s.append('<polygon points="%s" fill="%s"/>'%(' '.join(f'{x:.0f},{y:.0f}' for x,y in q),P[c]))
-    s+= [el(cx,cy,50,50,'cr'),el(cx,cy,50,50,'luz'),el(cx,cy,40,40,'cr')]
+                x,y=cx+205*math.cos(m),cy+205*math.sin(m); c={'am':('lar','luz'),'pes':('te2','ceu1'),'luz':('pes','cr'),'te':('am','cr')}[cs[k%6]]
+                s+= [el(round(x),round(y),25,25,'terra'),el(round(x),round(y),20,20,c[0]),el(round(x),round(y),9,9,c[1])]
+            else:                                           # pétala dentro do vidro claro
+                p=lambda r,a:f'{cx+r*math.cos(a):.0f} {cy+r*math.sin(a):.0f}'; s.append(poly(f'M{p(72,m)} Q{p(110,m-.2)} {p(134,m)} Q{p(110,m+.2)} {p(72,m)}Z',{'luz':'am','cr':'luz','am':'pes'}[cs[k%6]]))
+    s+= [el(cx,cy,50,50,'luz'),el(cx,cy,40,40,'cr')]
+    for k in range(8): a=k*math.pi/4; s.append(giro(cx+25*math.cos(a),cy+25*math.sin(a),13,6,'am',k*45))
+    s+= [el(cx,cy,9,9,'lar')]
     for x in(56,984):
         d=1 if x<576 else -1                                # a luz vem do vitral
-        s+= [re(x,0,112,648,'terra'),re(x+(88 if d>0 else 0),0,24,648,'lar'),re(x+(0 if d>0 else 84),0,28,648,'ferr'),re(x+(40 if d>0 else 60),0,8,648,'ferr'),re(x+(64 if d>0 else 36),0,8,648,'ferr')]
-        s+= [re(x-14,66,140,24,'lar'),re(x-14,66,140,6,'pes'),re(x-14,90,140,8,'ferr'),re(x-6,98,124,10,'terra'),re(x-6,108,124,6,'vinho')]
-    return s
+        s+= [re(x,0,112,648,'terra'),re(x+(88 if d>0 else 0),0,24,648,'lar'),re(x+(0 if d>0 else 84),0,28,648,'ferr'),re(x+(40 if d>0 else 60),0,8,648,'ferr'),re(x+(64 if d>0 else 36),0,8,648,'ferr'),re(x+(48 if d>0 else 56),0,4,648,'lar'),re(x+(72 if d>0 else 32),0,4,648,'lar')]
+        s+= [re(x-14,58,140,28,'lar'),re(x-14,58,140,6,'pes'),re(x-14,86,140,6,'ferr')]
+        for i in range(6): s+= [el(x+3+i*21,75,7,8,'terra'),el(x+3+i*21,73,4,5,'pes')]
+        s+= [poly(f'M{x-8} 92 L{x+120} 92 L{x+110} 150 L{x+2} 150Z','terra')]
+        for i in range(5):                                  # folhas do capitel
+            u=x+8+i*24; s+= [poly(f'M{u-11} 146 Q{u-14} 112 {u} 98 Q{u+14} 112 {u+11} 146Z',('lar','ferr')[i%2]),ln(f'M{u} 108 L{u} 142',('pes','terra')[i%2],4)]
+        s+= [re(x-2,148,116,8,'lar'),re(x-2,148,116,4,'pes'),re(x-2,156,116,7,'vinho')]
+        u=x+56; s+= [poly(f'M{u-22} 300 L{u+22} 300 L{u+13} 316 L{u} 330 L{u-13} 316Z','ferr'),re(u-24,294,48,8,'am'),re(u-24,299,48,4,'terra')]+vela(u,252,42,1.2)
+    return s+candelabro(258)+candelabro(926)
 def convidados():
     s=[]
+    for x,y,c,cab,h in((78,386,'vinho','preto',0),(184,408,'ameixa','vinho',1),(976,414,'ameixa','preto',0),(1084,388,'uva','vinho',1)):
+        s+= [poly(f'M{x-54} 660 Q{x-56} {y+70} {x-16} {y+50} L{x+16} {y+50} Q{x+56} {y+70} {x+54} 660Z',c),re(x-10,y+26,20,30,'ferr'),el(x,y+6,27,34,'p3'),poly(f'M{x-31} {y+8} Q{x-36} {y-38} {x} {y-38} Q{x+36} {y-38} {x+31} {y+8} Q{x+22} {y-14} {x} {y-15} Q{x-22} {y-14} {x-31} {y+8}Z',cab)]
+        s+= [re(x+k-2,y+2,4,8,'ameixa') for k in(-10,10)]+[re(x-6,y+24,12,4,'vinho')]
+        if h: s+= [el(x,y-24,40,9,'ferr'),poly(f'M{x-24} {y-26} Q{x-22} {y-56} {x} {y-56} Q{x+22} {y-56} {x+24} {y-26}Z','ferr'),re(x-24,y-34,48,7,'vinho')]
     G=[(22,424,'tp','tpp','p2','p3','ameixa',''),(128,392,'uva','vinho','p1','p2','ameixa','chapeu'),(1034,398,'vinho','ameixa','p1','p2','preto','bigode'),(1132,430,'te2','tp','p1','p2','ameixa','flor')]
     for x,y,c,c2,pe,ps,cab,ex in G:
         v=1 if x<576 else -1; X=lambda a:x+v*a
@@ -105,10 +142,15 @@ def noiva():
     for i in range(8):
         a=math.radians(200+i*20); x=704+66*math.cos(a); y=250+66*math.sin(a)
         s+= [el(x,y+3,11,8,'te2'),el(x,y,10,8,('cr','luz')[i%2]),el(x,y,4.4,4.4,('am','lar')[i%2])]
-    # braço erguido junto do véu: manga bufante, cotovelo embaixo, mão fechada
-    s+= [poly('M768 396 Q806 392 822 430 Q842 480 838 520 Q822 542 800 530 Q776 480 768 440Z','cr2'),poly('M776 400 Q804 398 816 432 Q828 470 824 500 Q800 480 786 440Z','cr'),poly('M800 528 Q824 546 840 520 Q862 480 880 420 L850 408 Q836 450 812 490Z','cr2'),poly('M812 526 Q828 534 842 512 Q864 476 880 420 L868 414 Q848 470 812 526Z','cr3'),ln('M816 440 Q826 470 822 496','cr3',4)]
-    s+= [poly('M844 396 L884 402 L880 424 L842 414Z','am'),poly('M844 410 L881 418 L880 424 L842 414Z','lar'),poly('M846 398 Q836 372 848 356 Q862 346 880 352 Q894 362 888 384 L884 402Z','p1'),poly('M846 398 Q836 372 848 356 L858 352 Q848 374 858 400Z','p2'),ln('M864 362 L886 364 M862 373 L889 375 M864 384 L887 386','p3',3.6)]
+    # braço dobrado: a mão fica na frente do peito, onde uma noiva seguraria o buquê
+    s+= [poly('M640 566 Q720 560 812 584 Q850 570 852 548 L760 512Z','cr3') if 0 else poly('M752 512 L812 562 Q836 572 852 552 L846 578 Q820 586 800 574Z','cr3')]
+    s+= [poly('M764 398 Q808 390 830 440 Q850 492 854 536 Q848 566 818 562 Q790 540 774 488Z','cr2'),poly('M774 400 Q804 396 820 436 Q832 470 834 506 Q812 510 794 484 Q780 450 774 400Z','cr'),ln('M776 448 Q784 476 800 494','cr3',4.5),ln('M822 440 Q838 484 842 520','cr3',4)]
+    s+= [poly('M852 540 Q846 568 816 562 L752 514 L770 476 L822 508Z','cr'),poly('M852 544 Q846 568 816 562 L752 514 L757 503 L818 546 Q836 556 852 544Z','cr3'),ln('M770 474 L820 506','cr3',4)]
+    s+= [poly('M750 516 L772 472 L783 479 L761 525Z','am'),poly('M750 516 L756 504 L767 512 L761 525Z','lar')]
+    s+=dedos()
     return s
+def dedos():
+    return [poly('M766 480 L754 512 Q734 520 720 508 Q710 496 716 480 Q724 464 744 464 Q758 466 766 480Z','p1'),poly('M754 512 Q734 520 720 508 Q712 500 713 490 Q726 504 757 503Z','p2'),ln('M718 482 L736 485 M716 493 L734 496 M722 504 L736 507','p3',3.6),ln('M746 468 L734 474','p2',5)]
 def flor():
     s=[]
     for j in range(5): s.append(el(396+9*math.cos(j*1.257),432+9*math.sin(j*1.257),7,7,'cr'))
@@ -122,13 +164,14 @@ def mao():
 def braco_azul():
     return [poly('M622 408 Q596 440 600 500 Q606 560 612 600 L636 596 Q636 540 646 500Z','cr2'),poly('M618 416 Q604 450 608 500 Q612 550 616 590 L628 590 Q624 540 636 480Z','cr'),re(610,592,28,10,'am'),poly('M612 602 Q606 628 620 636 Q634 634 636 602Z','p1')]
 def pincel():
-    """O segredo do quadro: só isto fica sob o nó."""
-    return [ln('M862 352 L872 236','ameixa',13),ln('M866 350 L876 240','uva',4),ln('M860 406 L856 440','ameixa',11),
-      poly('M858 238 L890 241 L894 206 L858 203Z','cr3'),poly('M876 240 L890 241 L894 206 L880 205Z','cr'),re(858,222,34,4,'cin2'),
-      poly('M850 208 L901 212 Q918 162 882 104 Q842 158 850 208Z','tpp'),poly('M856 205 L896 208 Q910 164 882 116 Q850 160 856 205Z','te'),poly('M856 205 L870 206 Q864 160 882 116 Q850 160 856 205Z','te2'),poly('M888 150 Q896 172 890 194','cr') if 0 else ln('M888 158 Q892 172 889 184','cr',5),poly('M876 128 L882 112 L888 128Z','ceu1')]
+    """O segredo do quadro: só isto fica sob o nó. Pincel de artista, na diagonal, sobre o branco do vestido e do véu."""
+    A,B=(712,553),(791,340); L_=math.hypot(B[0]-A[0],B[1]-A[1]); g=math.degrees(math.atan2(B[1]-A[1],B[0]-A[0]))
+    s=[poly('M0 -2 L70 -4 Q120 -8 172 -5 L172 5 Q120 8 70 4 L0 2Z','ameixa'),ln('M84 -2.4 L160 -2.4','uva',3.6),re(170,-7.5,28,15,'cin2'),re(170,-7.5,28,6,'cr3'),re(180,-7.5,4,15,'ameixa'),
+       poly('M196 -8 Q214 -17 232 -11 Q248 -5 258 0 Q248 6 232 11 Q214 17 196 8Z','te2'),poly('M196 -8 Q206 -13 214 -13 L212 13 Q204 12 196 8Z','ferr'),poly('M196 -8 Q206 -13 214 -13 L213 -2 L196 -1Z','terra'),poly('M216 -13 Q236 -12 252 -2 Q236 3 214 3Z','te'),ln('M224 -7 L236 -5','ceu1',4)]
+    return [f'<g transform="translate({A[0]} {A[1]}) rotate({g:.1f})">{"".join(s)}</g>']+dedos()
 def tinta():
     s=[]
-    for x,y,a,b in((688,582,11,8),(698,588,8,6),(712,606,5,4),(738,556,8,5),(664,558,5,5),(752,456,6,4),(680,628,6,4)): s.append(el(x,y,a,b,'te'))
+    for x,y,a,b in((688,582,11,8),(698,588,8,6),(712,606,5,4),(738,556,8,5),(664,558,5,5),(724,628,6,4),(680,628,6,4)): s.append(el(x,y,a,b,'te'))
     return s+[ln('M686 588 L686 612','te',4.5),el(686,612,4,5,'te'),ln('M680 580 L688 578','ceu1',4),ln('M740 560 L740 568','te',4)]
 CAM=[('vitral e colunas',fundo),('convidados',convidados),('arco de flores',arco),('véu',veu),('noivo',noivo),('noiva',noiva),('pista: flor na lapela',flor),('pista: mão no braço dele',mao),('pista: tinta no vestido',tinta),('pincel',pincel)]
 def camadas():
@@ -141,7 +184,12 @@ def camadas():
         b=d.reshape(162,4,288,4).swapaxes(1,2).reshape(162,288,16); cont=np.stack([(b==k).sum(-1) for k in range(len(P))],-1)
         r=cont.argmax(-1); r[(b==-1).sum(-1)>8]=-1; L.append(limpa(r))
     y,x=np.mgrid[0:162,0:288]; X=(x+.5)*4;Y=(y+.5)*4                          # parede com a luz do vitral, em pontilhado
-    g=np.clip(1-np.hypot((X-576)*.8,Y-190)/620,0,1)*3.2+.2; q=np.clip(np.floor(g+BAY[y%4,x%4]).astype(int),0,4)
+    g=np.clip(1-np.hypot((X-576)*.8,Y-190)/620,0,1)*3.1+.1
+    fi=y//11; dx=x+(fi%2)*12; bl=dx//24; tom=np.random.RandomState(5).uniform(-.45,.4,(40,40))[fi,bl]; g=g*.55+np.floor(g*2)/2*.45+tom   # blocos, cada um com seu tom
+    g=np.where((y%11==0)|(dx%24==0),g-1.1,np.where((y%11==1)|(dx%24==1),g+.45,g)); g=np.where((x>90)&(x<200)&(y>150),g,g)
+    for vx,vy in((226,398),(258,382),(290,398),(894,398),(926,382),(958,398),(112,236),(1040,236)): g=g+np.clip(1-np.hypot(X-vx,Y-vy)/92,0,1)*.9   # halo das velas
+    g=g+(.5-BAY[y%4,x%4])*.55                              # pontilhado só na passagem entre tons
+    q=np.clip(np.floor(g+BAY[y%4,x%4]).astype(int),0,4)
     L[0]=np.where(L[0]<0,np.array([N.index(k) for k in('vinho','ferr','terra','lar','pes')])[q],L[0]); return L
 def limpa(r):
     """tira pixels soltos: um pixel sem vizinho igual, cercado por uma cor só"""
@@ -169,7 +217,8 @@ def junta(L,sem=()):
     for (n,_),c in list(zip(CAM,L))[1:]:
         if n not in sem: r=np.where(c>=0,c,r)
     return r
+NO=[57,25,12,21]
 if __name__=="__main__":
     import motor
     CAM.append(('só no azul: braço solto',braco_azul)); L=camadas(); rostos(L); extra=L.pop(); CAM.pop(); n=[c[0] for c in CAM]; i=n.index('pista: mão no braço dele')
-    motor.exporta('casamento',1916,n,L,('pincel','pista: flor na lapela','pista: tinta no vestido'),[69,7,8,31],.5,(50,27),3,trocas={n[i]:extra})
+    motor.exporta('casamento',1916,n,L,('pincel','pista: flor na lapela','pista: tinta no vestido'),NO,.5,(50,27),3,trocas={n[i]:extra})

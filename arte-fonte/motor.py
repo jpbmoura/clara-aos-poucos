@@ -1,5 +1,5 @@
 """Motor da arte final: camadas em vetor -> 288x162 indexado -> PNG verdadeira, PNG falsa (azul) e .aseprite."""
-import sys, math, random, subprocess, json; sys.path[:0]=['/tmp/arte','/tmp/arte/final']
+import os, sys, math, random, subprocess, json; sys.path[:0]=['/tmp/arte','/tmp/arte/final']
 import numpy as np, ase, cenas2, cores
 from pathlib import Path
 from PIL import Image
@@ -12,9 +12,9 @@ def pal(ano):
     f=min(1,max(0,(ano-1916)/29)); cores.C=np.array([rgb(c) for c in P.values()],float)/255; cores.N=N()
     return cores.muda(1.05-.63*f,(.012+.004*f,.055-.029*f),.4*f,1-.05*f,.02*f)
 def raster(camadas,dx=0):
-    n=len(camadas); (OUT/'c.html').write_text(f'<body style="margin:0;background:transparent"><svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H*n}" shape-rendering="crispEdges">'+''.join(f'<svg x="0" y="{i*H}" width="{W}" height="{H}"><g transform="translate({-dx} 0)">{"".join(c)}</g></svg>' for i,c in enumerate(camadas))+'</svg>')
-    subprocess.run(['google-chrome','--headless','--no-sandbox','--hide-scrollbars','--force-device-scale-factor=1','--default-background-color=00000000',f'--window-size={W},{H*n+120}',f'--screenshot={OUT}/c.png',f'file://{OUT}/c.html'],check=True,capture_output=True)
-    a=np.array(Image.open(OUT/'c.png').convert('RGBA')); K=np.array([rgb(c) for c in P.values()]); L=[]
+    n=len(camadas); (OUT/f'c{os.getpid()}.html').write_text(f'<body style="margin:0;background:transparent"><svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H*n}" shape-rendering="crispEdges">'+''.join(f'<svg x="0" y="{i*H}" width="{W}" height="{H}"><g transform="translate({-dx} 0)">{"".join(c)}</g></svg>' for i,c in enumerate(camadas))+'</svg>')
+    subprocess.run(['google-chrome','--headless','--no-sandbox','--hide-scrollbars','--force-device-scale-factor=1','--default-background-color=00000000',f'--window-size={W},{H*n+120}',f'--screenshot={OUT}/c{os.getpid()}.png',f'file://{OUT}/c{os.getpid()}.html'],check=True,capture_output=True)
+    a=np.array(Image.open(OUT/f'c{os.getpid()}.png').convert('RGBA')); K=np.array([rgb(c) for c in P.values()]); L=[]
     for i in range(n):
         q=a[i*H:(i+1)*H]; d=((q[...,None,:3].astype(np.int32)-K)**2).sum(-1).argmin(-1); d[q[...,3]<128]=-1
         b=d.reshape(162,4,288,4).swapaxes(1,2).reshape(162,288,16); c=np.stack([(b==k).sum(-1) for k in range(len(P))],-1); r=c.argmax(-1); r[(b==-1).sum(-1)>8]=-1; L.append(limpa(r))
@@ -40,7 +40,7 @@ def exporta(id,ano,nomes,L,so_verdade,no,parte=1,centro=(48,27),semente=3,trocas
     Image.fromarray(p[v]).save(OUT/f'{id}_verdadeira.png'); Image.fromarray(np.dstack([A[az[f]],np.where(M,255,0).astype(np.uint8)])).save(OUT/f'{id}_falsa.png')
     us=sorted(set(np.unique(v))|set(np.unique(np.array(L)[np.array(L)>=0]))); mp=np.zeros(len(P)+1,np.uint8); cs=[('transparente',(0,0,0))]
     for k in us: mp[k]=len(cs); cs.append((N()[k],tuple(int(c) for c in p[k])))
-    b0=len(cs); cs+=[(f'azul {i+1}',c) for i,c in enumerate(AZ)]; azul=(b0+az[f]).astype(np.uint8); cam=[('pintura verdadeira',1,None,0)]+[(n,1,np.where(c>=0,mp[c],0),1) for n,c in zip(nomes,L) if (c>=0).any()]+[('azul do pai',0,None,0),('azul',0,np.where(M,azul,0),1)]
+    b0=len(cs); cs+=[(f'azul {i+1}',c) for i,c in enumerate(AZ)]; azul=(b0+az[f]).astype(np.uint8); cam=[('pintura verdadeira',1,None,0)]+[(n,1,np.where(c>=0,mp[c],0),1) for n,c in zip(nomes,L) if (c>=0).any()]+[('azul do pai',0,None,0),('azul',1,np.where(M,azul,0),1)]
     if no: q=np.zeros_like(azul); s=np.s_[no[1]*3:(no[1]+no[3])*3,no[0]*3:(no[0]+no[2])*3]; q[s]=azul[s]; cam.append(('nó (área do segredo)',0,q,1))
     ase.grava(OUT/f'{id}.aseprite',288,162,cs,cam); w,h,q,c2,ce=ase.le(OUT/f'{id}.aseprite'); r=np.zeros((h,w),np.uint8)
     for i,(n,_,t) in enumerate(c2):
