@@ -4,6 +4,7 @@ extends RefCounted
 
 const ARQUIVO := "user://opcoes.cfg"
 
+static var idioma := ""                ## um de Idioma.TODOS; vazio até o jogo escolher ou o jogador mudar
 static var musica := 8                 ## 0 a 10
 static var efeitos := 8                ## 0 a 10
 static var tela_cheia := false
@@ -20,6 +21,7 @@ static func carregar() -> void:
 	var c := ConfigFile.new()
 	if not grava or c.load(ARQUIVO) != OK:
 		return
+	idioma = str(c.get_value("tela", "idioma", idioma))
 	musica = clampi(int(c.get_value("som", "musica", musica)), 0, 10)
 	efeitos = clampi(int(c.get_value("som", "efeitos", efeitos)), 0, 10)
 	ajuste = clampf(float(c.get_value("som", "ajuste", ajuste)), -0.25, 0.25)
@@ -31,6 +33,11 @@ static func carregar() -> void:
 	vibracao = bool(c.get_value("controle", "vibracao", vibracao))
 	apresentadas = bool(c.get_value("jogo", "apresentadas", apresentadas))
 
+## Quem ainda não escolheu fica com a língua do sistema. Quem já jogava antes de haver outras, e os testes, com o português.
+static func escolher_idioma() -> void:
+	if idioma not in Idioma.TODOS:
+		idioma = "pt_BR" if apresentadas or not grava else Idioma.do_sistema()
+
 static func salvar() -> void:
 	if not grava:
 		return
@@ -38,6 +45,7 @@ static func salvar() -> void:
 	c.set_value("som", "musica", musica)
 	c.set_value("som", "efeitos", efeitos)
 	c.set_value("som", "ajuste", ajuste)
+	c.set_value("tela", "idioma", idioma)
 	c.set_value("tela", "cheia", tela_cheia)
 	c.set_value("tela", "suave", suave)
 	c.set_value("tela", "texto_na_hora", texto_na_hora)

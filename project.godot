@@ -2,6 +2,11 @@ config_version=5
 
 [application]
 config/name="Clara, aos Poucos"
+config/name_localized={
+"en": "Clara, Little by Little",
+"es": "Clara, poco a poco",
+"zh": "克拉拉，一点一点"
+}
 config/version="0.1.0"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="ClaraAosPoucos"
@@ -28,8 +33,9 @@ wav={
 
 [internationalization]
 
-locale/translations=PackedStringArray("res://dados/textos.pt_BR.translation")
+locale/translations=PackedStringArray("res://dados/textos.pt_BR.translation", "res://dados/textos.en.translation", "res://dados/textos.es.translation", "res://dados/textos.zh.translation")
 locale/fallback="pt_BR"
+locale/include_text_server_data=true
 
 [rendering]
 renderer/rendering_method="gl_compatibility"

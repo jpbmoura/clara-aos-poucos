@@ -4,7 +4,8 @@ extends Control
 
 signal riscou                  ## uma letra acabou de sair da caneta
 
-const PAUSA := { ",": 0.14, ";": 0.2, ":": 0.24, ".": 0.38, "?": 0.42, "!": 0.36 }
+const PAUSA := { ",": 0.14, ";": 0.2, ":": 0.24, ".": 0.38, "?": 0.42, "!": 0.36, "，": 0.14, "、": 0.1, "；": 0.2, "：": 0.24, "。": 0.38, "？": 0.42, "！": 0.36 }
+const IDEOGRAMA := 2.2         ## um caractere chinês leva o tempo de umas duas letras
 const T_LETRA := 0.16          ## segundos para a letra assentar
 const T_SECA := 0.9            ## segundos para a tinta secar
 
@@ -31,12 +32,12 @@ func escrever(paragrafos: Array, largura: float, espera := 0.0) -> float:
 	var linha := tam * 1.32
 	var y := tam * 0.8
 	for par: String in paragrafos:
-		for l in _quebrar(par, largura):
+		for l in Idioma.linhas(par, fonte, tam, largura):
 			for i in l.length():
 				_letras.append([l[i], Vector2(fonte.get_string_size(l.left(i), HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x, y), hora])
-				hora += 1.0 / velocidade
+				hora += (IDEOGRAMA if Idioma.ideograma(l[i]) else 1.0) / velocidade
 				# o ponto no meio de um número ou colado a outro sinal não pede pausa
-				if PAUSA.has(l[i]) and (i == l.length() - 1 or l[i + 1] == " "):
+				if PAUSA.has(l[i]) and (i == l.length() - 1 or l[i + 1] == " " or Idioma.ideograma(l[i])):
 					hora += PAUSA[l[i]] * minf(1.0, 44.0 / velocidade)
 			hora += 1.0 / velocidade
 			y += linha
@@ -48,18 +49,6 @@ func escrever(paragrafos: Array, largura: float, espera := 0.0) -> float:
 		completar()
 	queue_redraw()
 	return altura
-
-func _quebrar(s: String, largura: float) -> Array[String]:
-	var linhas: Array[String] = []
-	var l := ""
-	for palavra in s.split(" "):
-		var nova := palavra if l == "" else l + " " + palavra
-		if l != "" and fonte.get_string_size(nova, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x > largura:
-			linhas.append(l)
-			nova = palavra
-		l = nova
-	linhas.append(l)
-	return linhas
 
 func completar() -> void:
 	t = fim + T_SECA

@@ -129,6 +129,10 @@ func _ready() -> void:
 	prog.grava = not _demo
 	Opcoes.grava = not _demo
 	Opcoes.carregar()
+	Opcoes.escolher_idioma()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--idioma="): Opcoes.idioma = a.trim_prefix("--idioma=")
+	_falar()
 	Direcional.ligar_botoes()
 	mundo = Node2D.new()
 	mundo.scale = Vector2.ONE * Moldura.ESCALA
@@ -357,8 +361,14 @@ func _guardar_opcoes() -> void:
 	Opcoes.salvar()
 	_aplicar_opcoes()
 
+func _falar() -> void:
+	Idioma.usar(Opcoes.idioma)
+	prog.traduzir()
+
 ## Leva para o jogo o que foi escolhido nas opções ou por um atalho.
 func _aplicar_opcoes() -> void:
+	if Opcoes.idioma != Idioma.atual:
+		_falar()
 	Opcoes.aplicar()
 	suave = Opcoes.suave
 	parede.param("efeito", 0.45 if suave else 1.0)
@@ -849,7 +859,7 @@ func _acordar_no() -> void:
 	musica._som("estouro", -5.0, 0.4)
 
 func _virgula(v: float) -> String:
-	return ("%.1f" % v).replace(".", ",").trim_suffix(",0")
+	return Idioma.decimal(v).trim_suffix(Idioma.DECIMAL[Idioma.atual] + "0")
 
 ## Cada luz persegue a mancha mais próxima que outra luz ainda não escolheu.
 func _mover_luzes(dt: float) -> void:

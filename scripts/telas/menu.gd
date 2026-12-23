@@ -37,21 +37,33 @@ func _ready() -> void:
 	lista.mudou.connect(func(id: String, v: int) -> void:
 		Ajustes.mudar(id, v)
 		musica.passar()
-		opcao_mudou.emit())
+		opcao_mudou.emit()
+		if id == "idioma":
+			_nomear()
+			lista.trocar(Ajustes.itens(self)))
 	acaso.seed = 3
 	for i in 46:
 		_pos.append(Vector3(acaso.randf_range(760, 1900), acaso.randf_range(60, 1000), acaso.randf() * TAU))
 
 func abrir() -> void:
 	super()
-	# o nome do jogo ocupa duas linhas, cortado na vírgula
-	var nome := tr("TITULO").split(", ")
-	_titulo.texto = nome[0] + ","
-	_resto.texto = nome[1]
+	_nomear()
 	_titulo.revelar(1.1, 0.7)
 	_resto.revelar(0.9, 1.3)
 	_retratar()
 	_abrir_pagina("inicio", 1.7)
+
+## O nome do jogo ocupa duas linhas, cortado na vírgula. Em chinês, a quebra de linha já faz o papel dela.
+func _nomear() -> void:
+	var nome := tr("TITULO")
+	var corte := "，" if nome.contains("，") else ", "
+	# os caracteres chineses são mais altos: o título encolhe e a segunda linha desce, para não se tocarem
+	var alto := Idioma.ideograma(nome[0])
+	_titulo.tam = 210 if alto else 250
+	_titulo.position.y = 124.0 if alto else 92.0
+	_resto.position.y = 330.0 if alto else 306.0
+	_titulo.texto = nome.get_slice(corte, 0) + ("," if corte == ", " else "")
+	_resto.texto = nome.get_slice(corte, 1)
 
 func adiantar() -> bool:
 	if lista.pronta():
@@ -156,7 +168,7 @@ func _draw() -> void:
 	draw_texture_rect(_grande, GRANDE, false, tom)
 	if not prog.acabou():
 		var q := prog.atual()
-		var s := "%s, %s" % [q.nome, q.ano]
+		var s := tr("NOME_ANO") % [q.nome, q.ano]
 		if tem_salvo:
 			s += "   " + tr("BANCADA_LIMPO") % floori(prog.ficha().limpo * 100.0)
 		txt(s, GRANDE.position.x, 720, 34, Color(AREIA, l * trecho(1.2, 1.8)), GRANDE.size.x, HORIZONTAL_ALIGNMENT_CENTER)

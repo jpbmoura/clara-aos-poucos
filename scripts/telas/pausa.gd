@@ -24,7 +24,10 @@ func _ready() -> void:
 	lista.mudou.connect(func(id: String, v: int) -> void:
 		Ajustes.mudar(id, v)
 		musica.passar()
-		opcao_mudou.emit())
+		opcao_mudou.emit()
+		if id == "idioma":
+			_titulo.texto = tr("PAUSA_TITULO")
+			lista.trocar(Ajustes.itens(self)))
 
 func abrir() -> void:
 	super()

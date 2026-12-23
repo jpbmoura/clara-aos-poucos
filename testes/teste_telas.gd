@@ -62,6 +62,8 @@ func _menu() -> void:
 	await _espere(0.5)
 	await _tecla("ui_accept")
 	await _ate(m.lista.pronta)
+	_trocar_idioma(m)
+	await _tecla("ui_down")
 	var antes := Opcoes.musica
 	await _tecla("ui_left")
 	_confere("a barra de volume muda a música", Opcoes.musica == antes - 1)
@@ -76,6 +78,16 @@ func _menu() -> void:
 	await _tecla("ui_cancel")
 	_confere("créditos voltam ao menu", m.visible)
 
+## Passa por todas as línguas nas opções e volta à do começo.
+func _trocar_idioma(m: Menu) -> void:
+	var vistos := {}
+	var quadro_ok := true
+	for i in Idioma.TODOS.size():
+		m.lista._ativar(0)
+		vistos[m._titulo.texto + m._resto.texto + m.lista.itens[1].texto] = true
+		quadro_ok = quadro_ok and j.prog.quadros[0].nome == Idioma.parte("nomes", ["O Casamento"])[0]
+	_confere("trocar a língua muda o título, as opções e os quadros na hora", vistos.size() == Idioma.TODOS.size() and quadro_ok)
+
 func _abertura() -> void:
 	j._menu()
 	await _ate(j.atelie.menu_inicial.lista.pronta)
@@ -86,9 +98,11 @@ func _abertura() -> void:
 	_confere("na primeira vez, antes da carta vêm volume e modo suave", bv.visible and not a.visible)
 	await _ate(bv.lista.pronta)
 	await _espere(1.0)
+	await _tecla("ui_down")
 	await _tecla("ui_left")
 	_confere("o volume muda música e efeitos juntos", Opcoes.musica == Opcoes.efeitos and Opcoes.musica == 7)
 	await _tecla("ui_right")
+	await _tecla("ui_up")
 	await _tecla("ui_up")
 	await _espere(0.5)
 	await _tecla("ui_accept")

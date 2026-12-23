@@ -1,0 +1,93 @@
+class_name Idioma
+extends RefCounted
+## Em que língua o jogo está. As frases da interface vêm de dados/textos.csv; cartas, nomes e a árvore, de dados/idiomas/<id>.json,
+## que cobre os textos em português dos outros JSON. Tom e glossário de cada língua: ferramentas/localizacao.md.
+
+const TODOS: Array[String] = ["pt_BR", "en", "es", "zh"]
+const NOMES: Array[String] = ["Português", "English", "Español", "简体中文"]
+const MILHAR := { "pt_BR": ".", "en": ",", "es": " ", "zh": "," }
+const DECIMAL := { "pt_BR": ",", "en": ".", "es": ",", "zh": "." }
+const NAO_COMECA := "，。！？、；：）》”’…—"      ## sinais que não podem abrir uma linha
+const NAO_TERMINA := "（《“‘"
+
+static var atual := "pt_BR"
+static var textos := {}        ## o arquivo da língua atual; vazio em português
+static var _fontes: Array[Font] = []
+
+## A língua do sistema, se o jogo a tiver; senão, inglês.
+static func do_sistema() -> String:
+	var l := OS.get_locale_language()
+	for id in TODOS:
+		if id.get_slice("_", 0) == l:
+			return id
+	return "en"
+
+static func usar(id: String) -> void:
+	_completar_fontes()
+	atual = id if id in TODOS else "pt_BR"
+	TranslationServer.set_locale(atual)
+	textos = {} if atual == "pt_BR" else (load("res://dados/idiomas/%s.json" % atual) as JSON).data
+
+## Uma parte do arquivo da língua, ou o texto em português quando ela não existe.
+static func parte(nome: String, original: Variant) -> Variant:
+	return textos.get(nome, original)
+
+## As fontes do jogo não têm caracteres chineses: o que faltar nelas sai destas.
+static func _completar_fontes() -> void:
+	if not _fontes.is_empty():
+		return
+	for par: Array in [["Jersey15-Regular.ttf", "FusionPixel12-SC.woff2"], ["Kalam-Regular.woff2", "LongCang-assinatura.woff2"]]:
+		var f: Font = load("res://fontes/" + par[0])
+		f.fallbacks = [load("res://fontes/" + par[1])] as Array[Font]
+		_fontes.append(f)
+
+# ---------- números ----------
+
+## Inteiro com os milhares separados.
+static func inteiro(v: float) -> String:
+	var s := str(floori(v))
+	var r := ""
+	while s.length() > 3:
+		r = MILHAR[atual] + s.right(3) + r
+		s = s.left(-3)
+	return s + r
+
+## Uma casa depois da vírgula.
+static func decimal(v: float) -> String:
+	return ("%.1f" % v).replace(".", DECIMAL[atual])
+
+## Medida de um pote: "{} jump|{} jumps" traz singular e plural; sem {}, a unidade vai depois do número.
+static func medida(numero: String, unidade: String) -> String:
+	if not unidade.contains("{}"):
+		return numero + unidade
+	var formas := unidade.split("|")
+	return formas[0 if numero == "1" else formas.size() - 1].replace("{}", numero)
+
+# ---------- quebra de linha ----------
+
+static func ideograma(c: String) -> bool:
+	return c != "" and c.unicode_at(0) >= 0x2E80
+
+## Quebra o texto na largura. O português separa por espaços; o chinês pode quebrar entre dois caracteres.
+static func linhas(s: String, fonte: Font, tam: int, largura: float) -> Array[String]:
+	var r: Array[String] = []
+	var l := ""
+	for p in _pedacos(s):
+		if l != "" and fonte.get_string_size((l + p).strip_edges(false), HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x > largura:
+			r.append(l.strip_edges(false))
+			l = ""
+		l += p
+	r.append(l)
+	return r
+
+static func _pedacos(s: String) -> Array[String]:
+	var r: Array[String] = []
+	var p := ""
+	for i in s.length():
+		p += s[i]
+		var segue := s[i + 1] if i + 1 < s.length() else ""
+		var corta := s[i] == " " or ((ideograma(s[i]) or ideograma(segue)) and not (segue in NAO_COMECA) and not (s[i] in NAO_TERMINA) and segue != " ")
+		if corta or segue == "":
+			r.append(p)
+			p = ""
+	return r
