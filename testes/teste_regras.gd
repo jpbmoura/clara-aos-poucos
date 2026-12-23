@@ -31,6 +31,7 @@ func _init() -> void:
 	_demaos()
 	_pares()
 	_segunda_metade()
+	_balanco()
 	_no()
 	quit(1 if _falhas > 0 else 0)
 
@@ -124,6 +125,35 @@ func _segunda_metade() -> void:
 			subidas.append(b)
 	_confere("ferido, o nó de A Praia apressa a maré na virada do ciclo", subidas == [6.0, 22.0, 36.5, 48.5, 60.5, 72.5], str(subidas))
 
+func _balanco() -> void:
+	j.prog.zerar()
+	_abrir("quintal1")
+	var m: Mancha = j.manchas.criar("balanco", Vector2(900, 620))
+	m.ao_nascer()
+	m.nasce = 0.0
+	_confere("o balanço nasce embaixo do pino", m.p == Vector2(900, 620) and m.pino.x == 900.0)
+	var embaixo := []
+	var pontas := []
+	for k in 16 * 60:                            # 16 batidas, 60 passos por batida
+		j.manchas.batida = k / 60.0
+		j.manchas._mover(m, 0.75 / 60.0)
+		if k > 8 * 60 and k % 240 == 0:
+			embaixo.append(absf(m.p.x - m.pino.x) < 30.0)
+		if k > 8 * 60 and k % 240 == 120:
+			pontas.append(m.v.length() < 40.0 and absf(m.p.x - m.pino.x) > 300.0)
+	_confere("passa embaixo na batida forte e para nas pontas", embaixo == [true] and pontas == [true, true], "%s %s" % [embaixo, pontas])
+	_abrir("quintal3")
+	j._acordar_no()
+	var c: Mancha = j.manchas.chefe
+	c.nasce = 0.0
+	var altos := []
+	for vida: float in [1.0, 0.6, 0.3]:
+		c.hp = c.cheio * vida
+		for k in 6 * 60:
+			c.mover(DT, Vector2.UP, 500.0)
+		altos.append(absf(c.onde_bater().y))
+	_confere("ferido, o nó de O Quintal balança mais alto", altos[0] > altos[1] and altos[1] > altos[2] and altos[2] < 240.0, str(altos))
+
 func _no() -> void:
 	j.prog.zerar()
 	_abrir("praia2")
@@ -135,7 +165,7 @@ func _no() -> void:
 	verniz.cheio = 1e6
 	j.manchas.ferir(verniz, 1e7, 0)
 	_confere("a descarga do verniz não acaba com o nó", chefe.hp > chefe.cheio * 0.9, "resta %.2f" % (chefe.hp / chefe.cheio))
-	for id: String in ["casamento", "batizado2"]:
+	for id: String in ["casamento", "batizado2", "quintal3"]:
 		j.prog.zerar()
 		_abrir(id)
 		j._acordar_no()

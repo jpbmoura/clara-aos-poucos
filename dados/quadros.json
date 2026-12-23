@@ -335,6 +335,160 @@
 					]
 				}
 			]
+		},
+		{
+			"id": "quintal1",
+			"quadro": 5,
+			"nome": "O Quintal",
+			"ano": "1926",
+			"sujeira": "15190f",
+			"adere": 8.0,
+			"ritmo_ref": 80,
+			"dureza": 88.0,
+			"valor": 3.95,
+			"demaos": 2,
+			"alcance": 1.4,
+			"tela": [
+				1,
+				3
+			],
+			"verdadeira": "res://arte/quintal1_verdadeira.png",
+			"falsa": "res://arte/quintal1_falsa.png",
+			"vida_no": 0,
+			"antes": "“Desculpe a letra, estou com a mão tremendo. Sabe o papel colado atrás da tela? Embaixo dele está escrito, com a letra da minha mãe: Clara e Helena. Helena sou eu. Então a menina da fita se chama Clara, e eu tenho uma irmã. Setenta e três anos, e ninguém achou que era o caso de me contar.”",
+			"regra": "Neste quadro há manchas que balançam, presas ao alto por uma corda. No meio do arco elas passam depressa; nas pontas, param por um instante, bem na batida. Espere por elas ali, e saia do caminho quando voltarem.",
+			"carta": "",
+			"carta_metade": "",
+			"manchas": [
+				"balanco"
+			],
+			"sorteio": [
+				{
+					"tipo": "balanco",
+					"desde": 1,
+					"ate": 0.4
+				}
+			],
+			"pistas": [
+				{
+					"nome": "Dois vestidos no varal, um maior que o outro",
+					"area": [
+						54,
+						20,
+						18,
+						15
+					]
+				}
+			]
+		},
+		{
+			"id": "quintal2",
+			"quadro": 5,
+			"nome": "O Quintal",
+			"ano": "1926",
+			"sujeira": "15190f",
+			"adere": 9.0,
+			"ritmo_ref": 80,
+			"dureza": 170.0,
+			"valor": 3.95,
+			"demaos": 2,
+			"alcance": 1.4,
+			"tela": [
+				2,
+				3
+			],
+			"verdadeira": "res://arte/quintal2_verdadeira.png",
+			"falsa": "res://arte/quintal2_falsa.png",
+			"vida_no": 0,
+			"antes": "",
+			"regra": "",
+			"carta": "",
+			"carta_metade": "",
+			"manchas": [
+				"balanco",
+				"gemea"
+			],
+			"sorteio": [
+				{
+					"tipo": "balanco",
+					"desde": 1,
+					"ate": 0.28
+				},
+				{
+					"tipo": "gemea",
+					"desde": 3,
+					"ate": 0.45
+				}
+			],
+			"pistas": [
+				{
+					"nome": "Uma boneca de pano",
+					"area": [
+						58,
+						42,
+						9,
+						10
+					]
+				}
+			]
+		},
+		{
+			"id": "quintal3",
+			"quadro": 5,
+			"nome": "O Quintal",
+			"ano": "1926",
+			"sujeira": "15190f",
+			"adere": 10.0,
+			"ritmo_ref": 80,
+			"dureza": 330.0,
+			"valor": 3.95,
+			"demaos": 2,
+			"alcance": 1.4,
+			"tela": [
+				3,
+				3
+			],
+			"verdadeira": "res://arte/quintal3_verdadeira.png",
+			"falsa": "res://arte/quintal3_falsa.png",
+			"vida_no": 6500.0,
+			"antes": "",
+			"regra": "",
+			"carta": "Atrás deste está escrito: Clara cantando para a irmã. Li em voz alta, sozinha na cozinha. Foi o ano em que nos mudamos, e ela não veio junto. Puxo pela memória e só me vejo no colo da minha mãe, com poeira no olho. Para onde foi a Clara?",
+			"carta_metade": "Desse balanço eu me lembro, do barulho que a corda fazia no galho. Do resto, quase nada. Eu tinha 4 anos, e nessa idade a gente guarda cada bobagem e deixa passar o principal.",
+			"manchas": [
+				"balanco",
+				"verniz"
+			],
+			"sorteio": [
+				{
+					"tipo": "balanco",
+					"desde": 1,
+					"ate": 0.3
+				},
+				{
+					"tipo": "verniz",
+					"desde": 2,
+					"ate": 0.5
+				}
+			],
+			"pistas": [
+				{
+					"nome": "Duas marcas de altura no tronco",
+					"area": [
+						78,
+						32,
+						5,
+						8
+					]
+				}
+			],
+			"no": [
+				34,
+				14,
+				18,
+				35
+			],
+			"chefe": "no_balanco"
 		}
 	],
 	"atalho": {
@@ -366,38 +520,84 @@
 			"luzforte": 1
 		}
 	},
-	"atalho4": {
-		"pixels": 1850,
-		"anil": 11,
-		"tinta": 1,
-		"niveis": {
-			"forca": 10,
-			"largura": 4,
-			"forte": 4,
-			"certeiro": 3,
-			"bisturi": 1,
-			"contratempo": 3,
-			"frasco": 5,
-			"luva": 2,
-			"reflexo": 1,
-			"folego": 2,
-			"gotas": 3,
-			"peneira": 5,
-			"premio": 3,
-			"veio": 2,
-			"enxame": 2,
-			"pepita": 2,
-			"lupa": 1,
-			"respingo": 6,
-			"esponja": 2,
-			"corrente": 2,
-			"espirro": 1,
-			"luz": 1,
-			"luzforte": 2,
-			"luzligeira": 1,
-			"mare": 1,
-			"cheia": 1,
-			"sal": 1
+	"atalhos": {
+		"4": {
+			"pixels": 1850,
+			"anil": 11,
+			"tinta": 1,
+			"niveis": {
+				"forca": 10,
+				"largura": 4,
+				"forte": 4,
+				"certeiro": 3,
+				"bisturi": 1,
+				"contratempo": 3,
+				"frasco": 5,
+				"luva": 2,
+				"reflexo": 1,
+				"folego": 2,
+				"gotas": 3,
+				"peneira": 5,
+				"premio": 3,
+				"veio": 2,
+				"enxame": 2,
+				"pepita": 2,
+				"lupa": 1,
+				"respingo": 6,
+				"esponja": 2,
+				"corrente": 2,
+				"espirro": 1,
+				"luz": 1,
+				"luzforte": 2,
+				"luzligeira": 1,
+				"mare": 1,
+				"cheia": 1,
+				"sal": 1
+			}
+		},
+		"5": {
+			"pixels": 7010,
+			"anil": 11,
+			"tinta": 1,
+			"niveis": {
+				"forca": 10,
+				"pulso": 2,
+				"largura": 5,
+				"forte": 5,
+				"acorde": 1,
+				"certeiro": 4,
+				"demao1": 1,
+				"bisturi": 3,
+				"contratempo": 3,
+				"frasco": 6,
+				"luva": 4,
+				"reflexo": 1,
+				"folego": 2,
+				"embalo": 1,
+				"gotas": 4,
+				"contagotas": 2,
+				"peneira": 7,
+				"premio": 4,
+				"veio": 2,
+				"chamariz": 1,
+				"enxame": 4,
+				"pepita": 3,
+				"lupa": 1,
+				"respingo": 7,
+				"esponja": 3,
+				"corrente": 3,
+				"espirro": 1,
+				"luz": 1,
+				"luzforte": 4,
+				"luzligeira": 2,
+				"mare": 1,
+				"cheia": 3,
+				"ressaca": 1,
+				"sal": 2,
+				"rede": 2,
+				"vela": 1,
+				"chama": 1
+			}
 		}
 	}
 }

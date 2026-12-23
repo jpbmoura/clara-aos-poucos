@@ -283,11 +283,12 @@ func _unhandled_input(ev: InputEvent) -> void:
 			KEY_F:
 				var cheia := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 				DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if cheia else DisplayServer.WINDOW_MODE_FULLSCREEN)
-			KEY_4:                    # só no editor: vai direto a O Batizado, sem tocar no progresso salvo
+			KEY_4, KEY_5:             # só no editor: vai direto ao quadro 4 ou 5, sem tocar no progresso salvo
 				if OS.is_debug_build() and atelie.tela == Atelie.INICIO:
 					prog.grava = false
 					atelie.bancada.esquecer()
-					prog.ir_para(4, prog.atalho4)
+					var n: int = ev.keycode - KEY_0
+					prog.ir_para(n, prog.atalhos[str(n)])
 					_por_quadro()
 					musica.modo = Musica.LOJA
 					atelie.abrir(Atelie.CARTA)
@@ -461,6 +462,7 @@ func _nova_run() -> void:
 	manchas.dureza = prog.atual().dureza
 	manchas.desenho.quadro = prog.quadro_num()
 	manchas.tipos = prog.atual().manchas
+	manchas.sorteio = prog.atual().get("sorteio", prog.ondas.sorteio)
 	manchas.sal = 1.0 + prog.efeito("sal")
 	manchas.enxame = prog.efeito("enxame") * prog.efeito("nuvem") * prog.efeito("salao")
 	manchas.chamariz = roundi(prog.efeito("chamariz"))
@@ -529,6 +531,7 @@ func _process(dt: float) -> void:
 		musica.lugar = parede.sob_o_pincel(cel, _meia)
 	if fase == RUN:
 		_correr_mare(dt)
+	manchas.batida = musica.tempo / musica.batida - _batida0
 	manchas.passo(dt)
 	if fase == RUN and manchas.chefe and not manchas.chefe.molhada:
 		_t_luta += dt
@@ -1044,7 +1047,8 @@ func _robo(dt: float) -> void:
 		alvo = (bom.p + bom.par.p) * 0.5      # entre as duas, para acertar as duas
 	elif bom:
 		var longe := _meia * LADO * 0.8 + bom.meia * 0.5
-		alvo = bom.p + (_pos - bom.p).normalized() * longe
+		var onde := bom.onde_bater()
+		alvo = onde + (_pos - onde).normalized() * longe
 	alvo += fuga
 	if mare.ativa():                # recua da água, com um atraso de pessoa
 		var foge := (3.5 if mare.estado != Mare.DESCE else 1.0)

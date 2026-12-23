@@ -25,6 +25,7 @@ var encalhe := 0.0             ## segundos presa na areia depois que a água des
 var ouro := false              ## Pepita: vale vinte
 var par: Mancha                ## a outra ponta do fio, nas que vêm ligadas
 var caida := 0.0               ## segundos até a outra ponta refazer esta; enquanto isso não fere nem é ferida
+var pino := Vector2.INF        ## onde a corda se prende, nas que balançam
 var espera := {}               ## ferramenta -> hora em que ela pode ferir esta mancha de novo
 
 # o que cada tipo pode mudar no _init
@@ -66,6 +67,15 @@ func esticar(fio: float, dt: float, rigidez: float) -> void:
 	var d := par.p - p
 	var dist := maxf(d.length(), 1.0)
 	p += d / dist * (dist - fio) * 0.5 * minf(1.0, dt * rigidez)
+
+## Leva a mancha pelo arco de uma corda presa no pino. Embaixo na batida forte, nas pontas duas batidas depois.
+func balancar(corda: float, abre: float, batidas: float, dt: float) -> void:
+	var g := abre * sin(TAU * campo.batida / batidas)
+	v = ((pino + Vector2(sin(g), cos(g)) * corda - p) / dt).limit_length(2600.0)
+
+## O melhor lugar para esperar por ela; usado pelo jogador automático.
+func onde_bater() -> Vector2:
+	return p
 
 ## Chamado uma vez, depois que o jogo pagou por ela.
 func ao_estourar(_elo: int) -> void:

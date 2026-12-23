@@ -75,9 +75,9 @@ VITORIA_TINTA,Você ganhou %s
 BOTAO_VER_QUADRO,Ver o quadro inteiro
 BOTAO_PROXIMA_TELA,Próxima tela
 BOTAO_PROXIMO_QUADRO,Próximo quadro
-FIM_TITULO,"O Batizado, 1922"
+FIM_TITULO,"O Quintal, 1926"
 FIM_TELA,"Tela %d: runs: %d, %d min jogando, melhor onda %d"
-FIM_CONVITE,A árvore continua em O Quintal. Deu vontade de comprar o próximo pote?
+FIM_CONVITE,A árvore continua em A Escola. Deu vontade de comprar o próximo pote?
 FIM_DE_NOVO,Jogar de novo desde o início
 POTE_CHEIO_CURTO,cheio
 RUN_GIRO,Giro

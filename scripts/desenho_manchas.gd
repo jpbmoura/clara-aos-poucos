@@ -61,6 +61,12 @@ func ligar(em: CanvasItem, a: Mancha, b: Mancha) -> void:
 		var cede := Vector2(0, sin(PI * k / n) * 14.0)
 		_gota(em, a.p.lerp(b.p, k / float(n)) + cede, 4 if corre else 2, a.cor.lerp(Color.WHITE, 0.6 if corre else 0.2), forca)
 
+## A corda de quem balança: contas de tinta do pino até a mancha.
+func pendurar(em: CanvasItem, m: Mancha) -> void:
+	var n := maxi(3, int(m.p.distance_to(m.pino) / 26.0))
+	for k in n:
+		_gota(em, m.pino.lerp(m.p, k / float(n)), 2, m.cor.lerp(Color.WHITE, 0.2), 0.35 if m.nasce > 0.0 else 0.8)
+
 func _folha(nome: String) -> Texture2D:
 	if not _folhas.has(nome):
 		var arq := "res://arte/manchas/%s.png" % nome

@@ -318,11 +318,14 @@ func _vitoria() -> void:
 func _fim() -> void:
 	draw_rect(Rect2(0, 0, 1920, 1080), FUNDO)
 	_txt(tr("FIM_TITULO"), 0, 120, 76, CREME, 1920, HORIZONTAL_ALIGNMENT_CENTER)
-	draw_rect(Rect2(108, 178, 1704, 504), OURO.darkened(0.35))
-	for i in 2:
-		var f: Dictionary = prog.fichas[prog.fichas.size() - 2 + i]
-		var r := Rect2(120 + i * 840, 190, 840, 480)
-		draw_texture_rect(_telas[_telas.size() - 2 + i], r, false)
-		_txt(tr("FIM_TELA") % [i + 1, f.runs, roundi(f.segundos / 60.0), f.onda], r.position.x, 732, 32, CINZA)
+	var n: int = prog.quadros[-1].tela[1]
+	var larg := 1680.0 / n
+	var alt := larg * 9.0 / 16.0
+	draw_rect(Rect2(108, 418 - alt / 2.0, 1704, alt + 24), OURO.darkened(0.35))
+	for i in n:
+		var f: Dictionary = prog.fichas[prog.fichas.size() - n + i]
+		var r := Rect2(120 + i * larg, 430 - alt / 2.0, larg, alt)
+		draw_texture_rect(_telas[_telas.size() - n + i], r, false)
+		_txt(tr("FIM_TELA") % [i + 1, f.runs, roundi(f.segundos / 60.0), f.onda], r.position.x, 732, 32 if n < 3 else 24, CINZA)
 	_txt(tr("FIM_CONVITE"), 0, 870, 48, OURO, 1920, HORIZONTAL_ALIGNMENT_CENTER)
 	_txt(tr("FIM_DE_NOVO"), 710, 1034, 34, CINZA, 500, HORIZONTAL_ALIGNMENT_CENTER)
