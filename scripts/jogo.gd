@@ -459,6 +459,7 @@ func _nova_run() -> void:
 	musica.secando = 0.0
 	_passo = floori(musica.tempo / musica.passo * 2.0)
 	manchas.dureza = prog.atual().dureza
+	manchas.desenho.quadro = prog.quadro_num()
 	manchas.tipos = prog.atual().manchas
 	manchas.sal = 1.0 + prog.efeito("sal")
 	manchas.enxame = prog.efeito("enxame") * prog.efeito("nuvem") * prog.efeito("salao")

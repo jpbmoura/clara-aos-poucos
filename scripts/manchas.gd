@@ -12,7 +12,9 @@ const PERIGO := Color("ff5d4d")
 const AGUA := Color("4fcdbf")
 const AMBAR := Color("ffa62e")
 const ANIL := Color("6fa8ff")
-const LILAS := Color("c79bff")
+const LILAS := Color("d99adf")
+const TINTA := Color("a9cdf0")    ## o azul das manchas simples
+const ROXO := Color("b08af0")
 const OURO := Color("ffd05c")
 const TIROS := 110             ## teto de pingos no ar
 const NUCLEO := 9.0            ## meio lado do ponto frágil no centro do cursor
@@ -51,6 +53,7 @@ var pistas: Array = []         ## Lupa: [centro, força do brilho]
 var _aneis: Array = []         ## anéis que crescem: [centro, raio, dano, já atingidas, alcance, cor]
 var _tiros: Array = []         ## pingos: [pos, velocidade, vida, já atingidas]
 var suave := false
+var desenho := DesenhoManchas.new()
 var _t_onda := 0.0
 var _fila: Array = []          ## [hora, tipo]
 var _raios: Array = []         ## [de, para, vida]
@@ -58,6 +61,9 @@ var _textos: Array = []        ## [pos, texto, cor, vida]
 var _protegido := 0.0
 var _moldes := {}              ## tipo -> script
 var _fonte: Font = load("res://fontes/Jersey15-Regular.ttf")
+
+func _init() -> void:
+	texture_filter = TEXTURE_FILTER_NEAREST
 
 func comecar() -> void:
 	lista.clear()
@@ -418,14 +424,6 @@ func _limpar_mortas() -> void:
 
 # ---------- desenho ----------
 
-func _quad(p: Vector2, m: float, ang: float, c: Color, borda := 0.0) -> void:
-	draw_set_transform(p, ang)
-	var r := Rect2(-m, -m, m * 2.0, m * 2.0)
-	if borda > 0.0:
-		draw_rect(r, c, false, borda)
-	else:
-		draw_rect(r, c)
-
 func _draw() -> void:
 	for q in pistas:
 		# Lupa: o lugar da pista pisca quando o cursor chega perto
@@ -434,39 +432,10 @@ func _draw() -> void:
 		draw_rect(Rect2(q[0] - Vector2(3, 34) * k, Vector2(6, 68) * k), Color(1, 0.94, 0.66, k))
 		draw_rect(Rect2(q[0] - Vector2(44, 44), Vector2(88, 88)), Color(OURO, k * 0.7), false, 4.0)
 	for m in lista:
-		if m.par and lista.find(m) < lista.find(m.par):
-			_fio(m, m.par)
+		if m.par and m.get_instance_id() < m.par.get_instance_id():
+			desenho.ligar(self, m, m.par)
 	for m in lista:
-		var c := OURO if m.ouro else m.cor
-		if m.caida > 0.0:
-			# caída: só o contorno, que cresce até a outra ponta refazê-la
-			var k := 1.0 - m.caida / m.prazo()
-			_quad(m.p, m.meia, m.angulo(), Color(c, 0.35), 3.0)
-			_quad(m.p, m.meia * k, m.angulo(), Color(c, 0.35 + 0.4 * k))
-			continue
-		if m.nasce > 0.0:
-			# aviso: a sujeira treme e um contorno fecha sobre o lugar
-			var k := clampf(m.nasce / 0.8, 0.0, 1.5)
-			_quad(m.p, m.meia * (1.0 + k * 1.3), m.giro * k, Color(c, 0.75 * (1.0 - k * 0.6)), 3.0)
-			continue
-		if m.mira != Vector2.ZERO:
-			draw_set_transform(Vector2.ZERO)
-			for k in 14:
-				var q := m.p + m.mira * (50.0 + k * 40.0)
-				draw_rect(Rect2(q - Vector2(5, 5), Vector2(10, 10)), Color(c, 0.8 - k * 0.05))
-		if m.encalhe > 0.0:
-			# encalhada: contorno claro que se fecha enquanto dura
-			_quad(m.p, m.meia * (1.25 + 0.25 * m.encalhe), 0.0, Color(0.75, 0.92, 1.0, 0.9), 4.0)
-		var esc := 1.0 - 0.16 * m.clarao
-		var g := m.angulo()
-		_quad(m.p, m.meia * esc + 7.0, g, Color(0.02, 0.02, 0.03, 0.85))
-		_quad(m.p, m.meia * esc, g, c.darkened(0.72).lerp(Color.WHITE, m.clarao * 0.8))
-		# o miolo aceso é a vida que falta
-		_quad(m.p, m.meia * esc * 0.78 * sqrt(clampf(m.hp / m.cheio, 0.0, 1.0)), g, Color(c, 0.85).lerp(Color.WHITE, m.clarao * 0.6))
-		_quad(m.p, m.meia * esc, g, c.lerp(Color.WHITE, m.clarao), 4.0)
-		if m.anel or m.ouro:
-			_quad(m.p, m.meia * esc * 1.12, -g * 1.5, Color(c, 0.7), 3.0)
-	draw_set_transform(Vector2.ZERO)
+		desenho.desenhar(self, m)
 	for a in _aneis:
 		var n := int(a[1] * 0.16)
 		for k in n:
@@ -483,23 +452,6 @@ func _draw() -> void:
 		var q: Vector2 = t[0] + Vector2(-250, -40.0 - (1.0 - t[3]) * 60.0)
 		draw_string_outline(_fonte, q, t[1], HORIZONTAL_ALIGNMENT_CENTER, 500, 40, 14, Color(0.03, 0.03, 0.04, a))
 		draw_string(_fonte, q, t[1], HORIZONTAL_ALIGNMENT_CENTER, 500, 40, Color(t[2], a))
-
-## O fio entre duas pontas: contas quadradas; se uma caiu, elas correm da que está viva para ela.
-func _fio(a: Mancha, b: Mancha) -> void:
-	if a.caida > 0.0:
-		var troca := a
-		a = b
-		b = troca
-	var acesa := b.caida > 0.0
-	var n := maxi(3, int(a.p.distance_to(b.p) / 20.0))
-	var forca := 0.35 if a.nasce > 0.0 else 0.9
-	for k in range(1, n):
-		var t := 5.0
-		if acesa and posmod(k - int(a.idade * 24.0), 4) == 0:
-			t = 9.0
-		var q := a.p.lerp(b.p, k / float(n))
-		draw_rect(Rect2(q - Vector2(t + 3, t + 3), Vector2(t + 3, t + 3) * 2.0), Color(0.02, 0.02, 0.03, 0.7 * forca))
-		draw_rect(Rect2(q - Vector2(t, t), Vector2(t, t) * 2.0), Color(a.cor.lerp(Color.WHITE, 0.6 if t > 5.0 else 0.15), forca))
 
 func _raio(a: Vector2, b: Vector2, vida: float) -> void:
 	var n := maxi(2, int(a.distance_to(b) / 22.0))
