@@ -3,7 +3,7 @@
 Jogo incremental para a Steam (em inglês, "Clara, Little by Little"). O jogador restaura quadros de uma família movendo só o mouse. Godot 4.8, GDScript, renderizador Compatibility. Fale com Jota em português do Brasil.
 
 ## Como o projeto se organiza
-- `scripts/jogo.gd`: regras e fases da run. `manchas.gd`: ondas, física e dano; cada tipo em `scripts/manchas/`. `ferramentas.gd`: vela, pêndulo, giz, par, trilho, cantiga e obra. `parede.gd`: blocos limpos. `progresso.gd`: árvore e save. `atelie.gd` e `bancada.gd`: a bancada e a troca de telas. `scripts/telas/`: menu, pausa, abertura, chegada e carta de cada quadro, fim, créditos e o final. `musica.gd`: relógio e camadas. `moldura.gd`: moldura e conversão da tela para o mundo.
+- `scripts/jogo.gd`: regras e fases da run. `manchas.gd`: ondas, física e dano; cada tipo em `scripts/manchas/`. `desenho_manchas.gd`: a tinta viva, com as folhas de `arte/manchas/`. `ferramentas.gd`: vela, pêndulo, giz, par, trilho, cantiga e obra. `parede.gd`: blocos limpos. `progresso.gd`: árvore e save. `atelie.gd` e `bancada.gd`: a bancada e a troca de telas. `scripts/telas/`: menu, pausa, abertura, chegada e carta de cada quadro, fim, créditos e o final. `musica.gd`: relógio e camadas. `moldura.gd`: moldura e conversão da tela para o mundo.
 - `dados/`: `quadros.json`, `ondas.json`, `arvore.json` (gerado), `musica.json`, `textos.csv`.
 - `arte/` e `audio/`: o que o jogo lê. `arte-fonte/`: `.aseprite` e geradores, fora do Godot.
 - `ferramentas/` e `testes/`: não vão para o jogo exportado.

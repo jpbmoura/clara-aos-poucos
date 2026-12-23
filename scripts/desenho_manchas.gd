@@ -1,0 +1,98 @@
+class_name DesenhoManchas
+extends RefCounted
+## Desenha as manchas em tinta viva com as folhas de arte/manchas/, feitas por arte-fonte/manchas.py.
+## Cada folha tem sete linhas (cinco níveis de vida, clarão do golpe e contorno) e quatro colunas por variante.
+## Só lê o estado das manchas: não sorteia nada, para a simulação continuar igual.
+
+const PIXEL := 40.0 / 9.0      ## um pixel da arte, em unidades do mundo: 4 pixels da tela em 1080p
+const LINHAS := 7
+const VIDAS := 5
+const CLARAO := 5
+const CONTORNO := 6
+const FASES := 4
+const RITMO := 5.0             ## fases do balanço por segundo
+const ESCURO := Color(0.02, 0.02, 0.03)
+
+var quadro := 1                ## escolhe o desenho do nó
+var _folhas := {}
+
+func desenhar(em: CanvasItem, m: Mancha) -> void:
+	var nome := "ouro" if m.ouro else ("no_%d" % quadro if m.firme else m.tipo)
+	var folha := _folha(nome)
+	var coluna := _variante(m, folha) * FASES + int(m.idade * RITMO + absf(m.vgiro) * 9.0) % FASES
+	if m.caida > 0.0:
+		# caída: só o contorno, e a tinta volta a crescer dentro dele
+		var volta := 1.0 - m.caida / m.prazo()
+		_carimbar(em, folha, CONTORNO, coluna, m.p, 1.0, Color(1, 1, 1, 0.5))
+		_carimbar(em, folha, 0, coluna, m.p, volta, Color(1, 1, 1, 0.35 + 0.4 * volta))
+		return
+	if m.nasce > 0.0:
+		# aviso: um contorno fecha sobre o lugar enquanto a tinta brota
+		var falta := clampf(m.nasce / 0.8, 0.0, 1.5)
+		_carimbar(em, folha, 0, coluna, m.p, maxf(0.2, 1.0 - falta), Color(1, 1, 1, 0.45))
+		_carimbar(em, folha, CONTORNO, coluna, m.p, 1.0 + falta * 1.3, Color(1, 1, 1, 0.9 - falta * 0.4))
+		return
+	if m.mira != Vector2.ZERO:
+		_mirar(em, m)
+	if m.encalhe > 0.0:
+		# encalhada: contorno claro que se fecha enquanto dura
+		_carimbar(em, folha, CONTORNO, coluna, m.p, 1.12 + 0.08 * m.encalhe, Color(1.4, 1.4, 1.4, 0.75))
+	var vida := clampi(int(ceil(m.hp / m.cheio * VIDAS)), 1, VIDAS)
+	var tamanho := 1.0 - 0.16 * m.clarao
+	_carimbar(em, folha, VIDAS - vida, coluna, m.p, tamanho)
+	if m.clarao > 0.2:
+		# o nó apanha sem parar: clarão fraco, para o desenho dele não sumir
+		_carimbar(em, folha, CLARAO, coluna, m.p, tamanho, Color(1, 1, 1, m.clarao * m.clarao * (0.4 if m.firme else 0.8)))
+	if m.anel or m.ouro:
+		_orbitar(em, m)
+
+## O fio entre duas pontas: contas de tinta. Se uma ponta caiu, elas correm da que está de pé para ela.
+func ligar(em: CanvasItem, a: Mancha, b: Mancha) -> void:
+	if a.caida > 0.0:
+		var troca := a
+		a = b
+		b = troca
+	var acesa := b.caida > 0.0
+	var forca := 0.4 if a.nasce > 0.0 else 1.0
+	var n := maxi(3, int(a.p.distance_to(b.p) / 20.0))
+	for k in range(1, n):
+		var corre := acesa and posmod(k - int(a.idade * 24.0), 4) == 0
+		var cede := Vector2(0, sin(PI * k / n) * 14.0)
+		_gota(em, a.p.lerp(b.p, k / float(n)) + cede, 4 if corre else 2, a.cor.lerp(Color.WHITE, 0.6 if corre else 0.2), forca)
+
+func _folha(nome: String) -> Texture2D:
+	if not _folhas.has(nome):
+		var arq := "res://arte/manchas/%s.png" % nome
+		if not ResourceLoader.exists(arq):      # tipo novo, ainda sem desenho
+			arq = "res://arte/manchas/%s.png" % ("no_1" if nome.begins_with("no_") else "comum")
+		_folhas[nome] = load(arq)
+	return _folhas[nome]
+
+func _variante(m: Mancha, folha: Texture2D) -> int:
+	var n := folha.get_width() * LINHAS / folha.get_height() / FASES
+	if m.tipo == "farpa":
+		return posmod(roundi((m.angulo() - PI / 4.0) / TAU * n), n)
+	if m.firme and m.par:
+		return 0 if m.p.x < m.par.p.x else 1      # as metades ficam com o rasgo para dentro
+	return int(absf(m.vgiro) * 1000.0) % n
+
+func _carimbar(em: CanvasItem, folha: Texture2D, linha: int, coluna: int, p: Vector2, tamanho := 1.0, cor := Color.WHITE) -> void:
+	var lado := folha.get_height() / float(LINHAS)
+	var t := lado * PIXEL * tamanho
+	em.draw_texture_rect_region(folha, Rect2(p - Vector2(t, t) * 0.5, Vector2(t, t)), Rect2(coluna * lado, linha * lado, lado, lado), cor)
+
+## A linha de uma investida anunciada.
+func _mirar(em: CanvasItem, m: Mancha) -> void:
+	for k in 14:
+		_gota(em, m.p + m.mira * (50.0 + k * 40.0), 2, m.cor, 0.9 - k * 0.05)
+
+## Respingos em volta das que importam.
+func _orbitar(em: CanvasItem, m: Mancha) -> void:
+	for k in 4:
+		var a := m.idade * 1.3 + TAU * k / 4.0
+		_gota(em, m.p + Vector2.from_angle(a) * (m.meia * 1.4 + 10.0), 2, Manchas.OURO if m.ouro else m.cor, 0.9)
+
+func _gota(em: CanvasItem, p: Vector2, pixels: int, cor: Color, forca: float) -> void:
+	var t := pixels * PIXEL * 0.5
+	em.draw_rect(Rect2(p - Vector2(t + PIXEL * 0.7, t + PIXEL * 0.7), Vector2(t + PIXEL * 0.7, t + PIXEL * 0.7) * 2.0), Color(ESCURO, 0.7 * forca))
+	em.draw_rect(Rect2(p - Vector2(t, t), Vector2(t, t) * 2.0), Color(cor, forca))

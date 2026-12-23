@@ -1,0 +1,88 @@
+"""Manchas e nós em tinta viva. Uma folha por tipo, em manchas/<tipo>.png:
+  linhas   cinco níveis de vida (cheia a quase vazia), clarão do golpe e contorno
+  colunas  quatro fases do balanço para cada variante (na farpa, a variante é a direção: 16, começando na direita)
+O tamanho da célula é a altura dividida por sete. Um pixel vale 4 pixels da tela em 1080p."""
+import math, sys; sys.path[:0]=['/tmp/arte','/tmp/arte/final']
+import numpy as np, ase
+from pathlib import Path
+from PIL import Image
+OUT=Path(__file__).parent/'manchas'; OUT.mkdir(exist_ok=True)
+FASES,VIDA=4,5; FORA=(5,6,12); BRANCO=(255,250,240)
+BAY=np.array([[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]])/16-.47
+h=lambda s:tuple(int(s[i:i+2],16) for i in(1,3,5))
+# vazio (a parte já perdida), corpo, brilho, borda
+AZUL=("#0b1220","#24427a","#4a7cc0","#b4d6f6"); NOITE=("#060b16","#1a3468","#3767a8","#9ccbf6")
+T=dict(comum=(5.6,3,AZUL),borrao=(9.8,2,AZUL),farpa=(6.4,16,("#24304a","#7f9fc8","#d6e8f8","#ffffff")),verniz=(7.4,2,("#3a1d12","#a3591d","#eba63c","#ffdf9a")),gota=(4.4,1,("#0c3540","#1f9a98","#6fe8d8","#dcfff8")),
+ mestre=(11.4,1,("#1b0d33","#512a8c","#9a70e0","#dfcaff")),gemea=(6.2,2,("#2a1030","#7d3a86","#c983cf","#f6d2f4")),ouro=(5.6,2,("#4a2c10","#c98a24","#ffd05c","#fff3c4")),pingo=(2.6,1,("#1c3a68","#6fa8ff","#cfe4ff","#eef6ff")),
+ no_1=(23,1,NOITE),no_2=(23,1,NOITE),no_3=(23,1,NOITE),no_4=(17.4,2,NOITE))
+VEIO=dict(no_1="#e3ad3c",no_2="#e6dcc4",no_3="#3fc4b8",no_4="#e2958f",mestre="#c4a4ff",borrao="#4a7cc0")      # nos nós, a cor da tinta do quadro
+def corpo(tipo,r,var,fase,yy,xx):
+    """devolve máscara, distância ao centro (1 na borda) e o rascunho usado para os veios"""
+    rs=np.random.RandomState(sum(map(ord,tipo))*7+var*13); t=fase/FASES*2*math.pi; a=np.arctan2(yy,xx); f=rs.uniform(0,6.28,8)
+    w=1+.12*np.sin(3*a+f[0]+.35*math.sin(t))+.08*np.sin(5*a+f[1]+.5*math.cos(t))+.045*np.sin(8*a+f[2]+.6*math.sin(t+1))
+    if tipo=='farpa':
+        an=var/16*2*math.pi; u,v=xx*math.cos(an)+yy*math.sin(an),-xx*math.sin(an)+yy*math.cos(an); k=1+.08*math.sin(t)
+        d=np.where(u>0,np.hypot(u*.55/k,v*(1.1+np.maximum(u,0)*.12)),np.hypot(u*k,v*1.25))/r*1.1; m=d<=1
+        b=np.hypot(u+r*(1.55+.12*math.sin(t)),v-1.5*math.cos(t))<1.1; return m|b,np.where(b,.9,d),f
+    if tipo=='gota': k=1+.07*math.sin(t); d=np.where(yy<0,np.hypot(xx*(1.1-yy*.28),yy*.62/k),np.hypot(xx,yy))/r; return d<=1,d,f
+    if tipo=='pingo': d=np.hypot(xx,yy)/(r*(1+.12*math.sin(t))); return d<=1,d,f
+    if tipo=='no_1': w*=1+.16*np.cos(2*a)-.04                                    # dois lóbulos, como duas alianças
+    if tipo=='no_2': w*=np.where(yy<0,1.0,.9)
+    if tipo=='no_3': w*=1+.10*np.sin(9*a+2*math.sin(t))                          # beira ondulada
+    lado=-1 if var==0 else 1
+    if tipo=='no_4': w*=np.where(xx*lado<0,1.0,1.0)
+    d=np.hypot(xx,yy)/(r*w)
+    if tipo=='no_4':                                                             # metades: o lado de dentro é um rasgo
+        corte=r*.42+1.6*np.sin(yy*.9+f[4]); d=np.maximum(d,1+(-lado*xx-corte)/r*2.2)
+    m=d<=1; n=dict(no_1=3,no_2=6,no_3=3,no_4=3).get(tipo,max(1,int(r//5)))
+    for i in range(n):                                                           # escorridos
+        px=(-.72+1.44*(i+.5)/n)*r*.95+rs.uniform(-1,1) if n>2 else rs.uniform(-.6,.6)*r
+        if tipo=='no_4' and -lado*px>r*.3: continue
+        L=r*rs.uniform(*((1.15,1.5) if tipo=='no_2' else (.95,1.3)))+max(1,r*.07)*math.sin(t+i*1.7); lw=.8+r/17
+        e=((abs(xx-px)<lw)&(yy>0)&(yy<L))|(np.hypot(xx-px,yy-L)<lw+.75); d=np.where(e&~m,.9,d); m|=e
+    for i in range(max(2,int(r//5))):                                            # respingos soltos
+        b=rs.uniform(0,6.28); q=r*(rs.uniform(1.3,1.45)+.06*math.sin(t+i*2)); s=rs.uniform(.75,1.05+r/18)
+        if tipo=='no_4' and -lado*math.cos(b)>.3: continue
+        e=np.hypot(xx-q*math.cos(b),yy-q*math.sin(b))<s; d=np.where(e&~m,.9,d); m|=e
+    return m,d,f
+def veios(tipo,r,xx,yy,d,fase):
+    t=fase/FASES*2*math.pi
+    if tipo=='no_1': return (abs(np.hypot(xx+r*.27,yy)-r*.40)<.95)|(abs(np.hypot(xx-r*.27,yy)-r*.40)<.95)
+    if tipo=='no_2': return ((np.round(xx)%8==0)&(yy>-r*.35)&(d<.8))|((abs(yy+r*.38)<.9)&(d<.8))
+    if tipo=='no_3': return (np.abs((yy+2.2*np.sin(xx*.42+t))%9-4.5)<.7)&(d<.82)
+    if tipo=='no_4': return (np.abs(np.hypot(xx,yy+r*.1)%6.2-3)<.6)&(d<.8)
+    if tipo in VEIO: return (np.sin((xx*.55+yy*1.1)*9/r+1)>.92)&(d<.78)
+    return np.zeros_like(d,bool)
+def folha(tipo):
+    r,nv,c=T[tipo]; K=[FORA,BRANCO]+[h(x) for x in c]+[h(VEIO.get(tipo,c[2]))]; lado=int(math.ceil(r*(3.5 if r>4 and tipo not in('gota',) else 2.9)/2)*2)+4
+    F=np.zeros((lado*(VIDA+2),lado*nv*FASES),np.uint8); y,x=np.mgrid[0:lado,0:lado]; yy,xx=y-lado/2+.5,x-lado/2+.5
+    if tipo not in('farpa','pingo'): yy=yy+r*.12
+    for v in range(nv):
+        for fase in range(FASES):
+            m,d,f=corpo(tipo,r,v,fase,yy,xx); e=np.pad(m,1); viz=lambda op:op(op(e[:-2,1:-1],e[2:,1:-1]),op(e[1:-1,:-2],e[1:-1,2:])); dentro=viz(np.logical_and); fora=viz(np.logical_or)&~m
+            assert not(m[0].any() or m[-1].any() or m[:,0].any() or m[:,-1].any()),(tipo,'não cabe na célula')
+            ve=veios(tipo,r,xx,yy,d,fase); g=np.hypot(xx+r*.34,yy+r*.36)/(r*.36)
+            for k in range(VIDA+2):
+                q=np.zeros((lado,lado),np.uint8)
+                if k<VIDA:
+                    vida=1-k/VIDA; furo=(np.hypot(xx-r*.1,yy-r*.14)/r)+BAY[y%4,x%4]*.16<.92*math.sqrt(1-vida)+.02
+                    q[fora]=1; q[m]=4; q[m&(d<.62)&(yy<r*.1)&(xx<r*.25)&(BAY[y%4,x%4]>.0)]=5 if r>5 else 4
+                    q[ve&m]=7; q[furo&m]=3; q[(g<1)&(d<.86)]=5; q[(g<.5)&(d<.86)]=6; q[m&~dentro]=6
+                    if k==VIDA-1: q[(g<1)&(d<.86)]=4
+                elif k==VIDA: q[m]=2
+                else: q[m&~dentro]=6
+                F[k*lado:(k+1)*lado,(v*FASES+fase)*lado:(v*FASES+fase+1)*lado]=q
+    pal=np.array([(0,0,0,0)]+[(*k,255) for k in K],np.uint8); Image.fromarray(pal[F]).save(OUT/f'{tipo}.png')
+    nomes=['transparente','fora','clarão','vazio','corpo','brilho','borda','veio']; lin=[f'vida {5-i} de 5' for i in range(5)]+['clarão','contorno']; faixa=np.arange(F.shape[0])[:,None]//lado
+    ase.grava(OUT/f'{tipo}.aseprite',F.shape[1],F.shape[0],list(zip(nomes,[(0,0,0)]+K)),[(lin[k],1,np.where(faixa==k,F,0),0) for k in range(7)])
+    return lado
+if __name__=='__main__':
+    ims=[]
+    for t in T: print(t,folha(t)); ims.append(Image.open(OUT/f'{t}.png'))
+    c=Image.new('RGB',(1500,1060),(58,66,78)); X=Y=10; alt=0
+    for t,im in zip(T,ims):
+        l=im.height//7; a=im.crop((0,0,l*(1 if t!='farpa' else 1),im.height)); z=3
+        q=Image.new('RGBA',(l*7,l)); [q.paste(im.crop(((k%4)*l,k*l,(k%4+1)*l,k*l+l)),(k*l,0)) for k in range(7)]; q=q.resize((q.width*z,q.height*z),0)
+        if X+q.width>1490: X=10; Y+=alt+6; alt=0
+        c.paste(q,(X,Y),q); X+=q.width+10; alt=max(alt,q.height)
+    c.save('/tmp/arte/ver.png')

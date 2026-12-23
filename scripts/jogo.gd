@@ -71,7 +71,7 @@ var _hab := 1.0
 var _ver := -1
 var _medo := false             ## robô cauteloso: só entra na área da maré com ela já seca
 var _t_sim := 0.0
-var _t_luta := 0.0             ## segundos de luta com o nó da tela, somadas as runs
+var _t_luta := 0.0             ## segundos com o nó da tela ao alcance, somadas as runs
 var _compras := 0              ## níveis comprados pelo robô
 
 var _hud: Control
@@ -521,6 +521,7 @@ func _nova_run() -> void:
 	musica.secando = 0.0
 	_passo = floori(musica.tempo / musica.passo * 2.0)
 	manchas.dureza = prog.atual().dureza
+	manchas.desenho.quadro = prog.quadro_num()
 	manchas.tipos = prog.atual().manchas
 	manchas.sal = 1.0 + prog.efeito("sal")
 	manchas.enxame = prog.efeito("enxame") * prog.efeito("nuvem") * prog.efeito("salao")
@@ -591,7 +592,7 @@ func _process(dt: float) -> void:
 	if fase == RUN:
 		_correr_mare(dt)
 	manchas.passo(dt)
-	if fase == RUN and manchas.chefe:
+	if fase == RUN and manchas.chefe and not manchas.chefe.molhada:
 		_t_luta += dt
 	if fase == RUN:
 		ferramentas.forca = _forca
@@ -631,6 +632,8 @@ func _correr_mare(dt: float) -> void:
 	if not mare.ativa():
 		return
 	var antes := mare.estado
+	if manchas.chefe and manchas.chefe.hp < manchas.chefe.cheio * 0.5:
+		mare.pressa = float(mare.d.get("pressa", 1.0))      # ferido, o nó chama a maré mais depressa
 	if mare.passo(musica.tempo / musica.batida - _batida0, t_total):
 		manchas.trazer(roundi(mare.d.traz * manchas.enxame))
 	if mare.estado != antes:
@@ -949,10 +952,9 @@ func _venceu_no(p: Vector2) -> void:
 	_t_aviso = 0.0
 
 func _fechar(dt: float) -> void:
-	var antes := _raio
 	_raio += dt * 44.0
 	parede.param("onda", Vector3(_centro_onda.x, _centro_onda.y, _raio))
-	parede.varrer(_centro_onda, antes, _raio)
+	parede.varrer(_centro_onda, _raio)
 	_estourar(parede.quebrados, _centro_onda, 1.2)
 	if _raio > 125.0:
 		_procurar_pistas()
@@ -1095,7 +1097,7 @@ func _robo(dt: float) -> void:
 			fuga += (_pos - m.p) / maxf(d, 1.0) * (m.meia + 60.0 - d) * 3.0
 		if not m.ocupa or m.molhada:
 			continue
-		var n := d - (220.0 if m.encalhe > 0.5 else 0.0) - (260.0 if m.tipo == "gota" else 0.0) - (160.0 if m.tipo == "mestre" else 0.0)
+		var n := d - (220.0 if m.encalhe > 0.5 else 0.0) - (260.0 if m.tipo == "gota" else 0.0) - (160.0 if m.tipo == "mestre" else 0.0) - (450.0 if m.firme else 0.0)
 		if n < nota:
 			nota = n
 			bom = m

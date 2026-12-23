@@ -16,15 +16,15 @@ var _vai := 0.0                ## velocidade: positiva limpa, negativa cobre
 var _espera := 0.0
 var _mat := ShaderMaterial.new()
 
-func _init(texto_ := "", tam_ := 60, cor_ := Tela.CREME, bloco := 6.0) -> void:
-	tam = tam_
-	cor = cor_
+func _init(escrito := "", altura := 60, tinta := Tela.CREME, bloco := 6.0) -> void:
+	tam = altura
+	cor = tinta
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_mat.shader = load("res://scripts/telas/letreiro.gdshader")
 	_mat.set_shader_parameter("bloco", bloco)
 	_mat.set_shader_parameter("t", 0.0)
 	material = _mat
-	texto = texto_
+	texto = escrito
 
 ## Ocupa a largura toda da tela, centrado na altura y.
 func centrar(y: float) -> Letreiro:

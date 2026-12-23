@@ -10,4 +10,4 @@ func ao_estourar(elo: int) -> void:
 	for o in campo.lista.duplicate():
 		if not o.morta and o.nasce <= 0.0 and not o.molhada and o.p.distance_to(p) < ALCANCE:
 			campo.raio(p, o.p)
-			campo.ferir(o, cheio * 0.9, elo)
+			campo.ferir(o, campo.descarga(o, cheio * 0.9), elo)

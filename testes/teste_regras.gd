@@ -30,6 +30,7 @@ func _init() -> void:
 	j.set_process(false)
 	_demaos()
 	_pares()
+	_segunda_metade()
 	_no()
 	quit(1 if _falhas > 0 else 0)
 
@@ -55,7 +56,7 @@ func _demaos() -> void:
 		p.sujar(guardado)
 		_confere("camadas guardadas e repostas em " + id, p.camadas() == guardado and is_equal_approx(p.progresso(), antes))
 		p.retratar()
-		p.varrer(c, 0.0, 200.0)
+		p.varrer(c, 200.0)
 		_confere("varrer limpa tudo em " + id, is_equal_approx(p.progresso(), 1.0), "%.3f" % p.progresso())
 
 func _par() -> Mancha:
@@ -97,7 +98,43 @@ func _pares() -> void:
 	j.manchas.golpear(CENTRO, 90.0, 1e6)
 	_confere("um golpe só leva as duas", j._estouros == antes + 2 and j.manchas.lista.is_empty())
 
+func _segunda_metade() -> void:
+	j.prog.zerar()
+	_abrir("berco")
+	j._acordar_no()
+	var c: Mancha = j.manchas.chefe
+	c.nasce = 0.0
+	c.compasso(0)
+	var antes: int = j.manchas.lista.filter(func(m: Mancha) -> bool: return m.tipo == "verniz").size()
+	c.hp = c.cheio * 0.4
+	for k in 5:
+		c.compasso(0)
+	var depois: int = j.manchas.lista.filter(func(m: Mancha) -> bool: return m.tipo == "verniz").size()
+	_confere("ferido, o nó de O Berço chama verniz", antes == 0 and depois == 3)
+	_abrir("praia2")
+	var m: Mare = j.mare
+	var d: Dictionary = m.d
+	m.preparar(d)
+	var subidas := []
+	for k in 80 * 8:
+		var b := k / 8.0
+		if b > 20.0:
+			m.pressa = d.pressa
+		if m.passo(b, 0.0):
+			subidas.append(b)
+	_confere("ferido, o nó de A Praia apressa a maré na virada do ciclo", subidas == [6.0, 22.0, 36.5, 48.5, 60.5, 72.5], str(subidas))
+
 func _no() -> void:
+	j.prog.zerar()
+	_abrir("praia2")
+	j._acordar_no()
+	var chefe: Mancha = j.manchas.chefe
+	chefe.nasce = 0.0
+	var verniz: Mancha = j.manchas.criar("verniz", chefe.p)
+	verniz.nasce = 0.0
+	verniz.cheio = 1e6
+	j.manchas.ferir(verniz, 1e7, 0)
+	_confere("a descarga do verniz não acaba com o nó", chefe.hp > chefe.cheio * 0.9, "resta %.2f" % (chefe.hp / chefe.cheio))
 	for id: String in ["casamento", "batizado2"]:
 		j.prog.zerar()
 		_abrir(id)

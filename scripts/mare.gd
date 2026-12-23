@@ -14,6 +14,10 @@ var estado := SECA
 var voltas := 0                ## quantas marés já subiram nesta run
 var lado := BAIXO              ## de onde vem a água deste ciclo
 var _primeiro := BAIXO
+var pressa := 1.0              ## quanto o próximo ciclo corre mais que o normal; muda só na virada, para não dar salto
+var _ritmo := 1.0
+var _inicio := 0.0             ## batida em que o ciclo atual começou
+var _ciclos := 0
 var tempo := 0.0
 var _mat: ShaderMaterial
 
@@ -33,6 +37,10 @@ func preparar(dados: Dictionary, primeiro := BAIXO) -> void:
 	_primeiro = primeiro
 	lado = primeiro
 	voltas = 0
+	pressa = 1.0
+	_ritmo = 1.0
+	_inicio = 0.0
+	_ciclos = 0
 	estado = SECA
 	nivel = d.baixa if ativa() else LONGE
 	visible = ativa()
@@ -42,8 +50,13 @@ func passo(batida: float, t: float) -> bool:
 	if not ativa():
 		return false
 	tempo = t
-	var b := fposmod(batida, d.ciclo)
-	lado = _primeiro if posmod(floori(batida / d.ciclo), 2) == 0 else -_primeiro
+	var b := maxf(0.0, (batida - _inicio) * _ritmo)
+	if b >= d.ciclo:
+		_inicio += float(d.ciclo) / _ritmo
+		_ciclos += 1
+		_ritmo = pressa
+		b = maxf(0.0, (batida - _inicio) * _ritmo)
+	lado = _primeiro if _ciclos % 2 == 0 else -_primeiro
 	var antes := estado
 	var sobe: float = d.seca
 	var cheia: float = sobe + d.sobe

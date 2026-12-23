@@ -51,7 +51,7 @@
 				21
 			],
 			"carta_metade": "O pacote chegou inteiro? O rapaz do correio largou o embrulho no balcão como se fosse saco de batata. Eu quase fui atrás dele.",
-			"vida_no": 60,
+			"vida_no": 90.0,
 			"adere": 1.0,
 			"quadro": 1,
 			"tela": [
@@ -111,7 +111,7 @@
 				17
 			],
 			"carta_metade": "Reconheci esse azul. É cal com anil. Meu pai pintava o muro de casa com isso e ficava com o cabelo todo salpicado. Minha mãe não deixava ele sentar no sofá.",
-			"vida_no": 260.0,
+			"vida_no": 310.0,
 			"adere": 1.7,
 			"quadro": 2,
 			"tela": [
@@ -199,7 +199,7 @@
 			"falsa": "res://arte/praia2_falsa.png",
 			"dureza": 21.0,
 			"valor": 2.2,
-			"vida_no": 1000.0,
+			"vida_no": 850.0,
 			"regra": "",
 			"carta": "Telefonei para a minha prima, que sabe tudo da família ou finge que sabe. Ela ouviu dizer que essa menina era uma vizinha. Pode até ser. Mas repare, ela está de mãos dadas com os dois. Ninguém segura filho de vizinho desse jeito.",
 			"carta_metade": "Passei o dia cantarolando uma coisa que nem sei de onde tirei. A vizinha perguntou se era da novela.",
@@ -229,7 +229,8 @@
 				"baixa": 57.0,
 				"alta": 23,
 				"traz": 9,
-				"vaza": 1.5
+				"vaza": 1.5,
+				"pressa": 1.3333333333333333
 			},
 			"alcance": 1.9,
 			"manchas": [
@@ -302,7 +303,7 @@
 			],
 			"verdadeira": "res://arte/batizado2_verdadeira.png",
 			"falsa": "res://arte/batizado2_falsa.png",
-			"vida_no": 4200.0,
+			"vida_no": 5000.0,
 			"chefe": "no_par",
 			"no": [
 				22,

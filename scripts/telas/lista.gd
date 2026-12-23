@@ -20,9 +20,9 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
-func mostrar(lista: Array, espera := 0.0, foco_ := 0) -> void:
+func mostrar(lista: Array, espera := 0.0, primeiro := 0) -> void:
 	itens = lista
-	foco = foco_
+	foco = primeiro
 	idade = -espera
 	_cor = {}
 	for x: Dictionary in itens:
