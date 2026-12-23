@@ -10,7 +10,7 @@ if command -v timeout >/dev/null; then limite() { timeout "$@"; }
 else limite() { perl -e 'alarm shift; exec @ARGV' "$@"; }; fi
 for c in "1.0 7" "1.0 8" "1.6 9" "0.6 10"; do
   h=${c% *}; s=${c#* }
-  { limite 280 "$G" --headless --path . --fixed-fps 30 -- --sim --hab="$h" --semente="$s" "$@" 2>&1 \
+  { limite 400 "$G" --headless --path . --fixed-fps 30 -- --sim --hab="$h" --semente="$s" "$@" 2>&1 \
       | grep -aE -A1 "^RUN|^VENCEU|SCRIPT ERROR" | grep -aE "^RUN|^VENCEU|SCRIPT ERROR|res://"; } > "$S/$h-$s.txt" &
 done
 wait

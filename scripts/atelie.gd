@@ -144,16 +144,48 @@ func apontar(p: Vector2, apertado: bool) -> void:
 func tecla(ev: InputEvent) -> bool:
 	if _aberta and _aberta.tecla(ev):
 		return true
+	if tela == LOJA:
+		return _tecla_bancada(ev)
 	if not ev.is_action_pressed("ui_accept"):
 		return false
 	if _aberta:
 		if not _aberta.adiantar():
 			_aberta.seguir.emit()
 		return true
-	if (tela == LOJA or tela == ENTRADA) and idade > 0.6:
+	if tela == ENTRADA and idade > 0.6:
 		seguir.emit()
 		return true
 	return false
+
+## Setas andam pelos potes. No controle, A compra e Start começa a run. No teclado, espaço sempre começa;
+## Enter também, até o jogador andar pela árvore com as setas: daí em diante, compra.
+func _tecla_bancada(ev: InputEvent) -> bool:
+	for d: Array in [["ui_left", Vector2.LEFT], ["ui_right", Vector2.RIGHT], ["ui_up", Vector2.UP], ["ui_down", Vector2.DOWN]]:
+		if ev.is_action_pressed(d[0], true):
+			bancada.andar(d[1])
+			return true
+	var botao_c: int = ev.button_index if ev is InputEventJoypadButton and ev.pressed else -1
+	if botao_c == JOY_BUTTON_LEFT_SHOULDER or botao_c == JOY_BUTTON_RIGHT_SHOULDER:
+		bancada.aproximar(1.25 if botao_c == JOY_BUTTON_RIGHT_SHOULDER else 0.8)
+		return true
+	if ev.is_action_released("ui_accept"):
+		bancada.soltar()
+		return true
+	var compra: bool = ev is InputEventJoypadButton or (not bancada.pelo_mouse and not (ev is InputEventKey and ev.keycode == KEY_SPACE))
+	if botao_c == JOY_BUTTON_START or (ev.is_action_pressed("ui_accept") and not compra):
+		if idade > 0.6:
+			seguir.emit()
+		return true
+	if ev.is_action_pressed("ui_accept"):
+		if idade > 0.35:
+			bancada.apertar_escolhido()
+		return true
+	return false
+
+## O texto de um botão com a tecla ou o botão do controle que faz o mesmo, se couber.
+func _com_tecla(s: String, no_teclado: String, no_joystick: String) -> String:
+	var t := "%s  [%s]" % [s, no_joystick if Direcional.no_controle else no_teclado]
+	return t if _fonte.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 44).x < LF - 20.0 else s
 
 func _bt_comprar() -> Rect2:
 	return Rect2(XF, 838, LF, 72)
@@ -230,8 +262,9 @@ func _loja() -> void:
 		draw_rect(Rect2(XF, 502 + i * 30, 18, 18), AGUA if achou else Bancada.BREU)
 		_txt(q.pistas[i].nome if achou else tr("BANCADA_PISTA"), XF + 30, 520 + i * 30, 26, (AGUA if i in pistas_novas else CREME) if achou else Bancada.AREIA)
 	_ficha()
-	_botao(botao(), tr("BOTAO_CONTINUAR") if f.runs > 0 else (tr("BOTAO_COMECAR_TELA") if q.tela[1] > 1 else tr("BOTAO_COMECAR_QUADRO")))
-	_txt(tr("BOTAO_MENU"), XF, 1062, 28, CREME if botao_menu().has_point(get_local_mouse_position()) else Bancada.AREIA, LF, HORIZONTAL_ALIGNMENT_CENTER)
+	var comeca := tr("BOTAO_CONTINUAR") if f.runs > 0 else (tr("BOTAO_COMECAR_TELA") if q.tela[1] > 1 else tr("BOTAO_COMECAR_QUADRO"))
+	_botao(botao(), _com_tecla(comeca, tr("TECLA_ESPACO"), "Start"))
+	_txt(_com_tecla(tr("BOTAO_MENU"), "Esc", "B"), XF, 1062, 28, CREME if botao_menu().has_point(get_local_mouse_position()) else Bancada.AREIA, LF, HORIZONTAL_ALIGNMENT_CENTER)
 
 func _bilhete() -> void:
 	var r := Rect2(70, 884, 1160, 164)
@@ -266,7 +299,8 @@ func _ficha() -> void:
 	_txt(prog.descreve(u.id, maxi(1, n)) if u.max == 1 or prog.no_teto(u) else "%s > %s" % [prog.descreve(u.id, n), prog.descreve(u.id, n + 1)], XF, 822, 32, CREME)
 	var b := _bt_comprar()
 	if prog.pode(u):
-		_botao(b, tr("POTE_COMPRAR") % _preco(u), cor)
+		var compra := tr("POTE_COMPRAR") % _preco(u)
+		_botao(b, compra if bancada.pelo_mouse and not Direcional.no_controle else _com_tecla(compra, "Enter", "A"), cor)
 		return
 	draw_rect(b, Bancada.TABUA)
 	var t := ""

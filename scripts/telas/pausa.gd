@@ -8,6 +8,7 @@ signal opcao_mudou
 
 var parou_em := 0.0            ## batida em que a música estava quando a run parou
 var lista := Lista.new()
+var _direcional := Direcional.new()
 var _pagina := ""
 var _titulo := Letreiro.new("", 150)
 var _compassos := 0.0          ## batida em que a run volta; 0 enquanto está parada
@@ -28,6 +29,7 @@ func _ready() -> void:
 func abrir() -> void:
 	super()
 	_compassos = 0.0
+	_direcional.parar()
 	_titulo.visible = true
 	lista.visible = true
 	_titulo.texto = tr("PAUSA_TITULO")
@@ -64,7 +66,10 @@ func _contar() -> void:
 	lista.visible = false
 	musica.modo = Musica.RUN
 
-func passo(_dt: float) -> void:
+func passo(dt: float) -> void:
+	var repetido := _direcional.repetir(dt)
+	if repetido and _compassos == 0.0:
+		lista.tecla(repetido)
 	if _compassos > 0.0 and musica.tempo / musica.batida >= _compassos:
 		fechar()
 		voltou.emit()
@@ -73,6 +78,7 @@ func batidas_paradas() -> float:
 	return _compassos - parou_em
 
 func _unhandled_input(ev: InputEvent) -> void:
+	Direcional.anotar(ev)
 	if not visible or _compassos > 0.0:
 		return
 	if ev is InputEventMouseMotion:
@@ -84,8 +90,12 @@ func _unhandled_input(ev: InputEvent) -> void:
 			_contar()
 		else:
 			_abrir_pagina("inicio")
+	elif ev is InputEventJoypadButton and ev.pressed and ev.button_index == JOY_BUTTON_START:
+		_contar()
 	else:
-		lista.tecla(ev)
+		var lido := _direcional.ler(ev)
+		if lido:
+			lista.tecla(lido)
 	get_viewport().set_input_as_handled()
 
 func _draw() -> void:

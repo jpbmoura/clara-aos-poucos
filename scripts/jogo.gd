@@ -28,6 +28,7 @@ var musica: Musica
 var pincel: Pincel
 var atelie: Atelie
 var pausa := Pausa.new()
+var _direcional := Direcional.new()
 var mundo: Node2D
 
 var suave := false
@@ -125,6 +126,7 @@ func _ready() -> void:
 	prog.grava = not _demo
 	Opcoes.grava = not _demo
 	Opcoes.carregar()
+	Direcional.ligar_botoes()
 	mundo = Node2D.new()
 	mundo.scale = Vector2.ONE * Moldura.ESCALA
 	add_child(mundo)
@@ -191,6 +193,9 @@ func _ready() -> void:
 		_folegos = 0
 		_comecou = true)
 	pausa.opcao_mudou.connect(_aplicar_opcoes)
+	Input.joy_connection_changed.connect(func(_qual: int, ligado: bool) -> void:
+		if not ligado and Direcional.no_controle and fase == RUN and not _demo:
+			_pausar())
 	atelie.comprou.connect(_comprou)
 	atelie.seguir.connect(_seguir)
 	atelie.zerar.connect(_zerar)
@@ -278,6 +283,7 @@ func _avisar(texto: String, cor := Color(1, 0.95, 0.84)) -> void:
 # ---------- entrada ----------
 
 func _unhandled_input(ev: InputEvent) -> void:
+	Direcional.anotar(ev)
 	if (ev is InputEventMouseMotion or ev is InputEventMouseButton) and not _demo:
 		_pos = Moldura.para_mundo(ev.position).clamp(Vector2.ZERO, parede.size)
 	if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT and atelie.tela != Atelie.NADA:
@@ -286,13 +292,17 @@ func _unhandled_input(ev: InputEvent) -> void:
 		_mexer_bancada(ev)
 	elif ev is InputEventMouseMotion:
 		atelie.apontar(ev.position, ev.button_mask & MOUSE_BUTTON_MASK_LEFT)
-	if atelie.tela != Atelie.NADA and not _demo and atelie.tecla(ev):
-		return
+	if atelie.tela != Atelie.NADA and not _demo:
+		var lido := _direcional.ler(ev)
+		if lido == null or atelie.tecla(lido) or lido != ev:
+			return
 	if ev.is_action_pressed("ui_cancel"):
 		if atelie.tela == Atelie.LOJA or atelie.tela == Atelie.FINAL:
 			_menu()
 		elif fase == RUN:
 			_pausar()
+	elif ev is InputEventJoypadButton and ev.pressed and ev.button_index == JOY_BUTTON_START and fase == RUN:
+		_pausar()
 	elif ev is InputEventKey and ev.pressed and not ev.echo:
 		_atalho(ev.keycode)
 
@@ -320,14 +330,14 @@ func _atalho(qual: Key) -> void:
 			Opcoes.ajuste = clampf(Opcoes.ajuste + (0.01 if qual == KEY_RIGHT else -0.01), -0.25, 0.25)
 			_guardar_opcoes()
 			_avisar(tr("AVISO_AJUSTE") % roundi(musica.ajuste * 1000.0))
-		KEY_3, KEY_4:             # só no editor: vai direto a A Praia ou a O Batizado, sem tocar no progresso salvo
+		KEY_3, KEY_4, KEY_5:      # só no editor: vai direto ao quadro 3, 4 ou 5, sem tocar no progresso salvo
 			if OS.is_debug_build() and atelie.tela == Atelie.INICIO:
 				prog.grava = false
 				atelie.bancada.esquecer()
 				if qual == KEY_3:
 					prog.ir_para_praia()
 				else:
-					prog.ir_para(4, prog.atalho4)
+					prog.ir_para(qual - KEY_0, prog.atalhos[str(qual - KEY_0)])
 				_por_quadro()
 				musica.modo = Musica.LOJA
 				atelie.abrir(Atelie.CARTA)
@@ -369,7 +379,8 @@ func _voltar_da_pausa() -> void:
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 	_batida0 += pausa.batidas_paradas()
-	_pos = Moldura.para_mundo(get_viewport().get_mouse_position()).clamp(Vector2.ZERO, parede.size)
+	if not Direcional.no_controle:         # no controle, o pincel volta de onde parou
+		_pos = Moldura.para_mundo(get_viewport().get_mouse_position()).clamp(Vector2.ZERO, parede.size)
 	# as batidas que passaram durante a pausa não viram golpes atrasados
 	_passo = floori(musica.tempo / musica.passo * 2.0) - 1
 
@@ -383,7 +394,9 @@ func _mexer_bancada(ev: InputEvent) -> void:
 			b.zoom(1.12, ev.position - b.position)
 		elif ev.pressed and ev.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			b.zoom(1.0 / 1.12, ev.position - b.position)
-	elif ev is InputEventMouseMotion and ev.button_mask & (MOUSE_BUTTON_MASK_RIGHT | MOUSE_BUTTON_MASK_MIDDLE):
+	elif ev is InputEventMouseMotion:
+		b.pelo_mouse = true
+	if ev is InputEventMouseMotion and ev.button_mask & (MOUSE_BUTTON_MASK_RIGHT | MOUSE_BUTTON_MASK_MIDDLE):
 		b.arrastar(ev.relative)
 
 func _comprou(_u: Dictionary) -> void:
@@ -523,6 +536,7 @@ func _nova_run() -> void:
 	manchas.dureza = prog.atual().dureza
 	manchas.desenho.quadro = prog.quadro_num()
 	manchas.tipos = prog.atual().manchas
+	manchas.sorteio = prog.atual().get("sorteio", prog.ondas.sorteio)
 	manchas.sal = 1.0 + prog.efeito("sal")
 	manchas.enxame = prog.efeito("enxame") * prog.efeito("nuvem") * prog.efeito("salao")
 	manchas.chamariz = roundi(prog.efeito("chamariz"))
@@ -546,6 +560,7 @@ func _nova_run() -> void:
 	atelie.abrir(Atelie.NADA)
 	pincel.visible = true
 	_hud.visible = true
+	_direcional.parar()
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 	fase = RUN
 	if prog.ficha().no:
@@ -557,6 +572,10 @@ func _process(dt: float) -> void:
 	_t_sim += dt
 	if _demo:
 		_robo(dt)
+	elif atelie.tela != Atelie.NADA:
+		var passo_dir := _direcional.repetir(dt)
+		if passo_dir:
+			atelie.tecla(passo_dir)
 	pincel.mover(_pos)
 	var cel := _pos / LADO
 	_brilho *= exp(-7.0 * dt)
@@ -591,6 +610,7 @@ func _process(dt: float) -> void:
 		musica.lugar = parede.sob_o_pincel(cel, _meia)
 	if fase == RUN:
 		_correr_mare(dt)
+	manchas.batida = musica.tempo / musica.batida - _batida0
 	manchas.passo(dt)
 	if fase == RUN and manchas.chefe and not manchas.chefe.molhada:
 		_t_luta += dt
@@ -1106,7 +1126,8 @@ func _robo(dt: float) -> void:
 		alvo = (bom.p + bom.par.p) * 0.5      # entre as duas, para acertar as duas
 	elif bom:
 		var longe := _meia * LADO * 0.8 + bom.meia * 0.5
-		alvo = bom.p + (_pos - bom.p).normalized() * longe
+		var onde := bom.onde_bater()
+		alvo = onde + (_pos - onde).normalized() * longe
 	alvo += fuga
 	if mare.ativa():                # recua da água, com um atraso de pessoa
 		var foge := (3.5 if mare.estado != Mare.DESCE else 1.0)

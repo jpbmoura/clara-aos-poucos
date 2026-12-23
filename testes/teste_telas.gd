@@ -47,7 +47,7 @@ func _init() -> void:
 	j.prog.zerar()
 	j._por_quadro()
 	j._menu()
-	for parte: Array in [["menu", _menu], ["abertura", _abertura], ["pausa", _pausa], ["carta", _carta], ["fim", _fim], ["final", _final]]:
+	for parte: Array in [["menu", _menu], ["abertura", _abertura], ["pausa", _pausa], ["carta", _carta], ["bancada", _bancada], ["fim", _fim], ["final", _final]]:
 		if so == "" or so == parte[0]:
 			await parte[1].call()
 	quit(1 if _falhas > 0 else 0)
@@ -153,6 +153,83 @@ func _carta() -> void:
 	_confere("o quadro seguinte chega", j.atelie.chegada.visible)
 	await _chegar()
 	_confere("nos outros quadros a bancada vem antes da run", j.atelie.tela == Atelie.LOJA)
+
+func _manda(ev: InputEvent) -> void:
+	j._unhandled_input(ev)
+	await process_frame
+
+func _alavanca(eixo: JoyAxis, v: float) -> void:
+	var ev := InputEventJoypadMotion.new()
+	ev.axis = eixo
+	ev.axis_value = v
+	await _manda(ev)
+
+func _botao_controle(b: JoyButton) -> void:
+	for apertado: bool in [true, false]:
+		var ev := InputEventJoypadButton.new()
+		ev.button_index = b
+		ev.pressed = apertado
+		await _manda(ev)
+
+## A árvore e os menus jogados só no controle.
+func _bancada() -> void:
+	j.prog.zerar()
+	j.prog.ir_para(5, j.prog.atalhos["5"])
+	j._por_quadro()
+	j._menu()
+	var m: Menu = j.atelie.menu_inicial
+	await _ate(m.lista.pronta)
+	for v: float in [0.3, 0.7, 0.8, 0.9, 1.0]:
+		await _alavanca(JOY_AXIS_LEFT_Y, v)
+	for par: Array in [["ui_accept", JOY_BUTTON_A], ["ui_cancel", JOY_BUTTON_B], ["ui_up", JOY_BUTTON_DPAD_UP], ["ui_right", JOY_BUTTON_DPAD_RIGHT]]:
+		var bt := InputEventJoypadButton.new()
+		bt.button_index = par[1]
+		bt.device = 1
+		_confere("o controle aciona " + par[0], InputMap.event_is_action(bt, par[0]))
+	_confere("um empurrão na alavanca anda um item só", m.lista.foco == 1)
+	await _espere(0.6)
+	_confere("segurar a alavanca repete", m.lista.foco != 1)
+	await _alavanca(JOY_AXIS_LEFT_Y, 0.0)
+	j._abrir_loja("")
+	await _espere(1.0)
+	var b: Bancada = j.atelie.bancada
+	var todos := {}
+	var vistos := { "forca": true }
+	var fila := ["forca"]
+	for u in j.prog.upgrades:
+		if j.prog.estado(u) != "":
+			todos[u.id] = true
+	while not fila.is_empty():
+		var de: String = fila.pop_front()
+		for d: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+			b.sel = de
+			b.andar(d)
+			if not vistos.has(b.sel):
+				vistos[b.sel] = true
+				fila.append(b.sel)
+	_confere("as setas chegam a todos os %d potes visíveis" % todos.size(), vistos.size() == todos.size())
+	j.prog.pixels = 1e9
+	b.sel = "forca"
+	for u in j.prog.upgrades:
+		if j.prog.pode(u) and u.moeda == "pixels":
+			b.sel = u.id
+	var antes: int = j.prog.niveis[b.sel]
+	await _espere(0.5)
+	await _botao_controle(JOY_BUTTON_A)
+	_confere("A compra o pote da ficha", j.prog.niveis[b.sel] == antes + 1 and j.atelie.tela == Atelie.LOJA)
+	await _botao_controle(JOY_BUTTON_DPAD_LEFT)
+	await _espere(1.0)
+	await _botao_controle(JOY_BUTTON_START)
+	_confere("Start começa a run", j.fase == j.RUN)
+	await _espere(1.0)
+	var onde := Vector2(300, 300)
+	j._pos = onde
+	await _botao_controle(JOY_BUTTON_START)
+	_confere("Start pausa a run", paused)
+	j.pausa._contar()
+	await _ate(func() -> bool: return not paused, 5.0)
+	_confere("no controle, o pincel volta de onde parou", j._pos.distance_to(onde) < 1.0)
+	Direcional.no_controle = false
 
 func _fim() -> void:
 	j.prog.quadro = j.prog.quadros.size() - 1

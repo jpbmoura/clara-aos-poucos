@@ -48,10 +48,11 @@ BANCADA_LIMPO,%d%% limpo
 BANCADA_RUN,"Run %d, melhor onda %d"
 BANCADA_NO,O nó está acordado. Vença-o para terminar.
 BANCADA_PISTA,Pista escondida
-BOTAO_CONTINUAR,Continuar  [espaço]
-BOTAO_COMECAR_TELA,Começar esta tela  [espaço]
-BOTAO_COMECAR_QUADRO,Começar este quadro  [espaço]
-BOTAO_MENU,Voltar ao menu  [Esc]
+BOTAO_CONTINUAR,Continuar
+BOTAO_COMECAR_TELA,Começar esta tela
+BOTAO_COMECAR_QUADRO,Começar este quadro
+BOTAO_MENU,Voltar ao menu
+TECLA_ESPACO,espaço
 BILHETE_TITULO,Bilhete de Helena
 POTE_SOMBRA,Ainda não dá para ver
 POTE_DESCOBRIR,Compre %s para descobrir.
@@ -68,9 +69,9 @@ VITORIA_CONTINUA,A cena continua à direita.
 BOTAO_VER_QUADRO,Ver o quadro inteiro
 BOTAO_PROXIMA_TELA,Próxima tela
 BOTAO_PROXIMO_QUADRO,Próximo quadro
-FIM_TITULO,"O Batizado, 1922"
+FIM_TITULO,"O Quintal, 1926"
 FIM_TELA,"Tela %d: runs: %d, %d min jogando, melhor onda %d"
-FIM_CONVITE,A árvore continua em O Quintal. Deu vontade de comprar o próximo pote?
+FIM_CONVITE,A árvore continua em A Escola. Deu vontade de comprar o próximo pote?
 POTE_CHEIO_CURTO,cheio
 RUN_GIRO,Giro
 RUN_APITO,Piuí!

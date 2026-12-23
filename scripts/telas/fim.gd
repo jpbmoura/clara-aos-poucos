@@ -21,8 +21,9 @@ func abrir() -> void:
 	_titulo.revelar(0.9, 0.4)
 	_convite.revelar(1.4, 2.2)
 	_telas.clear()
-	for i in 2:
-		_telas.append(load(prog.quadros[prog.quadros.size() - 2 + i].verdadeira))
+	var n: int = prog.quadros[-1].tela[1]
+	for i in n:
+		_telas.append(load(prog.quadros[prog.quadros.size() - n + i].verdadeira))
 
 func adiantar() -> bool:
 	if _convite.pronto():
@@ -56,10 +57,13 @@ func tecla(ev: InputEvent) -> bool:
 func _draw() -> void:
 	draw_texture_rect(_sala, Rect2(0, 0, 1920, 1080), false, Color(0.55, 0.55, 0.6) * trecho(0.0, 0.6))
 	var a := trecho(0.5, 1.1)
-	Quadro.moldura(self, Rect2(120, 200, 1680, 472), 36, a)
-	for i in 2:
-		var f: Dictionary = prog.fichas[prog.fichas.size() - 2 + i]
-		var r := Rect2(120 + i * 840, 200, 840, 472)
+	var n := _telas.size()
+	var larg := 1680.0 / n
+	var alt := minf(472.0, larg * 9.0 / 16.0)
+	Quadro.moldura(self, Rect2(120, 436 - alt / 2.0, 1680, alt), 36, a)
+	for i in n:
+		var f: Dictionary = prog.fichas[prog.fichas.size() - n + i]
+		var r := Rect2(120 + i * larg, 436 - alt / 2.0, larg, alt)
 		var l := trecho(0.7 + i * 0.7, 1.5 + i * 0.7)
 		draw_texture_rect(_telas[i], r, false, Color(l, l, l))
 		txt(tr("FIM_TELA") % [i + 1, f.runs, roundi(f.segundos / 60.0), f.onda], r.position.x, 764, 34, Color(AREIA, l), r.size.x, HORIZONTAL_ALIGNMENT_CENTER)
