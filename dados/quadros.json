@@ -814,7 +814,7 @@
 			"nome": "A Estação",
 			"ano": "1941",
 			"sujeira": "14171a",
-			"adere": 100.0,
+			"adere": 122.0,
 			"ritmo_ref": 80,
 			"dureza": 3000.0,
 			"valor": 8.0,
@@ -849,7 +849,7 @@
 				{
 					"tipo": "trem",
 					"desde": 1,
-					"ate": 0.13
+					"ate": 0.08
 				}
 			]
 		},
@@ -860,7 +860,7 @@
 			"nome": "A Estação",
 			"ano": "1941",
 			"sujeira": "14171a",
-			"adere": 128.0,
+			"adere": 170.0,
 			"ritmo_ref": 80,
 			"dureza": 4000.0,
 			"valor": 8.0,
@@ -896,7 +896,7 @@
 				{
 					"tipo": "trem",
 					"desde": 1,
-					"ate": 0.1
+					"ate": 0.065
 				},
 				{
 					"tipo": "roda",
@@ -912,7 +912,7 @@
 			"nome": "A Estação",
 			"ano": "1941",
 			"sujeira": "14171a",
-			"adere": 118.0,
+			"adere": 150.0,
 			"ritmo_ref": 80,
 			"dureza": 4700.0,
 			"valor": 8.0,
@@ -948,7 +948,7 @@
 				{
 					"tipo": "trem",
 					"desde": 1,
-					"ate": 0.1
+					"ate": 0.065
 				},
 				{
 					"tipo": "balanco",
@@ -964,7 +964,7 @@
 			"nome": "A Estação",
 			"ano": "1941",
 			"sujeira": "14171a",
-			"adere": 130.0,
+			"adere": 172.0,
 			"ritmo_ref": 80,
 			"dureza": 5600.0,
 			"valor": 8.0,
@@ -976,7 +976,7 @@
 			],
 			"verdadeira": "res://arte/estacao4_verdadeira.png",
 			"falsa": "res://arte/estacao4_falsa.png",
-			"vida_no": 1400000.0,
+			"vida_no": 1800000.0,
 			"antes": "",
 			"regra": "",
 			"carta": "Minha mãe vivia saindo para comprar linha. Demorava a tarde toda, e ninguém perguntava pela linha. Agora acho que sei aonde ela ia. Só não entendo por que a Clara nunca me escreveu. Nem um cartão de Natal. Ela sabia que eu existia, está escrito atrás do quadro.",
@@ -990,7 +990,7 @@
 				{
 					"tipo": "trem",
 					"desde": 1,
-					"ate": 0.1
+					"ate": 0.065
 				},
 				{
 					"tipo": "verniz",

@@ -52,8 +52,14 @@ func puxa() -> bool:
 	return frente == null
 
 func _escolher_trilho() -> void:
-	var y := campo.alvo.y + randf_range(-1.0, 1.0) * float(_d.desvio)
-	p = Vector2(-FORA if lado > 0.0 else Parede.LARG * Parede.LADO + FORA, clampf(y, Manchas.TELA.position.y + 40.0, Manchas.TELA.end.y - 40.0))
+	var ocupados := campo.lista.filter(func(m: Mancha) -> bool: return m.tipo == tipo and m != self and m.puxa())
+	var y := 0.0
+	for k in 8:                        # longe dos outros trilhos, se houver lugar
+		y = campo.alvo.y + randf_range(-1.0, 1.0) * float(_d.desvio) * (1.0 + k * 0.4)
+		y = clampf(y, Manchas.TELA.position.y + 40.0, Manchas.TELA.end.y - 40.0)
+		if ocupados.all(func(m: Mancha) -> bool: return absf(m.p.y - y) > meia * 3.0):
+			break
+	p = Vector2(-FORA if lado > 0.0 else Parede.LARG * Parede.LADO + FORA, y)
 	parado = 1
 	v = Vector2.ZERO
 
