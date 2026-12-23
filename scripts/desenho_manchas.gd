@@ -81,6 +81,8 @@ func _variante(m: Mancha, folha: Texture2D) -> int:
 		return posmod(roundi((m.angulo() - PI / 4.0) / TAU * n), n)
 	if m.tipo == "balanco" or m.firme and quadro == 5:      # a tinta fica para trás do balanço
 		return 1 if absf(m.v.x) < PARADO else (0 if m.v.x < 0.0 else 2)
+	if m.tipo == "fila":
+		return m.get("papel")      # líder em estrela, meio, última no anel, solta
 	if m.firme and m.par:
 		return 0 if m.p.x < m.par.p.x else 1      # as metades ficam com o rasgo para dentro
 	return int(absf(m.vgiro) * 1000.0) % n
