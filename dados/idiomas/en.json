@@ -175,32 +175,6 @@
  ],
  "licencas": [
   {
-   "titulo": "Piano",
-   "linhas": [
-    "Salamander Grand Piano, by Alexander Holm",
-    "Creative Commons Attribution 3.0 license (CC BY 3.0)",
-    "github.com/sfzinstruments/SalamanderGrandPiano",
-    "creativecommons.org/licenses/by/3.0"
-   ]
-  },
-  {
-   "titulo": "Other instruments",
-   "linhas": [
-    "tonejs-instruments, by Nicholaus P. Brosowsky",
-    "Creative Commons Attribution 3.0 license (CC BY 3.0)",
-    "Cello by flcellogrl, guitar by quartertone",
-    "Violin and double bass from Versilian Studios Chamber Orchestra 2",
-    "github.com/nbrosowsky/tonejs-instruments",
-    "creativecommons.org/licenses/by/3.0"
-   ]
-  },
-  {
-   "titulo": "Changes",
-   "linhas": [
-    "All recordings were edited for this game"
-   ]
-  },
-  {
    "titulo": "Typefaces",
    "linhas": [
     "Jersey 15, by The Soft Type Project Authors",

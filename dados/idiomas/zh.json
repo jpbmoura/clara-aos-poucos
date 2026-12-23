@@ -175,32 +175,6 @@
  ],
  "licencas": [
   {
-   "titulo": "钢琴",
-   "linhas": [
-    "Salamander Grand Piano，作者 Alexander Holm",
-    "知识共享署名 3.0 许可协议（CC BY 3.0）",
-    "github.com/sfzinstruments/SalamanderGrandPiano",
-    "creativecommons.org/licenses/by/3.0"
-   ]
-  },
-  {
-   "titulo": "其他乐器",
-   "linhas": [
-    "tonejs-instruments，作者 Nicholaus P. Brosowsky",
-    "知识共享署名 3.0 许可协议（CC BY 3.0）",
-    "大提琴：flcellogrl，吉他：quartertone",
-    "小提琴与低音提琴：Versilian Studios Chamber Orchestra 2",
-    "github.com/nbrosowsky/tonejs-instruments",
-    "creativecommons.org/licenses/by/3.0"
-   ]
-  },
-  {
-   "titulo": "修改说明",
-   "linhas": [
-    "所有录音均已为本游戏进行剪辑"
-   ]
-  },
-  {
    "titulo": "字体",
    "linhas": [
     "Jersey 15，作者 The Soft Type Project Authors",

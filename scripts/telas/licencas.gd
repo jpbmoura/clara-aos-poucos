@@ -1,6 +1,6 @@
 class_name Licencas
 extends Rolagem
-## Atribuições que as licenças exigem: gravações, fontes e Godot. Os textos estão em dados/licencas.json; os das fontes, em fontes/OFL*.txt.
+## Atribuições que as licenças exigem: fontes e Godot. As gravações da música são CC0. Os textos estão em dados/licencas.json; os das fontes, em fontes/OFL*.txt.
 
 const FONTES: Array[String] = ["OFL", "OFL-Kalam", "OFL-FusionPixel", "OFL-LongCang"]
 
