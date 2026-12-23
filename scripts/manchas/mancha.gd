@@ -23,6 +23,8 @@ var morta := false
 var molhada := false           ## debaixo da água: não ataca e o golpe não alcança
 var encalhe := 0.0             ## segundos presa na areia depois que a água desce; sofre o dobro
 var ouro := false              ## Pepita: vale vinte
+var par: Mancha                ## a outra ponta do fio, nas que vêm ligadas
+var caida := 0.0               ## segundos até a outra ponta refazer esta; enquanto isso não fere nem é ferida
 var espera := {}               ## ferramenta -> hora em que ela pode ferir esta mancha de novo
 
 # o que cada tipo pode mudar no _init
@@ -46,6 +48,24 @@ func mover(dt: float, dir: Vector2, _dist: float) -> void:
 ## Chamado nas quatro batidas do compasso (0 é a forte), também debaixo da água.
 func compasso(_tempo: int) -> void:
 	pass
+
+## Chamado quando ela aparece no campo por conta de uma onda ou do quadro, já no lugar. É onde nasce a outra ponta do fio.
+func ao_nascer() -> void:
+	pass
+
+## Quanto dura a queda, para o desenho.
+func prazo() -> float:
+	return 1.0
+
+## A vida acabou: ela estoura mesmo?
+func cede() -> bool:
+	return true
+
+## Puxa as duas pontas até a distância do fio, cada uma com metade do caminho.
+func esticar(fio: float, dt: float, rigidez: float) -> void:
+	var d := par.p - p
+	var dist := maxf(d.length(), 1.0)
+	p += d / dist * (dist - fio) * 0.5 * minf(1.0, dt * rigidez)
 
 ## Chamado uma vez, depois que o jogo pagou por ela.
 func ao_estourar(_elo: int) -> void:

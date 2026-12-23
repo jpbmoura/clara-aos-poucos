@@ -112,7 +112,7 @@
 				17
 			],
 			"carta_metade": "Reconheci esse azul. É cal com anil. Meu pai pintava o muro de casa com isso e ficava com o cabelo todo salpicado. Minha mãe não deixava ele sentar no sofá.",
-			"vida_no": 380,
+			"vida_no": 260.0,
 			"adere": 1.7,
 			"quadro": 2,
 			"tela": [
@@ -202,7 +202,7 @@
 			"falsa": "res://arte/praia2_falsa.png",
 			"dureza": 21.0,
 			"valor": 2.2,
-			"vida_no": 1100.0,
+			"vida_no": 1000.0,
 			"antes": "",
 			"regra": "",
 			"carta": "Telefonei para a minha prima, que sabe tudo da família ou finge que sabe. Ela ouviu dizer que essa menina era uma vizinha. Pode até ser. Mas repare, ela está de mãos dadas com os dois. Ninguém segura filho de vizinho desse jeito.",
@@ -241,6 +241,99 @@
 				"farpa",
 				"verniz"
 			]
+		},
+		{
+			"id": "batizado1",
+			"quadro": 4,
+			"nome": "O Batizado",
+			"ano": "1922",
+			"sujeira": "191612",
+			"adere": 6.0,
+			"ritmo_ref": 80,
+			"dureza": 30.0,
+			"valor": 3.0,
+			"demaos": 2,
+			"alcance": 1.4,
+			"tela": [
+				1,
+				2
+			],
+			"verdadeira": "res://arte/batizado1_verdadeira.png",
+			"falsa": "res://arte/batizado1_falsa.png",
+			"vida_no": 0,
+			"antes": "“Telefonei para a minha prima, que sabe tudo da família ou finge que sabe. Ela ouviu dizer que essa menina era uma vizinha. Pode até ser. Mas repare, ela está de mãos dadas com os dois. Ninguém segura filho de vizinho desse jeito.”",
+			"regra": "Neste quadro as manchas vêm aos pares, presas por um fio. Se só uma estoura, a outra a refaz: acerte as duas quase juntas, quando o fio encurta. O azul também está mais grosso, com uma demão de cal lisa por cima da pintura.",
+			"carta": "",
+			"carta_metade": "",
+			"manchas": [
+				"gemea"
+			],
+			"pistas": [
+				{
+					"nome": "Duas velas acesas",
+					"area": [
+						4,
+						23,
+						17,
+						12
+					]
+				},
+				{
+					"nome": "Um sapatinho no chão",
+					"area": [
+						72,
+						50,
+						6,
+						3
+					]
+				}
+			]
+		},
+		{
+			"id": "batizado2",
+			"quadro": 4,
+			"nome": "O Batizado",
+			"ano": "1922",
+			"sujeira": "191612",
+			"adere": 5.5,
+			"ritmo_ref": 80,
+			"dureza": 55.0,
+			"valor": 3.0,
+			"demaos": 2,
+			"alcance": 1.4,
+			"tela": [
+				2,
+				2
+			],
+			"verdadeira": "res://arte/batizado2_verdadeira.png",
+			"falsa": "res://arte/batizado2_falsa.png",
+			"vida_no": 4200.0,
+			"chefe": "no_par",
+			"no": [
+				22,
+				21,
+				17,
+				32
+			],
+			"antes": "",
+			"regra": "",
+			"carta": "Desculpe a letra, estou com a mão tremendo. Sabe o papel colado atrás da tela? Embaixo dele está escrito, com a letra da minha mãe: Clara e Helena. Helena sou eu. Então a menina da fita se chama Clara, e eu tenho uma irmã. Setenta e três anos, e ninguém achou que era o caso de me contar.",
+			"carta_metade": "O bebê gorducho sou eu. Já vou avisando que não aceito comentário.",
+			"manchas": [
+				"gemea",
+				"verniz"
+			],
+			"pistas": [
+				{
+					"nome": "Tinta na manga da mãe",
+					"area": [
+						40,
+						30,
+						4,
+						3
+					]
+				}
+			]
 		}
 	],
 	"atalho": {
@@ -270,6 +363,40 @@
 			"espirro": 1,
 			"luz": 1,
 			"luzforte": 1
+		}
+	},
+	"atalho4": {
+		"pixels": 1850,
+		"anil": 11,
+		"tinta": 1,
+		"niveis": {
+			"forca": 10,
+			"largura": 4,
+			"forte": 4,
+			"certeiro": 3,
+			"bisturi": 1,
+			"contratempo": 3,
+			"frasco": 5,
+			"luva": 2,
+			"reflexo": 1,
+			"folego": 2,
+			"gotas": 3,
+			"peneira": 5,
+			"premio": 3,
+			"veio": 2,
+			"enxame": 2,
+			"pepita": 2,
+			"lupa": 1,
+			"respingo": 6,
+			"esponja": 2,
+			"corrente": 2,
+			"espirro": 1,
+			"luz": 1,
+			"luzforte": 2,
+			"luzligeira": 1,
+			"mare": 1,
+			"cheia": 1,
+			"sal": 1
 		}
 	}
 }

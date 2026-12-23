@@ -6,6 +6,7 @@ const LARG := 96
 const ALT := 54
 const LADO := 20.0
 const TOTAL := LARG * ALT
+const COR_CAL := Color("86aed0")      ## a cal lisa das demãos de cima; a mesma cor está em parede.gdshader
 
 var estado := PackedFloat32Array()   ## 4 valores por bloco; ver parede.gdshader
 var resist := PackedFloat32Array()   ## variação por bloco, para a borda ficar irregular
@@ -13,6 +14,7 @@ var cor_falsa := PackedColorArray()
 var cor_verdadeira := PackedColorArray()
 var camadas_tiradas := 0
 var total_camadas := TOTAL * 2
+var demaos := 1                ## demãos de azul por bloco; a última é a pintura azul nítida, as de cima são cal lisa
 var no := PackedByteArray()    ## 1 = nó: azul grosso que só se dissolve quando o resto está limpo
 var _dissolver: Array = []
 var retrato: ImageTexture     ## o quadro como está agora, para o ateliê
@@ -68,10 +70,12 @@ func abrir(q: Dictionary, camadas: PackedByteArray) -> void:
 	var s := Color(q.sujeira)
 	param("sujeira", Vector3(s.r, s.g, s.b))
 	alcance = q.get("alcance", 1.0)
+	demaos = int(q.get("demaos", 1))
+	param("demaos", float(demaos))
 	total_camadas = TOTAL
 	for i in TOTAL:
 		if cor_falsa[i].a > 0.5 and no[i] == 0:
-			total_camadas += 1
+			total_camadas += demaos
 	sujar(camadas)
 
 func _cores(t: Texture2D) -> PackedColorArray:
@@ -83,21 +87,41 @@ func _cores(t: Texture2D) -> PackedColorArray:
 			r.append(im.get_pixel(x * pp + pp / 2, y * pp + pp / 2))
 	return r
 
-## Repõe o quadro como ele ficou: camadas tem 0 sujeira, 1 azul, 2 verdadeira por bloco.
+## Demãos que o azul deste bloco tem por cima da última, assim que a sujeira sai.
+func _cal(i: int) -> int:
+	return demaos - 1 if no[i] == 0 else 0
+
+## Quantas camadas ainda faltam tirar do bloco até a verdadeira. A do nó não conta: ela se dissolve à parte.
+func faltam(i: int) -> int:
+	var c := estado[i * 4 + 1]
+	if c > 1.5:
+		return 0
+	if no[i] == 1:
+		return 1 if c < 0.5 else 0
+	if c < 0.5:
+		return 1 + (demaos if cor_falsa[i].a > 0.5 else 0)
+	return 1 + int(estado[i * 4])
+
+## Quanto vale uma camada em relação à de um quadro de uma demão só. Mais camadas, cada uma mais fraca: a duração não muda.
+func parte_da_camada() -> float:
+	return 2.0 / (1.0 + demaos)
+
+## Repõe o quadro como ele ficou: camadas tem, por bloco, 0 sujeira, 1 azul nítido, 2 verdadeira,
+## e de 3 em diante azul com mais uma, duas... demãos de cal por cima.
 func sujar(camadas: PackedByteArray) -> void:
 	var ruido := FastNoiseLite.new()
 	ruido.seed = randi()
 	ruido.frequency = 0.16
 	for i in TOTAL:
-		estado[i * 4] = 1.0
-		estado[i * 4 + 1] = camadas[i]
+		estado[i * 4] = clampi(camadas[i] - 2, 0, demaos - 1)
+		estado[i * 4 + 1] = mini(camadas[i], 2) if camadas[i] < 3 else 1
 		estado[i * 4 + 2] = -100.0
 		estado[i * 4 + 3] = -100.0
 		resist[i] = clampf(0.88 + ruido.get_noise_2d(i % LARG, i / LARG) * 0.55 + randf_range(-0.12, 0.12), 0.55, 1.3)
 	camadas_tiradas = 0
 	for i in TOTAL:
 		if camadas[i] > 0:
-			camadas_tiradas += 2 if camadas[i] == 2 and cor_falsa[i].a > 0.5 and no[i] == 0 else 1
+			camadas_tiradas += 1 + (demaos if cor_falsa[i].a > 0.5 and no[i] == 0 else 0) - faltam(i)
 	_sujo = true
 	param("aberto", 0.0)
 	param("seco", 0.0)
@@ -108,7 +132,8 @@ func camadas() -> PackedByteArray:
 	var r := PackedByteArray()
 	r.resize(TOTAL)
 	for i in TOTAL:
-		r[i] = int(estado[i * 4 + 1])
+		var cal := int(estado[i * 4])
+		r[i] = int(estado[i * 4 + 1]) if cal == 0 else 2 + cal
 	return r
 
 func retratar() -> void:
@@ -119,11 +144,18 @@ func retratar() -> void:
 	az.convert(Image.FORMAT_RGBA8)
 	var ve := _img_verdadeira.duplicate() as Image
 	ve.convert(Image.FORMAT_RGBA8)
+	var cal: Array[Image] = [null]
+	for k in range(1, demaos):
+		var b := Image.create_empty(pp, pp, false, Image.FORMAT_RGBA8)
+		b.fill(Color(COR_CAL, 0.92 * k / (demaos - 1.0)))
+		cal.append(b)
 	for i in TOTAL:
 		var c := int(estado[i * 4 + 1])
 		if c > 0:
 			var p := Vector2i(i % LARG, i / LARG) * pp
 			im.blit_rect(ve if c == 2 else az, Rect2i(p, Vector2i(pp, pp)), p)
+			if c == 1 and estado[i * 4] > 0.5:
+				im.blend_rect(cal[int(estado[i * 4])], Rect2i(0, 0, pp, pp), p)
 	im.convert(Image.FORMAT_RGB8)
 	retrato = ImageTexture.create_from_image(im)
 
@@ -170,8 +202,13 @@ func respingar(centro: Vector2, n: int, mare: Mare) -> void:
 	for k in mini(n, perto.size()):
 		var i := int(perto[k].y)
 		var e := i * 4
-		estado[e] = 1.0
-		estado[e + 1] = 1.0 if estado[e + 1] < 0.5 and cor_falsa[i].a > 0.5 else 2.0
+		if estado[e + 1] < 0.5 and cor_falsa[i].a > 0.5:
+			estado[e] = _cal(i)
+			estado[e + 1] = 1.0
+		elif estado[e] > 0.5:
+			estado[e] -= 1.0
+		else:
+			estado[e + 1] = 2.0
 		estado[e + 2] = agora
 		estado[e + 3] = agora + perto[k].x * 0.018 / alcance
 		quebrados.append(i)
@@ -203,10 +240,10 @@ func varrer(centro: Vector2, raio0: float, raio1: float) -> void:
 			continue
 		var d := Vector2(i % LARG + 0.5, i / LARG + 0.5).distance_to(centro)
 		if d < raio1:
-			var n := 2 if estado[k + 1] < 0.5 and cor_falsa[i].a > 0.5 and no[i] == 0 else 1
+			var n := faltam(i)
 			camadas_tiradas += n
 			camadas_golpe += n
-			estado[k] = 1.0
+			estado[k] = 0.0
 			estado[k + 1] = 1.0 if no[i] == 1 else 2.0
 			estado[k + 3] = agora
 			quebrados.append(i)
@@ -225,7 +262,6 @@ func dissolver(t: float) -> void:
 	for j in ate:
 		var i: int = _dissolver[j]
 		if estado[i * 4 + 1] < 1.5:
-			estado[i * 4] = 1.0
 			estado[i * 4 + 1] = 2.0
 			estado[i * 4 + 3] = agora
 			quebrados.append(i)

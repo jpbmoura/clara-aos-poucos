@@ -1,6 +1,6 @@
 # Clara, aos Poucos
 
-Jogo incremental em Godot 4.8. Por enquanto, quadros 1 a 3. Regras de trabalho em `CLAUDE.md`; tarefas comuns em `.claude/skills/`.
+Jogo incremental em Godot 4.8. Por enquanto, quadros 1 a 4. Regras de trabalho em `CLAUDE.md`; tarefas comuns em `.claude/skills/`.
 
 - Conferir tudo: `sh ferramentas/conferir.sh <godot> [rapido|completo|exportar]`.
 - Progresso salvo: pasta `ClaraAosPoucos`, em `%APPDATA%` no Windows e `~/Library/Application Support` no macOS. Vai em `arvore.json`, com duas cópias; um arquivo estragado é guardado à parte.
@@ -15,6 +15,10 @@ Jogo incremental em Godot 4.8. Por enquanto, quadros 1 a 3. Regras de trabalho e
 - Música: Choro com refrão (lá menor, 80 bpm) em seis camadas que nunca param (`audio/choro-*.ogg`, `dados/musica.json`, volumes em `MISTURA`, `scripts/musica.gd`). A maré conta batidas da música (`musica.batida`) e `ritmo_ref`, em `dados/quadros.json`, guarda o andamento em que cada quadro foi ajustado, para o dano por segundo não mudar.
 - Menu: o mesmo tema, só no piano (camada `piano`, feita por `ferramentas/piano.py`). Run: com a batida. Árvore: abafado.
 - Créditos obrigatórios, CC BY 3.0: Salamander Grand Piano, de Alexander Holm; tonejs-instruments, de Nicholaus P. Brosowsky (violoncelo de flcellogrl, violão de quartertone, violino e contrabaixo da VSCO 2).
+- Tecla 4 no menu, só no editor: vai direto a O Batizado com a árvore típica (`atalho4`), sem gravar progresso.
+- Demãos: `demaos`, em `dados/quadros.json`, é quantas camadas de azul há por bloco; a última é a pintura nítida e as de cima são cal lisa, desenhada em `parede.gdshader`. O respingo cresce e o pixel por camada cai na mesma proporção, então a duração não muda.
+- Nó: guarda o dano entre as runs (`no_vida` no save). Duração alvo da luta, somadas as runs: 15, 18, 20 e 25 s nos quadros 1 a 4 (GDD); a coluna `luta=` das partidas simuladas mede.
+- Manchas em par (quadro 4, proposta sem aprovação): `scripts/manchas/gemea.gd`, números em `tipos.gemea` de `dados/ondas.json`.
 - Tecla G: um ou dois golpes por batida.
 
 - Abrir: importe `project.godot` no Godot 4.8 e aperte F5.

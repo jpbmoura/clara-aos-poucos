@@ -12,6 +12,11 @@
 	},
 	"sorteio": [
 		{
+			"tipo": "gemea",
+			"desde": 1,
+			"ate": 0.35
+		},
+		{
 			"tipo": "borrao",
 			"desde": 3,
 			"ate": 0.16
@@ -95,6 +100,30 @@
 			"veloz": 110,
 			"valor": 0,
 			"limpa": 0
+		},
+		"gemea": {
+			"meia": 25,
+			"vida": 2.2,
+			"veloz": 62,
+			"valor": 7,
+			"limpa": 1.2,
+			"prazo": 1.6,
+			"refaz": 0.6,
+			"fio": [
+				280,
+				120
+			]
+		},
+		"no_par": {
+			"meia": 72,
+			"vida": 1,
+			"veloz": 105,
+			"valor": 0,
+			"limpa": 0,
+			"fio": [
+				520,
+				250
+			]
 		}
 	}
 }

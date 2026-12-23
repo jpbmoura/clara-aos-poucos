@@ -1,9 +1,11 @@
 shader_type canvas_item;
 // Desenha os 5.184 blocos de uma vez. O estado de cada bloco vem de uma textura 96x54.
-// estado: r = vida (0..1), g = camada (0 sujeira, 1 falsa, 2 verdadeira), b = hora do golpe, a = hora da revelação
+// estado: r = demãos de cal por cima do azul, g = camada (0 sujeira, 1 falsa, 2 verdadeira), b = hora do golpe, a = hora da revelação
 uniform sampler2D estado : filter_nearest, repeat_disable;
 uniform sampler2D falsa : source_color, filter_nearest, repeat_disable;
 uniform sampler2D verdadeira : source_color, filter_nearest, repeat_disable;
+uniform float demaos = 1.0;                     // demãos de azul neste quadro
+uniform vec3 cor_cal : source_color = vec3(0.525, 0.682, 0.816);   // Parede.COR_CAL
 uniform vec3 sujeira = vec3(0.09, 0.09, 0.10);
 uniform float recuo = 0.0;                      // 0..1: a pintura escurece durante a run para as manchas aparecerem
 uniform float seco = 0.0;                       // 0..1: o solvente acabando escurece a borda
@@ -22,6 +24,22 @@ float acaso(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.54
 // alfa do azul no meio do bloco: 0 = sem tinta, 0,8 = nó. A pintura pode ter mais pixels que blocos.
 float alfa(ivec2 c) { return textureLod(falsa, (vec2(c) + 0.5) / GRADE, 0.0).a; }
 
+float ruido(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = smoothstep(0.0, 1.0, fract(p));
+	return mix(mix(acaso(i), acaso(i + vec2(1.0, 0.0)), f.x), mix(acaso(i + vec2(0.0, 1.0)), acaso(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
+// cal lisa com marcas de broxa, na grade de 3x3 pixels por bloco: faixas compridas, ora deitadas, ora em pé
+vec3 cal(vec2 uv) {
+	vec2 p = floor(uv * GRADE * 3.0);
+	bool deitada = ruido(p / 44.0) > 0.45;
+	vec2 q = deitada ? p : p.yx;
+	float risco = ruido(vec2(q.x / 26.0, q.y / 1.6)) * 0.6 + ruido(vec2(q.x / 60.0, q.y / 7.0)) * 0.4;
+	float tom = floor(risco * 5.0) / 4.0 - 0.5;      // poucos tons, como no resto da pintura
+	return cor_cal * (1.0 + 0.24 * tom);
+}
+
 vec3 cor_da_camada(int camada, ivec2 c, vec2 uv) {
 	if (camada <= 0) return sujeira + 0.035 * acaso(vec2(c));
 	if (camada == 1 && alfa(c) > 0.5) return textureLod(falsa, uv, 0.0).rgb;
@@ -34,13 +52,19 @@ void fragment() {
 	ivec2 c = ivec2(clamp(floor(g), vec2(0.0), GRADE - 1.0));
 	vec4 e = texelFetch(estado, c, 0);
 	int camada = int(e.g + 0.5);
-	float vida = e.r;
+	float vida = 1.0;
+	float grossa = e.r;
 	float dt_golpe = max(agora - e.b, 0.0);
 	float dt_rev = agora - e.a;
 	if (dt_rev < 0.0) {
-		camada -= 1;
 		vida = 0.35;
-		if (camada == 1 && alfa(c) < 0.5) camada = 0;
+		if (camada == 1 && grossa + 1.5 < demaos && alfa(c) > 0.9) {
+			grossa += 1.0;                      // saiu só uma demão
+		} else {
+			camada -= 1;
+			grossa = 0.0;
+			if (camada == 1 && alfa(c) < 0.5) camada = 0;
+		}
 	}   // a quebra corre do centro para fora
 
 	vec2 p = g - centro;
@@ -64,6 +88,7 @@ void fragment() {
 	float dl = distance(centro, luz);
 	float L = exp(-dl * dl / 95.0) * (0.55 + 0.45 * pulso);
 	vec3 cor = cor_da_camada(camada, c, UV);
+	if (camada == 1 && grossa > 0.5) cor = mix(cor, cal(UV), 0.92 * grossa / max(demaos - 1.0, 1.0));
 	if (camada == 0) {
 		cor += vec3(0.16, 0.145, 0.12) * L + vec3(0.05) * anel;
 	} else {

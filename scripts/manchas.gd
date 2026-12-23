@@ -12,6 +12,7 @@ const PERIGO := Color("ff5d4d")
 const AGUA := Color("4fcdbf")
 const AMBAR := Color("ffa62e")
 const ANIL := Color("6fa8ff")
+const LILAS := Color("c79bff")
 const OURO := Color("ffd05c")
 const LIMITE := 60
 const TIROS := 110             ## teto de pingos no ar
@@ -115,7 +116,7 @@ func no_recreio() -> bool:
 
 ## A mancha pode ser ferida agora, por algo que não atravessa a água.
 func alcancavel(m: Mancha) -> bool:
-	return not m.morta and m.nasce <= 0.0 and not m.molhada
+	return not m.morta and m.nasce <= 0.0 and not m.molhada and m.caida <= 0.0
 
 func no_limpo(p: Vector2) -> bool:
 	var i := clampi(int(p.y / Parede.LADO), 0, Parede.ALT - 1) * Parede.LARG + clampi(int(p.x / Parede.LADO), 0, Parede.LARG - 1)
@@ -150,15 +151,17 @@ func criar(tipo: String, p: Vector2) -> Mancha:
 	lista.append(m)
 	return m
 
-func soltar_no(p: Vector2, vida: float) -> void:
-	chefe = criar("no", p)
+## resta = parte da vida que ele ainda tem: o dano de uma run fica para a seguinte.
+func soltar_no(p: Vector2, vida: float, tipo := "no", resta := 1.0) -> void:
+	chefe = criar(tipo, p)
 	casa_no = p
 	chefe.cheio = vida
-	chefe.hp = vida
+	chefe.hp = vida * resta
 	chefe.nasce = 1.4
 	chefe.giro = 0.0
 	chefe.vgiro = 0.25
 	chefe.v = Vector2.from_angle(randf_range(0.5, 1.0)) * chefe.veloz
+	chefe.ao_nascer()
 
 ## A mancha sai de onde ainda há sujeira, longe do cursor.
 func _nascedouro() -> Vector2:
@@ -190,6 +193,7 @@ func trazer(n: int) -> void:
 			m.p.y = Parede.ALT * Parede.LADO - m.p.y
 		m.nasce = 0.0
 		m.molhada = true
+		m.ao_nascer()
 
 ## Onda do upgrade Maré: sai do cursor e atinge até o que está debaixo da água.
 func soltar_anel(centro: Vector2, dano: float, alcance: float, c := Color(0.75, 0.92, 1.0)) -> void:
@@ -250,7 +254,9 @@ func passo(dt: float) -> void:
 			_proxima()
 		for i in range(_fila.size() - 1, -1, -1):
 			if _fila[i][0] <= _t_onda and lista.size() < LIMITE:
-				criar(_fila[i][1], _nascedouro()).ouro = _fila[i][2]
+				var nova := criar(_fila[i][1], _nascedouro())
+				nova.ouro = _fila[i][2]
+				nova.ao_nascer()
 				_fila.remove_at(i)
 	for m in lista:
 		m.idade += dt
@@ -344,7 +350,7 @@ func compasso(tempo: int) -> void:
 func golpear(centro: Vector2, meia: float, dano: float) -> int:
 	var n := 0
 	for m in lista.duplicate():
-		if m.nasce > 0.0 or m.morta or m.molhada:
+		if not alcancavel(m):
 			continue
 		var d: Vector2 = (m.p - centro).abs()
 		if maxf(d.x, d.y) < meia + m.meia * 0.6:
@@ -354,6 +360,8 @@ func golpear(centro: Vector2, meia: float, dano: float) -> int:
 	return n
 
 func ferir(m: Mancha, dano: float, elo: int) -> void:
+	if m.caida > 0.0:
+		return
 	dano = m.sofrer(dano)
 	if m.encalhe > 0.0:
 		dano *= 2.0
@@ -363,7 +371,7 @@ func ferir(m: Mancha, dano: float, elo: int) -> void:
 	m.clarao = 1.0
 	if repassa > 0.0 and not _repassando and m.ocupa:
 		_repassar(m, dano * repassa)
-	if m.hp > 0.001 or m.morta:
+	if m.hp > 0.001 or m.morta or not m.cede():
 		return
 	m.morta = true
 	estourou.emit(m)
@@ -419,7 +427,16 @@ func _draw() -> void:
 		draw_rect(Rect2(q[0] - Vector2(3, 34) * k, Vector2(6, 68) * k), Color(1, 0.94, 0.66, k))
 		draw_rect(Rect2(q[0] - Vector2(44, 44), Vector2(88, 88)), Color(OURO, k * 0.7), false, 4.0)
 	for m in lista:
+		if m.par and lista.find(m) < lista.find(m.par):
+			_fio(m, m.par)
+	for m in lista:
 		var c := OURO if m.ouro else m.cor
+		if m.caida > 0.0:
+			# caída: só o contorno, que cresce até a outra ponta refazê-la
+			var k := 1.0 - m.caida / m.prazo()
+			_quad(m.p, m.meia, m.angulo(), Color(c, 0.35), 3.0)
+			_quad(m.p, m.meia * k, m.angulo(), Color(c, 0.35 + 0.4 * k))
+			continue
 		if m.nasce > 0.0:
 			# aviso: a sujeira treme e um contorno fecha sobre o lugar
 			var k := clampf(m.nasce / 0.8, 0.0, 1.5)
@@ -459,6 +476,23 @@ func _draw() -> void:
 		var q: Vector2 = t[0] + Vector2(-250, -40.0 - (1.0 - t[3]) * 60.0)
 		draw_string_outline(_fonte, q, t[1], HORIZONTAL_ALIGNMENT_CENTER, 500, 40, 14, Color(0.03, 0.03, 0.04, a))
 		draw_string(_fonte, q, t[1], HORIZONTAL_ALIGNMENT_CENTER, 500, 40, Color(t[2], a))
+
+## O fio entre duas pontas: contas quadradas; se uma caiu, elas correm da que está viva para ela.
+func _fio(a: Mancha, b: Mancha) -> void:
+	if a.caida > 0.0:
+		var troca := a
+		a = b
+		b = troca
+	var acesa := b.caida > 0.0
+	var n := maxi(3, int(a.p.distance_to(b.p) / 20.0))
+	var forca := 0.35 if a.nasce > 0.0 else 0.9
+	for k in range(1, n):
+		var t := 5.0
+		if acesa and posmod(k - int(a.idade * 24.0), 4) == 0:
+			t = 9.0
+		var q := a.p.lerp(b.p, k / float(n))
+		draw_rect(Rect2(q - Vector2(t + 3, t + 3), Vector2(t + 3, t + 3) * 2.0), Color(0.02, 0.02, 0.03, 0.7 * forca))
+		draw_rect(Rect2(q - Vector2(t, t), Vector2(t, t) * 2.0), Color(a.cor.lerp(Color.WHITE, 0.6 if t > 5.0 else 0.15), forca))
 
 func _raio(a: Vector2, b: Vector2, vida: float) -> void:
 	var n := maxi(2, int(a.distance_to(b) / 22.0))

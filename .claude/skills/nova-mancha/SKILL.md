@@ -9,6 +9,7 @@ description: Cria ou altera um tipo de mancha (inimigo) de Clara, aos Poucos, em
    - `_init()`: cor e bandeiras (`fere`, `inimiga`, `ocupa`, `empilha`, `firme`, `anel`, `validade`).
    - `mover(dt, dir, dist)`: muda a velocidade `v`; o campo cuida de borda, empurrão e água.
    - `compasso(tempo)`: age na batida, de 0 a 3. Aqui a mancha precisa conferir sozinha se está `molhada` ou em `encalhe`.
+   - `ao_nascer()`: nasce a outra ponta, nas ligadas por fio (`par`, `esticar`). `cede()`: devolva false para ela não estourar ainda (`caida`). Exemplo: `gemea.gd`.
    - `ao_estourar(elo)`, `ao_tocar()`, `sofrer(dano)`, `angulo()`.
 2. **Acesso ao resto** por `campo`: `campo.alvo` (cursor), `campo.lista`, `campo.criar(tipo, p)`, `campo.ferir(m, dano, elo)`, `campo.raio(de, para)`, `campo.mare`. Repasse o `elo` que recebeu, senão a corrente não tem fim. Percorra `campo.lista.duplicate()` se for criar ou ferir no caminho.
 3. **Números** em `dados/ondas.json`, em `tipos.<tipo>`: `meia`, `vida`, `veloz`, `valor`, `limpa`.

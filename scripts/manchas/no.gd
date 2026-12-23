@@ -19,9 +19,10 @@ func mover(dt: float, dir: Vector2, _dist: float) -> void:
 		v = (v + dir * 26.0 * dt).normalized() * veloz
 
 func compasso(tempo: int) -> void:
-	if tempo != 0:
-		return
-	var n := 6 if hp > cheio * 0.5 else 10
+	if tempo == 0:
+		disparar(6 if hp > cheio * 0.5 else 10)
+
+func disparar(n: int) -> void:
 	var ini := randf() * TAU
 	var volta := TAU
 	if molhada:

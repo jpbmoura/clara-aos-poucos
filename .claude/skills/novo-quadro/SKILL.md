@@ -17,6 +17,8 @@ Cada tela é uma entrada em `dados/quadros.json`; um quadro com três telas são
    | `carta`, `carta_metade`, `antes`, `regra` | textos aprovados do GDD, sem reescrever |
    | `pistas` | três, com `nome` e `area` em blocos `[x, y, largura, altura]` numa parede de 96x54 |
    | `no`, `vida_no` | área do nó em blocos e vida. Tela sem nó não tem `no` |
+   | `demaos` | camadas de azul por bloco: 1 nos quadros 1 a 3, 2 em 4 e 5, 3 em 6 e 7, 4 no 8, 5 em 9 e 10 |
+   | `chefe` | arquivo do nó em `scripts/manchas/`; sem ele, `no` |
    | `manchas` | tipos sorteados além da comum; veja `nova-mancha` |
    | `dureza`, `adere`, `valor`, `alcance` | vida das manchas, resistência da sujeira, preço do pixel, alcance do respingo |
    | `ritmo_ref` | andamento em que os números foram ajustados: 80 para tela nova |

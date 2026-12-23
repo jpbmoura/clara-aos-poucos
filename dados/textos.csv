@@ -1,5 +1,6 @@
 keys,pt_BR
 TITULO,"Clara, aos Poucos"
+RUN_REFEITA,Refeita
 RUN_NO_AGUA,"O nó, protegido pela água"
 RUN_NO_ACORDOU,O nó acordou
 RUN_NO,O nó
@@ -74,9 +75,9 @@ VITORIA_TINTA,Você ganhou %s
 BOTAO_VER_QUADRO,Ver o quadro inteiro
 BOTAO_PROXIMA_TELA,Próxima tela
 BOTAO_PROXIMO_QUADRO,Próximo quadro
-FIM_TITULO,"A Praia, 1921"
+FIM_TITULO,"O Batizado, 1922"
 FIM_TELA,"Tela %d: runs: %d, %d min jogando, melhor onda %d"
-FIM_CONVITE,A árvore continua em O Batizado. Deu vontade de comprar o próximo pote?
+FIM_CONVITE,A árvore continua em O Quintal. Deu vontade de comprar o próximo pote?
 FIM_DE_NOVO,Jogar de novo desde o início
 POTE_CHEIO_CURTO,cheio
 RUN_GIRO,Giro

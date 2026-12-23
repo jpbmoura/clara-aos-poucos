@@ -1,0 +1,120 @@
+extends SceneTree
+## Testa as regras do quadro 4: demãos de azul, manchas em par e o nó que guarda o dano entre as runs.
+## Uso: godot --headless --path . -s res://testes/teste_regras.gd (não grava progresso)
+const DT := 1.0 / 60.0
+const CENTRO := Vector2(960, 540)
+var _falhas := 0
+var j: Node2D
+
+func _confere(nome: String, ok: bool, detalhe := "") -> void:
+	print("%s %s%s" % ["OK     " if ok else "FALHOU ", nome, "  (%s)" % detalhe if detalhe != "" else ""])
+	_falhas += 0 if ok else 1
+
+func _abrir(id: String) -> void:
+	for i in j.prog.quadros.size():
+		if j.prog.quadros[i].id == id:
+			j.prog.quadro = i
+	j._por_quadro()
+	j._nova_run()
+	j.manchas.lista.clear()
+	j.manchas._fila.clear()
+	if j.prog.ficha().no:              # a limpeza acima levou o nó: ele volta a acordar
+		j._acordar_no()
+
+func _init() -> void:
+	j = (load("res://principal.tscn") as PackedScene).instantiate()
+	j.simula = true
+	j.prog.grava = false
+	root.add_child(j)
+	await process_frame
+	j.set_process(false)
+	_demaos()
+	_pares()
+	_no()
+	quit(1 if _falhas > 0 else 0)
+
+func _demaos() -> void:
+	for id: String in ["casamento", "batizado1", "batizado2"]:
+		j.prog.zerar()
+		_abrir(id)
+		var p: Parede = j.parede
+		var i := 40 * Parede.LARG
+		while p.no[i] == 1 or p.cor_falsa[i].a < 0.5:      # em O Casamento, parte da pintura não tem azul
+			i += 1
+		var c := Vector2(i % Parede.LARG + 0.5, 40.5)
+		var passos := []
+		while p.faltam(i) > 0 and passos.size() < 9:
+			p.respingar(c, 1, j.mare)
+			# o respingo escolhe com uma pitada de acaso: só interessa este bloco
+			if i in p.quebrados:
+				passos.append(p.camadas()[i])
+		var espera := [1, 2] if id == "casamento" else [3, 1, 2]
+		_confere("camadas de um bloco em " + id, passos == espera, str(passos))
+		var antes := p.progresso()
+		var guardado := p.camadas()
+		p.sujar(guardado)
+		_confere("camadas guardadas e repostas em " + id, p.camadas() == guardado and is_equal_approx(p.progresso(), antes))
+		p.retratar()
+		p.varrer(c, 0.0, 200.0)
+		_confere("varrer limpa tudo em " + id, is_equal_approx(p.progresso(), 1.0), "%.3f" % p.progresso())
+
+func _par() -> Mancha:
+	j.manchas.lista.clear()
+	var m: Mancha = j.manchas.criar("gemea", CENTRO)
+	m.ao_nascer()
+	m.nasce = 0.0
+	m.par.nasce = 0.0
+	return m
+
+func _espera(m: Mancha, s: float) -> void:
+	for k in roundi(s / DT):
+		for x: Mancha in [m, m.par]:
+			x.mover(DT, Vector2.UP, 500.0)
+	j.manchas._limpar_mortas()
+
+func _pares() -> void:
+	j.prog.zerar()
+	_abrir("batizado1")
+	var prazo: float = j.prog.ondas.tipos.gemea.prazo
+	var m := _par()
+	_confere("nascem duas, ligadas", j.manchas.lista.size() == 2 and m.par.par == m)
+	var antes: int = j._estouros
+	j.manchas.ferir(m, 1e6, 0)
+	_confere("uma sozinha cai e não paga", j._estouros == antes and m.caida > 0.0 and not m.morta and j.ganho == 0.0)
+	j.manchas.ferir(m, 1e6, 0)
+	_confere("caída não é ferida nem alcançada", not m.morta and not j.manchas.alcancavel(m))
+	_espera(m, prazo + 0.1)
+	_confere("a outra refaz a que caiu", m.caida <= 0.0 and m.hp > 0.0 and m.fere and j.manchas.lista.size() == 2)
+	j.manchas.ferir(m, 1e6, 0)
+	_espera(m, prazo * 0.8)
+	j.manchas.ferir(m.par, 1e6, 0)
+	j.manchas._limpar_mortas()
+	_confere("as duas a tempo estouram e pagam", j._estouros == antes + 2 and j.manchas.lista.is_empty())
+	m = _par()
+	antes = j._estouros
+	m.p = CENTRO + Vector2(-50, 0)
+	m.par.p = CENTRO + Vector2(50, 0)
+	j.manchas.golpear(CENTRO, 90.0, 1e6)
+	_confere("um golpe só leva as duas", j._estouros == antes + 2 and j.manchas.lista.is_empty())
+
+func _no() -> void:
+	for id: String in ["casamento", "batizado2"]:
+		j.prog.zerar()
+		_abrir(id)
+		j._acordar_no()
+		var c: Mancha = j.manchas.chefe
+		c.nasce = 0.0
+		var alvo := c.par if c.par else c
+		alvo.nasce = 0.0
+		j.manchas.ferir(alvo, c.cheio * 0.4, 0)
+		_confere("o nó sofre em " + id, absf(c.hp / c.cheio - 0.6) < 0.001, "resta %.2f" % (c.hp / c.cheio))
+		j.prog.ficha().no = true
+		j._encerrar()
+		_abrir(id)
+		c = j.manchas.chefe
+		_confere("o nó volta com o dano guardado em " + id, c != null and absf(c.hp / c.cheio - 0.6) < 0.001)
+		for m: Mancha in j.manchas.lista:
+			m.nasce = 0.0
+		j.fase = j.RUN
+		j.manchas.ferir(c.par if c.par else c, c.cheio, 0)
+		_confere("o nó vencido fecha a tela em " + id, j.fase == j.FECHANDO)

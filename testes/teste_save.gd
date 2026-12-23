@@ -49,6 +49,14 @@ func _init() -> void:
 	var q := Progresso.new()
 	_confere("ida e volta", q.carregar() and _igual(q, 1234.0))
 
+	var g := _novo(5.0)
+	g.fichas[1].camadas[11] = 3
+	g.fichas[1].no_vida = 0.4
+	g.salvar()
+	q = Progresso.new()
+	_confere("demão de cal e dano do nó são guardados", q.carregar() and q.ficha().camadas[11] == 3 and is_equal_approx(q.ficha().no_vida, 0.4))
+	_novo(1234.0).salvar()
+
 	var r := _com_telas(["casamento", "berco", "praia1", "praia2", "batizado1"])
 	_confere("tela nova no fim mantém o progresso", r.carregar() and _igual(r, 1234.0))
 	r = _com_telas(["casamento", "novidade", "berco", "praia1"])

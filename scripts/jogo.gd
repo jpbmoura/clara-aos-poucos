@@ -70,6 +70,7 @@ var _hab := 1.0
 var _ver := -1
 var _medo := false             ## robô cauteloso: só entra na área da maré com ela já seca
 var _t_sim := 0.0
+var _t_luta := 0.0             ## segundos de luta com o nó da tela, somadas as runs
 var _compras := 0              ## níveis comprados pelo robô
 
 var _hud: Control
@@ -282,6 +283,14 @@ func _unhandled_input(ev: InputEvent) -> void:
 			KEY_F:
 				var cheia := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 				DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if cheia else DisplayServer.WINDOW_MODE_FULLSCREEN)
+			KEY_4:                    # só no editor: vai direto a O Batizado, sem tocar no progresso salvo
+				if OS.is_debug_build() and atelie.tela == Atelie.INICIO:
+					prog.grava = false
+					atelie.bancada.esquecer()
+					prog.ir_para(4, prog.atalho4)
+					_por_quadro()
+					musica.modo = Musica.LOJA
+					atelie.abrir(Atelie.CARTA)
 			KEY_ESCAPE:
 				if atelie.tela == Atelie.LOJA:
 					_menu()
@@ -520,6 +529,8 @@ func _process(dt: float) -> void:
 	if fase == RUN:
 		_correr_mare(dt)
 	manchas.passo(dt)
+	if fase == RUN and manchas.chefe:
+		_t_luta += dt
 	if fase == RUN:
 		ferramentas.forca = _forca
 		ferramentas.suave = suave
@@ -599,7 +610,7 @@ func _bater(passo: int, cel: Vector2) -> void:
 		manchas.texto(_pos + Vector2(0, -60), tr("RUN_ACORDE"), Manchas.OURO)
 		musica.pista()
 	if prog.niveis.esponja > 0:
-		parede.respingar(cel, roundi(prog.efeito("esponja")), mare)
+		parede.respingar(cel, roundi(prog.efeito("esponja") / parede.parte_da_camada()), mare)
 		_estourar(parede.quebrados, cel, 0.5)
 	var acertou := _golpe(cel, dano, forte)
 	_seguidos = _seguidos + 1 if acertou > 0 or _seguidos < 0 else 0
@@ -635,7 +646,7 @@ func _golpe(cel: Vector2, dano: float, forte: bool) -> int:
 	return acertou
 
 func _estourou(m: Mancha) -> void:
-	if m.tipo == "no":
+	if m == manchas.chefe:
 		_venceu_no(m.p)
 		return
 	if not m.ocupa:
@@ -644,9 +655,9 @@ func _estourou(m: Mancha) -> void:
 	_estouros += 1
 	_estouros_golpe += 1
 	var no_limpo := manchas.no_limpo(m.p)
-	parede.respingar(m.p / LADO, roundi((prog.efeito("respingo") + prog.efeito("poca")) * m.limpa / float(prog.atual().adere)), mare)
+	parede.respingar(m.p / LADO, roundi((prog.efeito("respingo") + prog.efeito("poca")) * m.limpa / float(prog.atual().adere) / parede.parte_da_camada()), mare)
 	_estourar(parede.quebrados, m.p / LADO, 0.8)
-	var pago := (m.valor * (20.0 if m.ouro else 1.0) + parede.camadas_golpe * 0.12) * _rende()
+	var pago := (m.valor * (20.0 if m.ouro else 1.0) + parede.camadas_golpe * 0.12 * parede.parte_da_camada()) * _rende()
 	if ferramentas.vel > EM_MOVIMENTO:
 		pago *= 1.0 + prog.efeito("impulso")
 	if no_limpo:
@@ -717,7 +728,7 @@ func _onda_limpa(_n: int) -> void:
 
 func _acordar_no() -> void:
 	var a: Array = prog.atual().no
-	manchas.soltar_no(Vector2(a[0] + a[2] * 0.5, a[1] + a[3] * 0.5) * LADO, prog.atual().vida_no)
+	manchas.soltar_no(Vector2(a[0] + a[2] * 0.5, a[1] + a[3] * 0.5) * LADO, prog.atual().vida_no, prog.atual().get("chefe", "no"), prog.ficha().no_vida)
 	_avisar(tr("RUN_NO_ACORDOU"), Manchas.ANIL)
 	musica._som("estouro", -5.0, 0.4)
 
@@ -810,6 +821,8 @@ func _encerrar() -> float:
 	f.onda = maxi(f.onda, manchas.onda)
 	f.limpo = p
 	f.camadas = parede.camadas()
+	if manchas.chefe:                  # o que saiu do nó não volta
+		f.no_vida = manchas.chefe.hp / manchas.chefe.cheio
 	prog.pixels += roundf(ganho)
 	prog.total += roundf(ganho)
 	prog.anil += ganho_anil
@@ -908,7 +921,8 @@ func _concluir() -> void:
 	musica.final()
 	_encerrar()
 	if simula:
-		print("VENCEU tela=%d runs=%d onda=%d sobra=%.1f min=%.1f total=%.0f compras=%d saldo=%d,%d,%d arvore=%s" % [prog.quadro + 1, prog.ficha().runs, manchas.onda, solvente, _t_sim / 60.0, prog.total, _compras, prog.pixels, prog.anil, prog.tinta, _arvore()])
+		print("VENCEU tela=%d runs=%d onda=%d luta=%.1f sobra=%.1f min=%.1f total=%.0f compras=%d saldo=%d,%d,%d arvore=%s" % [prog.quadro + 1, prog.ficha().runs, manchas.onda, _t_luta, solvente, _t_sim / 60.0, prog.total, _compras, prog.pixels, prog.anil, prog.tinta, _arvore()])
+	_t_luta = 0.0
 	var tela: Array = prog.atual().tela
 	if tela[0] == tela[1]:
 		prog.tinta += 1                # quadro inteiro restaurado: a cor dele abre uma ferramenta
@@ -1024,7 +1038,9 @@ func _robo(dt: float) -> void:
 			nota = n
 			bom = m
 	var alvo := _pos
-	if bom:
+	if bom and bom.par and bom.caida <= 0.0 and bom.par.caida <= 0.0 and bom.p.distance_to(bom.par.p) > 90.0:
+		alvo = (bom.p + bom.par.p) * 0.5      # entre as duas, para acertar as duas
+	elif bom:
 		var longe := _meia * LADO * 0.8 + bom.meia * 0.5
 		alvo = bom.p + (_pos - bom.p).normalized() * longe
 	alvo += fuga

@@ -320,9 +320,9 @@ func _fim() -> void:
 	_txt(tr("FIM_TITULO"), 0, 120, 76, CREME, 1920, HORIZONTAL_ALIGNMENT_CENTER)
 	draw_rect(Rect2(108, 178, 1704, 504), OURO.darkened(0.35))
 	for i in 2:
-		var f: Dictionary = prog.fichas[2 + i]
+		var f: Dictionary = prog.fichas[prog.fichas.size() - 2 + i]
 		var r := Rect2(120 + i * 840, 190, 840, 480)
-		draw_texture_rect(_telas[2 + i], r, false)
+		draw_texture_rect(_telas[_telas.size() - 2 + i], r, false)
 		_txt(tr("FIM_TELA") % [i + 1, f.runs, roundi(f.segundos / 60.0), f.onda], r.position.x, 732, 32, CINZA)
 	_txt(tr("FIM_CONVITE"), 0, 870, 48, OURO, 1920, HORIZONTAL_ALIGNMENT_CENTER)
 	_txt(tr("FIM_DE_NOVO"), 710, 1034, 34, CINZA, 500, HORIZONTAL_ALIGNMENT_CENTER)

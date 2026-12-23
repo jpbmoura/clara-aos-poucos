@@ -14,6 +14,7 @@ var tintas: Array             ## uma por quadro: nome e cor
 var _por_id := {}
 var ondas: Dictionary
 var abertura: Dictionary
+var atalho4: Dictionary        ## o mesmo, para quem testa a partir de O Batizado
 var atalho: Dictionary         ## árvore e moedas de quem começa direto em A Praia
 
 var quadro := 0
@@ -22,7 +23,7 @@ var anil := 0
 var tinta := 0                 ## uma por quadro restaurado; abre as ferramentas
 var total := 0.0               ## tudo que já foi recolhido; nunca diminui
 var niveis := {}
-var fichas: Array = []         ## por quadro: runs, segundos, onda, limpo, pistas, no, camadas
+var fichas: Array = []         ## por quadro: runs, segundos, onda, limpo, pistas, no, no_vida (parte da vida que resta ao nó), camadas
 var grava := true
 
 func _init() -> void:
@@ -30,6 +31,7 @@ func _init() -> void:
 	quadros = q.quadros
 	abertura = q.abertura
 	atalho = q.atalho
+	atalho4 = q.atalho4
 	var a: Dictionary = (load("res://dados/arvore.json") as JSON).data
 	upgrades = a.upgrades
 	tintas = a.tintas
@@ -51,7 +53,7 @@ func zerar() -> void:
 	for q in quadros:
 		var c := PackedByteArray()
 		c.resize(Parede.TOTAL)
-		fichas.append({ "runs": 0, "segundos": 0.0, "onda": 0, "limpo": 0.0, "pistas": [], "metade": false, "no": false, "camadas": c })
+		fichas.append({ "runs": 0, "segundos": 0.0, "onda": 0, "limpo": 0.0, "pistas": [], "metade": false, "no": false, "no_vida": 1.0, "camadas": c })
 
 func ficha() -> Dictionary:
 	return fichas[mini(quadro, fichas.size() - 1)]
@@ -64,14 +66,17 @@ func acabou() -> bool:
 
 ## Pula os dois primeiros quadros, com a árvore típica de quem os terminou.
 func ir_para_praia() -> void:
+	ir_para(3, atalho)
+
+func ir_para(numero: int, partida: Dictionary) -> void:
 	zerar()
-	while atual().quadro < 3:
+	while atual().quadro < numero:
 		quadro += 1
-	pixels = atalho.pixels
-	anil = int(atalho.anil)
-	tinta = int(atalho.tinta)
-	for id in atalho.niveis:
-		niveis[id] = int(atalho.niveis[id])
+	pixels = partida.pixels
+	anil = int(partida.anil)
+	tinta = int(partida.tinta)
+	for id in partida.niveis:
+		niveis[id] = int(partida.niveis[id])
 
 # ---------- efeitos ----------
 
@@ -248,6 +253,7 @@ func _aplicar(d: Dictionary) -> void:
 		fichas[i].limpo = float(s.get("limpo", 0.0))
 		fichas[i].metade = bool(s.get("metade", false))
 		fichas[i].no = bool(s.get("no", false))
+		fichas[i].no_vida = clampf(float(s.get("no_vida", 1.0)), 0.001, 1.0)
 		for x in s.get("pistas", []):
 			fichas[i].pistas.append(int(x))
 
