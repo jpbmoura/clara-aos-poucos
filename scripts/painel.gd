@@ -6,7 +6,7 @@ extends Control
 const PX := 6.0
 const TOPO := 12.0                      ## onde começa a faixa lisa de cima, de cinco pixels
 const BASE := 1038.0                    ## e a de baixo
-const LIMPO := Rect2(258, TOPO, 312, 30)
+const LIMPO := Rect2(282, TOPO, 288, 30)      ## à esquerda cabe até "Oleada 128"
 const FRASCO := Rect2(690, TOPO, 540, 30)
 const NO := Rect2(600, BASE, 720, 30)
 const ICONE := Vector2(1794, TOPO + 15)       ## para onde voam os pixels ganhos
