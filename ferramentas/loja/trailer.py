@@ -9,16 +9,16 @@ from loja import RAIZ, CREME, OURO, Image, ImageDraw, amplia, apara, linha, logo
 W, H, FPS = 1920, 1080, 60
 COMP = 0.7531760204081632 * 4 * FPS                 # quadros por compasso da música
 FRASES = {                                          # palavras do "Sobre este jogo", que Jota aprovou; sem explicar controles nem o que se descobre jogando
-    'pt': dict(manchas='Estoure as manchas.', limpo='O que você limpou continua limpo.', pixels='Junte pixels e compre upgrades.', dez='Dez quadros, uma família.', quem='Quem é Clara?'),
-    'en': dict(manchas='Pop the stains.', limpo='What you clean stays clean.', pixels='Collect pixels. Buy upgrades.', dez='Ten paintings, one family.', quem='Who is Clara?'),
-    'es': dict(manchas='Revienta las manchas.', limpo='Lo que limpias queda limpio.', pixels='Junta píxeles y compra mejoras.', dez='Diez cuadros, una familia.', quem='¿Quién es Clara?'),
-    'zh': dict(manchas='打破污渍。', limpo='擦干净的，不会再脏。', pixels='收集像素，购买升级。', dez='十幅画，一家人。', quem='Clara 是谁？'),
+    'pt': dict(manchas='Estoure as manchas.', limpo='O que você limpou continua limpo.', pigmento='Junte pigmento e fique mais forte.', dez='Dez quadros, uma família.', quem='Quem é Clara?'),
+    'en': dict(manchas='Pop the stains.', limpo='What you clean stays clean.', pigmento='Collect pigment. Get stronger.', dez='Ten paintings, one family.', quem='Who is Clara?'),
+    'es': dict(manchas='Revienta las manchas.', limpo='Lo que limpias queda limpio.', pigmento='Junta pigmento y hazte más fuerte.', dez='Diez cuadros, una familia.', quem='¿Quién es Clara?'),
+    'zh': dict(manchas='打破污渍。', limpo='擦干净的，不会再脏。', pigmento='收集色粉，变得更强。', dez='十幅画，一家人。', quem='Clara 是谁？'),
 }
 # (captura, compasso ou quadro de onde parte, quantos compassos, frase, quando a frase entra e sai em compassos)
 ROTEIRO = [
     ('casamento', 1, 2, 'manchas', .3, 1.9),
     ('berco', 2, 2, 'limpo', .3, 1.9),
-    ('bancada', .25, 2, 'pixels', .3, 1.9),
+    ('bancada', .25, 2, 'pigmento', .3, 1.9),
     ('praia1', 2, 3, 'dez', .3, 1.9),
     ('no_praia', 1, 1, None, 0, 0),
     ('fecho_praia', 'q60', 2, 'quem', .75, 1.5),
