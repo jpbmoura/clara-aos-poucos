@@ -233,7 +233,8 @@
 				"baixa": 57.0,
 				"alta": 23,
 				"traz": 9,
-				"vaza": 1.5
+				"vaza": 1.5,
+				"pressa": 1.3333333333333333
 			},
 			"alcance": 1.9,
 			"manchas": [

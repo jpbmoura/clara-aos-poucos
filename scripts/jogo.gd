@@ -569,6 +569,8 @@ func _correr_mare(dt: float) -> void:
 	if not mare.ativa():
 		return
 	var antes := mare.estado
+	if manchas.chefe and manchas.chefe.hp < manchas.chefe.cheio * 0.5:
+		mare.pressa = float(mare.d.get("pressa", 1.0))      # ferido, o nó chama a maré mais depressa
 	if mare.passo(musica.tempo / musica.batida - _batida0, t_total):
 		manchas.trazer(roundi(mare.d.traz * manchas.enxame))
 	if mare.estado != antes:
