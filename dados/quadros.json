@@ -7,6 +7,7 @@
 	"quadros": [
 		{
 			"id": "casamento",
+			"tema": "casamento",
 			"nome": "O Casamento",
 			"ano": "1916",
 			"verdadeira": "res://arte/casamento_verdadeira.png",
@@ -68,6 +69,7 @@
 		},
 		{
 			"id": "berco",
+			"tema": "berco",
 			"nome": "O Berço",
 			"ano": "1918",
 			"verdadeira": "res://arte/berco_verdadeira.png",
@@ -130,6 +132,7 @@
 		},
 		{
 			"id": "praia1",
+			"tema": "praia",
 			"quadro": 3,
 			"nome": "A Praia",
 			"ano": "1921",
@@ -188,6 +191,7 @@
 		},
 		{
 			"id": "praia2",
+			"tema": "praia",
 			"quadro": 3,
 			"nome": "A Praia",
 			"ano": "1921",
@@ -244,6 +248,7 @@
 		},
 		{
 			"id": "batizado1",
+			"tema": "batizado",
 			"quadro": 4,
 			"nome": "O Batizado",
 			"ano": "1922",
@@ -291,6 +296,7 @@
 		},
 		{
 			"id": "batizado2",
+			"tema": "batizado",
 			"quadro": 4,
 			"nome": "O Batizado",
 			"ano": "1922",

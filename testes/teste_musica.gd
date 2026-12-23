@@ -1,0 +1,27 @@
+extends SceneTree
+## Trocar de tema não para a música nem mexe no relógio. Uso: godot --headless --path . -s res://testes/teste_musica.gd
+
+func _init() -> void:
+	_testar.call_deferred()
+
+func _testar() -> void:
+	var ruim := 0
+	var m := Musica.new()
+	m.simula = true
+	root.add_child(m)
+	m.abrir_tema("choro")
+	m.comecar()
+	m.modo = Musica.RUN
+	await create_timer(1.5).timeout
+	for nome in ["casamento", "berco", "praia", "batizado", "choro"]:
+		var antes := m.tempo
+		var laco := m.laco
+		m.abrir_tema(nome)
+		var iguais: bool = m.tempo == antes and is_equal_approx(m.laco, laco)
+		await create_timer(0.5).timeout
+		var soma: float = m._vol["melodia"] + float(m._saindo[0].vol)
+		await create_timer(0.7).timeout
+		var ok: bool = iguais and soma > 0.9 and m._saindo.is_empty() and m._vol["melodia"] == 1.0 and m.tempo > antes + 1.0 and m._camadas.melodia.playing
+		print("%s  %s: relógio de %.2f a %.2f, soma no meio da troca %.2f" % ["OK" if ok else "FALHOU", nome, antes, m.tempo, soma])
+		ruim += 0 if ok else 1
+	quit(ruim)

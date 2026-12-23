@@ -408,6 +408,7 @@ func _zerar() -> void:
 	_menu()
 
 func _por_quadro() -> void:
+	musica.abrir_tema(prog.atual().tema)
 	parede.abrir(prog.atual(), prog.ficha().camadas)
 	parede.retratar()
 	mare.preparar({})

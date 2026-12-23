@@ -37,6 +37,8 @@ var erro := 0.0              ## distância entre o relógio e o áudio, para dia
 
 var _camadas := {}            ## nome: AudioStreamPlayer
 var _vol := {}                ## nome: volume atual, de 0 a 1
+var _saindo: Array[Dictionary] = []   ## camadas do tema anterior, sumindo: { som, vol }
+var tema := ""                ## nome do tema aberto
 var _guia: AudioStreamPlayer  ## a primeira camada marca o tempo
 var _acordes: Array = []      ## [{ em: batida, notas: [0..11] }]
 var _bruto := 0.0
@@ -61,25 +63,36 @@ func _ready() -> void:
 		_sons[nome] = _tocador(load("res://audio/%s.wav" % nome), -8.0)
 	_raspa = _tocador(_laco("raspa"), -60.0)
 
-## Carrega um tema de dados/musica.json. Se a música já toca, começa o novo do início.
+## Carrega um tema de dados/musica.json. Com a música tocando, um tema da mesma duração entra
+## na mesma posição enquanto o outro some, e o relógio não muda. Os outros começam do início.
 func abrir_tema(nome: String) -> void:
+	if nome == tema:
+		return
 	var t: Dictionary = (load("res://dados/musica.json") as JSON).data[nome]
-	for a: AudioStreamPlayer in _camadas.values():
-		a.queue_free()
+	var mesmo_ritmo := is_equal_approx(batida, t.batida) and is_equal_approx(laco, t.batida * t.batidas)
+	var continua := tocando and mesmo_ritmo
+	var onde := fposmod(_bruto, laco)
+	for c: String in _camadas:
+		_saindo.append({ som = _camadas[c], vol = _vol[c] })
 	_camadas = {}
 	_vol = {}
+	tema = nome
 	batida = t.batida
 	laco = t.batida * t.batidas
 	compasso = int(t.compasso)
 	_acordes = t.acordes
-	mudar_golpes(int(t.golpes_por_batida))
+	if not mesmo_ritmo:
+		mudar_golpes(int(t.golpes_por_batida))
 	for c: String in t.camadas:
 		var s: AudioStreamOggVorbis = load(t.camadas[c])
 		s.loop = true
 		_camadas[c] = _tocador(s, -60.0)
 		_vol[c] = 0.0
 	_guia = _camadas.values()[0]
-	if tocando:
+	if continua:
+		for a: AudioStreamPlayer in _camadas.values():
+			a.play(onde)
+	elif tocando:
 		comecar()
 
 func mudar_golpes(n: int) -> void:
@@ -145,6 +158,12 @@ func _process(dt: float) -> void:
 		var t := T_BATIDA if c == "batida" and modo == RUN else T_TROCA
 		_vol[c] = move_toward(_vol[c], v, dt / t)
 		(_camadas[c] as AudioStreamPlayer).volume_db = linear_to_db(maxf(0.0001, _vol[c]))
+	for x: Dictionary in _saindo:
+		x.vol = move_toward(x.vol, 0.0, dt / T_TROCA)
+		x.som.volume_db = linear_to_db(maxf(0.0001, x.vol))
+		if x.vol <= 0.0:
+			x.som.queue_free()
+	_saindo = _saindo.filter(func(x: Dictionary) -> bool: return x.vol > 0.0)
 	_raspa_vol = maxf(0.0, _raspa_vol - dt * 5.0)
 	_raspa.volume_db = linear_to_db(maxf(0.001, maxf(_raspa_vol * 0.16, _mar * 0.22)))
 	_raspa.pitch_scale = 1.0 - 0.5 * _mar

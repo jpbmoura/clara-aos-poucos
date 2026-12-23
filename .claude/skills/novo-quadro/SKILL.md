@@ -13,6 +13,7 @@ Cada tela é uma entrada em `dados/quadros.json`; um quadro com três telas são
    | Campo | O que é |
    |---|---|
    | `id` | minúsculo, sem acento, único. O save usa o id: **nunca renomeie nem reaproveite um id publicado** |
+   | `tema` | arranjo da música, uma entrada de `dados/musica.json`; `choro` enquanto o quadro não tem o dele |
    | `quadro`, `tela` | número do quadro e `[esta, total]` |
    | `carta`, `carta_metade`, `antes`, `regra` | textos aprovados do GDD, sem reescrever |
    | `pistas` | três, com `nome` e `area` em blocos `[x, y, largura, altura]` numa parede de 96x54 |
