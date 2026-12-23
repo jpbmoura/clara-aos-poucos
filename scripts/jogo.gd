@@ -437,7 +437,7 @@ func _nova_run() -> void:
 	musica.secando = 0.0
 	_passo = floori(musica.tempo / musica.passo * 2.0)
 	manchas.dureza = prog.atual().dureza
-	manchas.com_verniz = prog.quadro >= 1 and prog.atual().id != "praia1"
+	manchas.tipos = prog.atual().manchas
 	manchas.sal = 1.0 + prog.efeito("sal")
 	manchas.enxame = prog.efeito("enxame") * prog.efeito("nuvem")
 	manchas.chamariz = roundi(prog.efeito("chamariz"))
@@ -608,11 +608,11 @@ func _golpe(cel: Vector2, dano: float, forte: bool) -> int:
 		_acordar_no()
 	return acertou
 
-func _estourou(m: Manchas.Mancha) -> void:
-	if m.tipo == Manchas.NO:
+func _estourou(m: Mancha) -> void:
+	if m.tipo == "no":
 		_venceu_no(m.p)
 		return
-	if m.tipo == Manchas.PINGO:
+	if not m.ocupa:
 		_faiscas(m.p, Manchas.ANIL, 6, 0)
 		return
 	_estouros += 1
@@ -628,18 +628,18 @@ func _estourou(m: Manchas.Mancha) -> void:
 		manchas.texto(m.p, "+%d" % roundi(pago), Manchas.OURO)
 		_faiscas(m.p, Manchas.OURO, 40, 8)
 		musica.pista()
-	if m.tipo != Manchas.GOTA and randf() < prog.efeito("contagotas"):
-		manchas.criar(Manchas.GOTA, m.p).nasce = 0.3
+	if m.tipo != "gota" and randf() < prog.efeito("contagotas"):
+		manchas.criar("gota", m.p).nasce = 0.3
 	ganho += pago
 	_pago_golpe += pago
-	_faiscas(m.p, Manchas.cor(m.tipo), 12, 2)
+	_faiscas(m.p, m.cor, 12, 2)
 	match m.tipo:
-		Manchas.GOTA:
+		"gota":
 			var s := prog.efeito("gotas")
 			solvente = minf(solvente + s, maxf(solvente_cheio, solvente))
 			manchas.texto(m.p, tr("RUN_MAIS_SEGUNDOS") % _virgula(s), Manchas.AGUA)
 			musica.pista()
-		Manchas.MESTRE:
+		"mestre":
 			var a := roundi(prog.efeito("veio"))
 			ganho_anil += a
 			manchas.texto(m.p, tr("RUN_ANIL") % a, Manchas.ANIL)
@@ -655,10 +655,10 @@ func _estourou(m: Manchas.Mancha) -> void:
 func _rende() -> float:
 	return float(prog.atual().valor) * prog.efeito("peneira") * prog.efeito("fina")
 
-func _tocou(m: Manchas.Mancha) -> void:
+func _tocou(m: Mancha) -> void:
 	if fase != RUN:
 		return
-	var s := prog.efeito("luva") * (1.5 if m.tipo == Manchas.NO else 1.0)
+	var s := prog.efeito("luva") * (1.5 if m.firme else 1.0)
 	solvente -= s
 	pincel.ferido = 1.0
 	_tremor = 11.0
@@ -695,10 +695,10 @@ func _mover_luzes(dt: float) -> void:
 	for i in _luzes.size():
 		var alvo := _pos + Vector2(160, 0).rotated(TAU * i / _luzes.size())
 		var perto := INF
-		var escolhida: Manchas.Mancha = null
+		var escolhida: Mancha = null
 		for m in manchas.lista:
 			var d := m.p.distance_to(_luzes[i]) + m.p.distance_to(_pos) * 0.4
-			if m.nasce <= 0.0 and not m.molhada and not tomadas.has(m) and m.tipo != Manchas.PINGO and d < perto and m.p.distance_to(_pos) > _meia * LADO:
+			if m.nasce <= 0.0 and not m.molhada and not tomadas.has(m) and m.ocupa and d < perto and m.p.distance_to(_pos) > _meia * LADO:
 				perto = d
 				escolhida = m
 		if escolhida:
@@ -811,7 +811,7 @@ func _soltar_manchas() -> void:
 	pincel.visible = false
 	_hud.visible = false
 	for m in manchas.lista:
-		_faiscas(m.p, Manchas.cor(m.tipo), 5, 0)
+		_faiscas(m.p, m.cor, 5, 0)
 
 func _parando() -> void:
 	if _t_fase > T_PAUSA:
@@ -970,16 +970,16 @@ func _robo(dt: float) -> void:
 	if fase != RUN:
 		return
 	# fica a uma distância em que o quadrado alcança a mancha mais próxima e ela não alcança o centro
-	var bom: Manchas.Mancha = null
+	var bom: Mancha = null
 	var nota := INF
 	var fuga := Vector2.ZERO
 	for m in manchas.lista:
 		var d := m.p.distance_to(_pos)
-		if m.tipo != Manchas.GOTA and m.nasce < 0.2 and d < m.meia + 60.0:
+		if m.fere and m.nasce < 0.2 and d < m.meia + 60.0:
 			fuga += (_pos - m.p) / maxf(d, 1.0) * (m.meia + 60.0 - d) * 3.0
-		if m.tipo == Manchas.PINGO or m.molhada:
+		if not m.ocupa or m.molhada:
 			continue
-		var n := d - (220.0 if m.encalhe > 0.5 else 0.0) - (260.0 if m.tipo == Manchas.GOTA else 0.0) - (160.0 if m.tipo == Manchas.MESTRE else 0.0)
+		var n := d - (220.0 if m.encalhe > 0.5 else 0.0) - (260.0 if m.tipo == "gota" else 0.0) - (160.0 if m.tipo == "mestre" else 0.0)
 		if n < nota:
 			nota = n
 			bom = m

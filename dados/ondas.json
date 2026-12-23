@@ -5,70 +5,91 @@
 	"vida_cresce": 1.2,
 	"mestre_cada": 3,
 	"onda_limpa_solvente": 1.0,
-	"tipos": [
+	"sorteio": [
 		{
-			"nome": "comum",
+			"tipo": "borrao",
+			"desde": 3,
+			"ate": 0.16
+		},
+		{
+			"tipo": "farpa",
+			"desde": 4,
+			"ate": 0.34
+		},
+		{
+			"tipo": "verniz",
+			"desde": 2,
+			"ate": 0.5
+		}
+	],
+	"sorteio_mare": [
+		{
+			"tipo": "borrao",
+			"desde": 2,
+			"ate": 0.2
+		},
+		{
+			"tipo": "verniz",
+			"desde": 2,
+			"ate": 0.4
+		}
+	],
+	"tipos": {
+		"comum": {
 			"meia": 23,
 			"vida": 2,
 			"veloz": 78,
 			"valor": 5,
 			"limpa": 1
 		},
-		{
-			"nome": "borrao",
+		"borrao": {
 			"meia": 40,
 			"vida": 5,
 			"veloz": 52,
 			"valor": 8,
 			"limpa": 1.4
 		},
-		{
-			"nome": "farpa",
+		"farpa": {
 			"meia": 22,
 			"vida": 2.4,
 			"veloz": 60,
 			"valor": 6,
 			"limpa": 1
 		},
-		{
-			"nome": "verniz",
+		"verniz": {
 			"meia": 30,
 			"vida": 4,
 			"veloz": 45,
 			"valor": 8,
 			"limpa": 2.2
 		},
-		{
-			"nome": "gota",
+		"gota": {
 			"meia": 17,
 			"vida": 1,
 			"veloz": 150,
 			"valor": 2,
 			"limpa": 0.4
 		},
-		{
-			"nome": "mestre",
+		"mestre": {
 			"meia": 46,
 			"vida": 9,
 			"veloz": 48,
 			"valor": 40,
 			"limpa": 4
 		},
-		{
-			"nome": "pingo",
+		"pingo": {
 			"meia": 11,
 			"vida": 0.1,
 			"veloz": 300,
 			"valor": 0,
 			"limpa": 0
 		},
-		{
-			"nome": "no",
+		"no": {
 			"meia": 96,
 			"vida": 1,
 			"veloz": 110,
 			"valor": 0,
 			"limpa": 0
 		}
-	]
+	}
 }

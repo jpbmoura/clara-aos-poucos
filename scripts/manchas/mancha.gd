@@ -1,0 +1,66 @@
+class_name Mancha
+extends RefCounted
+## O que toda mancha tem. Cada tipo é um arquivo nesta pasta, com o mesmo nome que usa em dados/ondas.json,
+## e muda só o que faz diferente. Números (vida, tamanho, velocidade) ficam nos dados.
+
+var campo: Manchas             ## onde ela vive: dá acesso ao cursor, à maré e às outras
+var tipo := ""
+var p := Vector2.ZERO
+var v := Vector2.ZERO
+var meia := 24.0
+var hp := 1.0
+var cheio := 1.0
+var giro := 0.0
+var vgiro := 0.0
+var clarao := 0.0
+var nasce := 0.8               ## segundos de aviso antes de poder ferir e ser ferida
+var idade := 0.0
+var mira := Vector2.ZERO       ## direção de uma investida já anunciada; o desenho mostra a linha
+var veloz := 80.0
+var valor := 1.0
+var limpa := 1.0               ## quanto do quadro ela limpa ao estourar
+var morta := false
+var molhada := false           ## debaixo da água: não ataca e o golpe não alcança
+var encalhe := 0.0             ## segundos presa na areia depois que a água desce; sofre o dobro
+var ouro := false              ## Pepita: vale vinte
+
+# o que cada tipo pode mudar no _init
+var cor := Manchas.PERIGO
+var inimiga := true            ## conta para a onda acabar e solta pingos ao estourar
+var ocupa := true              ## tem corpo: bate na borda, molha e é alvo; falso para tiros
+var fere := true               ## tira solvente ao encostar no centro do cursor
+var empilha := false           ## pode ficar por cima das outras
+var firme := false             ## chefe: não é empurrada, não cresce com a onda, ignora o Sal
+var anel := false              ## contorno a mais, para as que importam
+var folga_agua := 0.4          ## quanto precisa afundar para contar como molhada
+var tempo_encalhe := 3.4
+var validade := INF            ## segundos até sumir sozinha
+var validade_agua := INF
+
+## Muda a velocidade v, a cada quadro, fora da água. dir e dist apontam para o cursor.
+func mover(dt: float, dir: Vector2, _dist: float) -> void:
+	var desvio := dir.rotated(sin(idade * 1.7 + vgiro * 5.0) * 0.7)
+	v = v.lerp(desvio * veloz, minf(1.0, dt * 2.2))
+
+## Chamado nas quatro batidas do compasso (0 é a forte), também debaixo da água.
+func compasso(_tempo: int) -> void:
+	pass
+
+## Chamado uma vez, depois que o jogo pagou por ela.
+func ao_estourar(_elo: int) -> void:
+	pass
+
+## Chamado quando encosta no centro do cursor.
+func ao_tocar() -> void:
+	v = (p - campo.alvo).normalized() * 420.0
+
+## Dano que ela de fato sofre, contados os upgrades.
+func sofrer(dano: float) -> float:
+	if hp >= cheio * 0.999:
+		return dano * campo.inteira
+	if hp < cheio * 0.5:
+		return dano * campo.metade
+	return dano
+
+func angulo() -> float:
+	return giro

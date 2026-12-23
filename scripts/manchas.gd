@@ -1,13 +1,12 @@
 class_name Manchas
 extends Node2D
-## As manchas que saem da sujeira e atacam o cursor em ondas. Cuida de movimento, dano e desenho.
+## O campo das manchas que saem da sujeira e atacam o cursor em ondas: ondas, física, dano e desenho.
+## O que cada tipo faz de diferente está em scripts/manchas/<tipo>.gd.
 
 signal estourou(m: Mancha)
 signal tocou(m: Mancha)
 signal onda_nova(n: int)
 signal onda_limpa(n: int)
-
-enum { COMUM, BORRAO, FARPA, VERNIZ, GOTA, MESTRE, PINGO, NO }
 
 const PERIGO := Color("ff5d4d")
 const AGUA := Color("4fcdbf")
@@ -19,34 +18,13 @@ const TIROS := 110             ## teto de pingos no ar
 const NUCLEO := 9.0            ## meio lado do ponto frágil no centro do cursor
 const TELA := Rect2(30, 120, 1860, 930)
 
-class Mancha:
-	var tipo := 0
-	var p := Vector2.ZERO
-	var v := Vector2.ZERO
-	var meia := 24.0
-	var hp := 1.0
-	var cheio := 1.0
-	var giro := 0.0
-	var vgiro := 0.0
-	var clarao := 0.0
-	var nasce := 0.8           ## segundos de aviso antes de poder ferir e ser ferida
-	var idade := 0.0
-	var mira := Vector2.ZERO   ## farpa: direção da investida já anunciada
-	var veloz := 80.0
-	var valor := 1.0
-	var limpa := 1.0           ## quanto do quadro ela limpa ao estourar
-	var morta := false
-	var molhada := false       ## debaixo da água: não ataca e o golpe não alcança
-	var encalhe := 0.0         ## segundos presa na areia depois que a água desce; sofre o dobro
-	var ouro := false          ## Pepita: vale vinte
-
 var lista: Array[Mancha] = []
 var regras: Dictionary         ## dados/ondas.json
 var parede: Parede
 var mare: Mare
 var onda := 0
 var dureza := 1.0
-var com_verniz := false
+var tipos: Array = []          ## tipos que esta tela sorteia, além da comum; ver dados/quadros.json
 var enxame := 1.0
 var alvo := Vector2(960, 540)
 var chefe: Mancha
@@ -72,6 +50,7 @@ var _fila: Array = []          ## [hora, tipo]
 var _raios: Array = []         ## [de, para, vida]
 var _textos: Array = []        ## [pos, texto, cor, vida]
 var _protegido := 0.0
+var _moldes := {}              ## tipo -> script
 var _fonte: Font = load("res://fontes/Jersey15-Regular.ttf")
 
 func comecar() -> void:
@@ -95,7 +74,7 @@ func parar() -> void:
 func perigosas() -> int:
 	var n := 0
 	for m in lista:
-		if m.tipo != GOTA and m.tipo != PINGO:
+		if m.inimiga:
 			n += 1
 	return n
 
@@ -111,30 +90,33 @@ func _proxima() -> void:
 	if chefe:
 		n = roundi(regras.quantas * 0.8)
 	for i in n:
-		var tipo := COMUM
-		var s := randf()
-		if onda >= 3 and s < 0.16:
-			tipo = BORRAO
-		elif onda >= 4 and s < 0.34:
-			tipo = FARPA
-		elif com_verniz and onda >= 2 and s < 0.50:
-			tipo = VERNIZ
-		_fila.append([randf_range(0.0, 1.8), tipo, tipo == COMUM and randf() < pepita])
+		var tipo := _sortear(regras.sorteio, onda, randf())
+		_fila.append([randf_range(0.0, 1.8), tipo, tipo == "comum" and randf() < pepita])
 	if onda % 2 == 0:
-		_fila.append([1.0, GOTA, false])
+		_fila.append([1.0, "gota", false])
 	if onda % int(regras.mestre_cada) == 0 and chefe == null:
 		for k in 1 + chamariz:
-			_fila.append([0.4 + k * 0.5, MESTRE, false])
+			_fila.append([0.4 + k * 0.5, "mestre", false])
 	onda_nova.emit(onda)
 
-func criar(tipo: int, p: Vector2) -> Mancha:
-	var m := Mancha.new()
+## Tabela em ordem: vale a primeira linha cujo tipo está na tela, já na onda certa e com o número sorteado abaixo de "ate".
+func _sortear(tabela: Array, n: int, s: float) -> String:
+	for l: Dictionary in tabela:
+		if n >= l.desde and s < l.ate and l.tipo in tipos:
+			return l.tipo
+	return "comum"
+
+func criar(tipo: String, p: Vector2) -> Mancha:
+	if not _moldes.has(tipo):
+		_moldes[tipo] = load("res://scripts/manchas/%s.gd" % tipo)
+	var m: Mancha = _moldes[tipo].new()
+	m.campo = self
 	var d: Dictionary = regras.tipos[tipo]
 	m.tipo = tipo
 	m.p = p
 	m.meia = d.meia
 	m.veloz = d.veloz * randf_range(0.85, 1.15)
-	m.cheio = d.vida * dureza * (pow(regras.vida_cresce, maxi(onda, 1) - 1) if tipo != NO else 1.0)
+	m.cheio = d.vida * dureza * (pow(regras.vida_cresce, maxi(onda, 1) - 1) if not m.firme else 1.0)
 	m.hp = m.cheio
 	m.valor = d.valor
 	m.limpa = d.limpa
@@ -144,7 +126,7 @@ func criar(tipo: int, p: Vector2) -> Mancha:
 	return m
 
 func soltar_no(p: Vector2, vida: float) -> void:
-	chefe = criar(NO, p)
+	chefe = criar("no", p)
 	casa_no = p
 	chefe.cheio = vida
 	chefe.hp = vida
@@ -177,9 +159,7 @@ func trazer(n: int) -> void:
 		if lista.size() >= LIMITE:
 			return
 		var s := randf()
-		var tipo := COMUM
-		if mare.voltas > 1:
-			tipo = BORRAO if s < 0.2 else (VERNIZ if s < 0.4 and com_verniz else COMUM)
+		var tipo := _sortear(regras.sorteio_mare, mare.voltas, s)
 		var m := criar(tipo, Vector2(randf_range(80, 1840), 1070.0 + randf() * 30.0))
 		if mare.lado == Mare.CIMA:
 			m.p.y = Parede.ALT * Parede.LADO - m.p.y
@@ -198,7 +178,7 @@ func _girar_aneis(dt: float) -> void:
 		for m in lista.duplicate():
 			if not m.morta and m.nasce <= 0.0 and not a[3].has(m) and m.p.distance_to(a[0]) < a[1] + m.meia:
 				a[3][m] = true
-				_ferir(m, a[2], 0)
+				ferir(m, a[2], 0)
 	_aneis = _aneis.filter(func(a: Array) -> bool: return a[1] < a[4])
 
 func _mover_tiros(dt: float) -> void:
@@ -208,12 +188,12 @@ func _mover_tiros(dt: float) -> void:
 		for m in lista.duplicate():
 			if t[2] <= 0.0:
 				break
-			if m.morta or m.nasce > 0.0 or m.molhada or m.tipo == PINGO or t[3].has(m):
+			if m.morta or m.nasce > 0.0 or m.molhada or not m.ocupa or t[3].has(m):
 				continue
 			var d: Vector2 = (m.p - t[0]).abs()
 			if maxf(d.x, d.y) < m.meia + 6.0:
 				t[3][m] = true
-				_ferir(m, pingo_dano, 0)
+				ferir(m, pingo_dano, 0)
 				if not pingo_fura:
 					t[2] = 0.0
 	_tiros = _tiros.filter(func(t: Array) -> bool: return t[2] > 0.0)
@@ -223,7 +203,7 @@ func revidar(centro: Vector2, dano: float) -> void:
 	soltar_anel(centro, dano, 300.0, Color("ffd0a0"))
 	for m in lista:
 		var d := m.p.distance_to(centro)
-		if m.tipo != NO and not m.molhada and d < 340.0:
+		if not m.firme and not m.molhada and d < 340.0:
 			m.v = (m.p - centro) / maxf(d, 1.0) * 900.0
 			m.mira = Vector2.ZERO
 
@@ -264,13 +244,13 @@ func passo(dt: float) -> void:
 	queue_redraw()
 
 func _molhar(m: Mancha, dt: float) -> void:
-	if not mare.ativa() or m.tipo == PINGO:
+	if not mare.ativa() or not m.ocupa:
 		return
 	var antes := m.molhada
-	m.molhada = mare.molha(m.p, 0.4 if m.tipo != NO else -1.0)
+	m.molhada = mare.molha(m.p, m.folga_agua)
 	m.encalhe -= dt
 	if antes and not m.molhada and mare.estado == Mare.DESCE:
-		m.encalhe = 3.4 if m.tipo != NO else 0.0
+		m.encalhe = m.tempo_encalhe
 		m.v = Vector2.ZERO
 		m.mira = Vector2.ZERO
 
@@ -281,7 +261,7 @@ func _mover(m: Mancha, dt: float) -> void:
 	if m.encalhe > 0.0:
 		m.v *= exp(-8.0 * dt)
 		return
-	if m.molhada and m.tipo != PINGO and m.tipo != NO:
+	if m.molhada and not m.firme:
 		# nada logo abaixo da beira, à espera
 		var beira := mare.beira(m.p.x / Parede.LADO, 3.0) * Parede.LADO
 		var quer := Vector2(signf(ate.x) * 40.0 * clampf(absf(ate.x) / 200.0, 0.0, 1.0) + sin(m.idade * 1.3 + m.vgiro * 6.0) * 60.0, clampf((beira - m.p.y) * 2.0, -330.0, 330.0))
@@ -289,90 +269,48 @@ func _mover(m: Mancha, dt: float) -> void:
 			quer = dir * m.veloz * 1.6        # dentro da água, quem entra é o alvo
 		m.v = m.v.lerp(quer, minf(1.0, dt * 4.0))
 		m.mira = Vector2.ZERO
-		if m.tipo == GOTA and m.idade > 12.0:
+		if m.idade > m.validade_agua:
 			m.morta = true
 		# entra por fora da tela, mas na hora de encalhar já está dentro dela
 		var fora := 0.0 if mare.estado == Mare.DESCE else 60.0
 		m.p = (m.p + m.v * dt).clamp(Vector2(TELA.position.x, 40.0 - fora), Vector2(TELA.end.x, 1040.0 + fora))
 		return
-	match m.tipo:
-		GOTA:
-			# foge devagar; quem a persegue contra a borda alcança
-			var fuga := -dir if dist < 360.0 else Vector2.from_angle(m.idade * 0.9 + m.vgiro * 4.0)
-			m.v = m.v.lerp(fuga * m.veloz, minf(1.0, dt * 3.0))
-			if m.idade > 9.0:
-				m.morta = true
-		FARPA:
-			# a investida vem de farpa_investir(), na batida forte
-			m.v *= exp(-2.4 * dt)
-			if m.v.length() < 60.0 and m.mira == Vector2.ZERO:
-				m.v = m.v.lerp(dir * m.veloz, minf(1.0, dt * 2.0))
-		PINGO:
-			if not TELA.grow(80).has_point(m.p):
-				m.morta = true
-		NO when mare.ativa():
-			# fica no lugar dele, na parte que a água cobre
-			m.v = m.v.lerp(Vector2(sin(m.idade * 0.55) * 210.0, (casa_no.y - m.p.y) * 1.2 + sin(m.idade * 1.1) * 40.0), minf(1.0, dt * 2.0))
-			m.v.x += (casa_no.x - m.p.x) * 0.25 * dt
-		NO:
-			m.v = (m.v + dir * 26.0 * dt).normalized() * m.veloz
-		_:
-			var desvio := dir.rotated(sin(m.idade * 1.7 + m.vgiro * 5.0) * 0.7)
-			m.v = m.v.lerp(desvio * m.veloz, minf(1.0, dt * 2.2))
+	m.mover(dt, dir, dist)
+	if m.idade > m.validade:
+		m.morta = true
 	# não se empilham: assim o quadrado precisa escolher onde bater
-	if m.tipo != PINGO and m.tipo != NO:
+	if not m.empilha:
 		for o in lista:
-			if o == m or o.tipo == PINGO:
+			if o == m or not o.ocupa:
 				continue
 			var d := m.p - o.p
 			var falta := (m.meia + o.meia) * 1.15 - d.length()
 			if falta > 0.0:
 				m.p += (d.normalized() if d.length() > 0.1 else Vector2.from_angle(randf() * TAU)) * falta * minf(1.0, dt * 5.0)
 	m.p += m.v * dt
-	if m.tipo != PINGO:
+	if m.ocupa:
 		var r := TELA.grow(-m.meia * 0.5)
 		if m.p.x < r.position.x or m.p.x > r.end.x: m.v.x = absf(m.v.x) * (1.0 if m.p.x < r.position.x else -1.0)
 		if m.p.y < r.position.y or m.p.y > r.end.y: m.v.y = absf(m.v.y) * (1.0 if m.p.y < r.position.y else -1.0)
 		m.p = m.p.clamp(r.position, r.end)
 
 func _encostar(m: Mancha) -> void:
-	if m.tipo == GOTA or m.morta or _protegido > 0.0:
+	if not m.fere or m.morta or _protegido > 0.0:
 		return
 	var d := (alvo - m.p).abs()
 	if maxf(d.x, d.y) < m.meia * 0.85 + NUCLEO:
 		_protegido = 0.7
-		m.v = (m.p - alvo).normalized() * 420.0 if m.tipo != NO else m.v
+		m.ao_tocar()
 		m.mira = Vector2.ZERO
-		if m.tipo == PINGO:
-			m.morta = true
 		tocou.emit(m)
 
-## Chamado a cada batida: as farpas miram na terceira e investem na primeira do compasso.
+## Chamado a cada batida, com 0 a 3 dentro do compasso.
 func compasso(tempo: int) -> void:
 	if not ativa:
 		return
-	for m in lista:
-		if m.nasce > 0.0 or m.molhada or m.encalhe > 0.0:
-			continue
-		if m.tipo == FARPA:
-			if tempo == 2:
-				m.mira = (alvo - m.p).normalized()
-				m.v = Vector2.ZERO
-			elif tempo == 0 and m.mira != Vector2.ZERO:
-				m.v = m.mira * 1500.0
-				m.mira = Vector2.ZERO
-	if chefe and chefe.nasce <= 0.0 and tempo == 0:
-		var n := 6 if chefe.hp > chefe.cheio * 0.5 else 10
-		var ini := randf() * TAU
-		var volta := TAU
-		if chefe.molhada:                # submerso, só cospe para o lado seco
-			n = 5
-			ini = -PI * 0.83 if mare.lado == Mare.BAIXO else PI * 0.17
-			volta = PI * 0.82
-		for k in n:
-			var g := criar(PINGO, chefe.p)
-			g.nasce = 0.0
-			g.v = Vector2.from_angle(ini + volta * k / n) * g.veloz
+	for m in lista.duplicate():
+		if m.nasce <= 0.0:
+			m.compasso(tempo)
 
 # ---------- dano ----------
 
@@ -384,20 +322,15 @@ func golpear(centro: Vector2, meia: float, dano: float) -> int:
 		var d: Vector2 = (m.p - centro).abs()
 		if maxf(d.x, d.y) < meia + m.meia * 0.6:
 			n += 1
-			_ferir(m, dano, 0)
+			ferir(m, dano, 0)
 	_limpar_mortas()
 	return n
 
-func _ferir(m: Mancha, dano: float, elo: int) -> void:
-	if m.tipo == NO:
-		dano *= contra_no
-	elif m.hp >= m.cheio * 0.999:
-		dano *= inteira
-	elif m.hp < m.cheio * 0.5:
-		dano *= metade
+func ferir(m: Mancha, dano: float, elo: int) -> void:
+	dano = m.sofrer(dano)
 	if m.encalhe > 0.0:
 		dano *= 2.0
-	if sal > 1.0 and m.tipo != NO:
+	if sal > 1.0 and not m.firme:
 		var i := clampi(int(m.p.y / Parede.LADO), 0, Parede.ALT - 1) * Parede.LARG + clampi(int(m.p.x / Parede.LADO), 0, Parede.LARG - 1)
 		if parede.estado[i * 4 + 1] > 1.5:
 			dano *= sal
@@ -407,27 +340,22 @@ func _ferir(m: Mancha, dano: float, elo: int) -> void:
 		return
 	m.morta = true
 	estourou.emit(m)
-	if m.tipo == BORRAO:
-		for k in 3:
-			var f := criar(COMUM, m.p + Vector2.from_angle(TAU * k / 3.0 + m.giro) * 30.0)
-			f.nasce = 0.15
-			f.v = (f.p - m.p).normalized() * 380.0
-	if m.tipo == VERNIZ:
-		for o in lista.duplicate():
-			if not o.morta and o.nasce <= 0.0 and not o.molhada and o.p.distance_to(m.p) < 230.0:
-				_raios.append([m.p, o.p, 1.0])
-				_ferir(o, m.cheio * 0.9, elo)
-	if pingos > 0 and m.tipo != PINGO and m.tipo != GOTA:
+	m.ao_estourar(elo)
+	if pingos > 0 and m.inimiga:
 		for k in mini(pingos, TIROS - _tiros.size()):
 			_tiros.append([m.p, Vector2.from_angle(TAU * k / pingos + m.giro) * 820.0, 0.42, { m: true }])
-	if corrente > 0 and elo < 3 and m.tipo != PINGO:
+	if corrente > 0 and elo < 3 and m.ocupa:
 		var perto := lista.filter(func(o: Mancha) -> bool: return not o.morta and o.nasce <= 0.0 and not o.molhada and o.p.distance_to(m.p) < 300.0)
 		perto.sort_custom(func(a: Mancha, b: Mancha) -> bool: return a.p.distance_squared_to(m.p) < b.p.distance_squared_to(m.p))
 		for o in perto.slice(0, corrente):
 			if o.morta:
 				continue
-			_raios.append([m.p, o.p, 1.0])
-			_ferir(o, dano * corrente_parte, elo + 1)
+			raio(m.p, o.p)
+			ferir(o, dano * corrente_parte, elo + 1)
+
+## Faísca entre duas manchas, só desenho.
+func raio(de: Vector2, para: Vector2) -> void:
+	_raios.append([de, para, 1.0])
 
 func _limpar_mortas() -> void:
 	for i in range(lista.size() - 1, -1, -1):
@@ -437,13 +365,6 @@ func _limpar_mortas() -> void:
 			lista.remove_at(i)
 
 # ---------- desenho ----------
-
-static func cor(tipo: int) -> Color:
-	match tipo:
-		GOTA: return AGUA
-		VERNIZ: return AMBAR
-		MESTRE, NO, PINGO: return ANIL
-	return PERIGO
 
 func _quad(p: Vector2, m: float, ang: float, c: Color, borda := 0.0) -> void:
 	draw_set_transform(p, ang)
@@ -461,7 +382,7 @@ func _draw() -> void:
 		draw_rect(Rect2(q[0] - Vector2(3, 34) * k, Vector2(6, 68) * k), Color(1, 0.94, 0.66, k))
 		draw_rect(Rect2(q[0] - Vector2(44, 44), Vector2(88, 88)), Color(OURO, k * 0.7), false, 4.0)
 	for m in lista:
-		var c := OURO if m.ouro else cor(m.tipo)
+		var c := OURO if m.ouro else m.cor
 		if m.nasce > 0.0:
 			# aviso: a sujeira treme e um contorno fecha sobre o lugar
 			var k := clampf(m.nasce / 0.8, 0.0, 1.5)
@@ -476,15 +397,13 @@ func _draw() -> void:
 			# encalhada: contorno claro que se fecha enquanto dura
 			_quad(m.p, m.meia * (1.25 + 0.25 * m.encalhe), 0.0, Color(0.75, 0.92, 1.0, 0.9), 4.0)
 		var esc := 1.0 - 0.16 * m.clarao
-		var g := m.giro
-		if m.tipo == FARPA:
-			g = (m.mira if m.mira != Vector2.ZERO else alvo - m.p).angle() + PI / 4.0
+		var g := m.angulo()
 		_quad(m.p, m.meia * esc + 7.0, g, Color(0.02, 0.02, 0.03, 0.85))
 		_quad(m.p, m.meia * esc, g, c.darkened(0.72).lerp(Color.WHITE, m.clarao * 0.8))
 		# o miolo aceso é a vida que falta
 		_quad(m.p, m.meia * esc * 0.78 * sqrt(clampf(m.hp / m.cheio, 0.0, 1.0)), g, Color(c, 0.85).lerp(Color.WHITE, m.clarao * 0.6))
 		_quad(m.p, m.meia * esc, g, c.lerp(Color.WHITE, m.clarao), 4.0)
-		if m.tipo == NO or m.tipo == MESTRE or m.ouro:
+		if m.anel or m.ouro:
 			_quad(m.p, m.meia * esc * 1.12, -g * 1.5, Color(c, 0.7), 3.0)
 	draw_set_transform(Vector2.ZERO)
 	for a in _aneis:
