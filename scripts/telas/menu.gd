@@ -90,8 +90,9 @@ func _abrir_pagina(p: String, espera := 0.0) -> void:
 			lista.mostrar(r, espera)
 		"opcoes":
 			lista.tam = 46
-			lista.passo = 64.0
-			lista.mostrar(Ajustes.itens(self), espera)
+			var itens := Ajustes.itens(self)
+			lista.passo = minf(64.0, 480.0 / itens.size())
+			lista.mostrar(itens, espera)
 		"novo":
 			_aviso = tr("MENU_APAGAR_AVISO")
 			lista.mostrar([acao.call("voltar", tr("MENU_APAGAR_NAO")), acao.call("apagar", tr("MENU_APAGAR_SIM"))], espera)
@@ -111,7 +112,18 @@ func clicar(p: Vector2) -> void:
 	if not adiantar():
 		lista.clicar(p - lista.position)
 
+func mover(p: Vector2, apertado: bool) -> void:
+	lista.mover(p - lista.position, apertado)
+
+func abrir_opcoes() -> void:
+	adiantar()
+	_abrir_pagina("opcoes")
+
 func tecla(ev: InputEvent) -> bool:
+	if ev is InputEventJoypadButton and ev.pressed and ev.button_index == JOY_BUTTON_START:
+		if _pagina == "inicio":
+			abrir_opcoes()
+		return true
 	if ev.is_action_pressed("ui_cancel") and _pagina != "inicio":
 		_abrir_pagina("inicio")
 		return true
@@ -157,7 +169,7 @@ func _draw() -> void:
 	if _aviso != "":
 		draw_multiline_string(fonte, Vector2(112, 532), _aviso, HORIZONTAL_ALIGNMENT_LEFT, 740, 42, -1, CREME)
 	if _pagina == "opcoes":
-		txt(tr("MENU_TECLAS"), 112, 1040, 34, Color(AREIA, 0.8))
+		txt(tr("MENU_CONTROLE") if Direcional.no_controle else tr("MENU_TECLAS"), 112, 1040, 34, Color(AREIA, 0.8))
 	elif OS.is_debug_build() and prog.grava:
 		txt(tr("MENU_TESTE"), 112, 1040, 34, Color(AREIA, 0.5))
 

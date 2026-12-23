@@ -29,6 +29,7 @@ var pincel: Pincel
 var atelie: Atelie
 var pausa := Pausa.new()
 var _direcional := Direcional.new()
+var _cursor := Vector2.ZERO    ## o cursor levado pela alavanca, com a fração de pixel que o mouse não guarda
 var mundo: Node2D
 
 var suave := false
@@ -299,7 +300,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 	if ev.is_action_pressed("ui_cancel"):
 		if atelie.tela == Atelie.LOJA or atelie.tela == Atelie.FINAL:
 			_menu()
-		elif fase == RUN:
+		elif fase == RUN and not ev is InputEventJoypadButton:      # no controle, só Start pausa
 			_pausar()
 	elif ev is InputEventJoypadButton and ev.pressed and ev.button_index == JOY_BUTTON_START and fase == RUN:
 		_pausar()
@@ -399,6 +400,19 @@ func _mexer_bancada(ev: InputEvent) -> void:
 	if ev is InputEventMouseMotion and ev.button_mask & (MOUSE_BUTTON_MASK_RIGHT | MOUSE_BUTTON_MASK_MIDDLE):
 		b.arrastar(ev.relative)
 
+## No controle, a alavanca esquerda leva o cursor e a direita arrasta a árvore.
+func _alavancas_na_bancada(dt: float) -> void:
+	var anda := Controle.alavanca(JOY_AXIS_LEFT_X) * Controle.VELOZ * dt
+	if anda != Vector2.ZERO:
+		var tela := Vector2(1920, 1080)
+		_cursor = (_cursor if _cursor.distance_to(atelie.get_local_mouse_position()) < 3.0 else atelie.get_local_mouse_position()) + anda
+		_cursor = _cursor.clamp(Vector2.ZERO, tela - Vector2.ONE)
+		atelie.bancada.pelo_mouse = true
+		Direcional.levar(get_viewport(), _cursor)
+	var puxa := Controle.alavanca(JOY_AXIS_RIGHT_X)
+	if puxa != Vector2.ZERO:
+		atelie.bancada.arrastar(-puxa * 1100.0 * dt)
+
 func _comprou(_u: Dictionary) -> void:
 	musica.compra()
 	prog.salvar()
@@ -440,11 +454,10 @@ func _seguir() -> void:
 			fase = MENU
 			if prog.acabou():
 				atelie.abrir(Atelie.FIM)
-			elif prog.atual().regra != "":
-				atelie.abrir(Atelie.CARTA)
+			elif simula and prog.atual().regra == "":
+				_abrir_loja("")                 # a espera da chegada mudaria a hora dos sorteios das partidas de referência
 			else:
-				# o quadro novo abre na loja: há pixels da vitória para gastar
-				_abrir_loja(tr("BANCADA_QUADRO_NOVO"))
+				atelie.abrir(Atelie.CARTA)      # e dali para a bancada: há pixels da vitória para gastar
 
 func _abrir_loja(resumo: String) -> void:
 	atelie.resumo = resumo
@@ -575,6 +588,9 @@ func _process(dt: float) -> void:
 	elif fase == RUN:
 		_pos = (_pos + Controle.passo(dt)).clamp(Vector2.ZERO, parede.size)
 	elif atelie.tela != Atelie.NADA:
+		_direcional.cursor_livre = atelie.tela == Atelie.LOJA
+		if _direcional.cursor_livre:
+			_alavancas_na_bancada(dt)
 		var passo_dir := _direcional.repetir(dt)
 		if passo_dir:
 			atelie.tecla(passo_dir)
@@ -795,6 +811,7 @@ func _tocou(m: Mancha) -> void:
 	solvente -= s
 	pincel.ferido = 1.0
 	_tremor = 11.0
+	Direcional.vibrar(0.35, 0.12)
 	manchas.texto(_pos, tr("RUN_MENOS_SEGUNDOS") % _virgula(s), Manchas.PERIGO)
 	_faiscas(_pos, Manchas.PERIGO, 18, 0)
 	musica._som("golpe", -1.0, 0.45)
@@ -965,6 +982,7 @@ func _venceu_no(p: Vector2) -> void:
 	_raio = 0.0
 	_centro_onda = p / LADO
 	_tremor = 16.0
+	Direcional.vibrar(0.6, 0.45)
 	if prog.atual().has("no"):
 		_faiscas(p, Manchas.ANIL, 90, 0)
 	_soltar_manchas()

@@ -41,6 +41,10 @@ func clicar(_p: Vector2) -> void:
 	if not adiantar():
 		seguir.emit()
 
+## Mouse em movimento, com ou sem o botão apertado.
+func mover(_p: Vector2, _apertado: bool) -> void:
+	pass
+
 ## Teclado e controle. Devolve true se a tela usou a tecla.
 func tecla(_ev: InputEvent) -> bool:
 	return false

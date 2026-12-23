@@ -41,7 +41,9 @@ func _abrir_pagina(p: String) -> void:
 	lista.tam = 58 if p == "inicio" else 46
 	lista.passo = 82.0 if p == "inicio" else 66.0
 	if p == "opcoes":
-		lista.mostrar(Ajustes.itens(self))
+		var itens := Ajustes.itens(self)
+		lista.passo = minf(66.0, 470.0 / itens.size())
+		lista.mostrar(itens)
 		return
 	lista.mostrar([
 		{ "id": "voltar_run", "texto": tr("PAUSA_VOLTAR"), "tipo": "acao" },
@@ -107,4 +109,4 @@ func _draw() -> void:
 		return
 	draw_rect(Rect2(0, 0, 1920, 1080), Color(FUNDO, 0.82 * minf(1.0, idade * 5.0)))
 	txt(tr("MENU_COMO_JOGAR"), 308, 930, 34, AREIA)
-	txt(tr("MENU_TECLAS"), 308, 984, 34, Color(AREIA, 0.8))
+	txt(tr("MENU_CONTROLE") if Direcional.no_controle else tr("MENU_TECLAS"), 308, 984, 34, Color(AREIA, 0.8))
