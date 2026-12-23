@@ -88,7 +88,7 @@
 					]
 				},
 				{
-					"nome": "Uma pintura começada",
+					"nome": "Uma tela começada ao lado do berço",
 					"area": [
 						81,
 						14,
@@ -271,7 +271,7 @@
 			],
 			"pistas": [
 				{
-					"nome": "Duas velas acesas",
+					"nome": "Duas velas, uma para cada menina",
 					"area": [
 						4,
 						23,
@@ -372,7 +372,7 @@
 			],
 			"pistas": [
 				{
-					"nome": "Dois vestidos no varal, um maior que o outro",
+					"nome": "Dois vestidos iguais, um maior",
 					"area": [
 						54,
 						20,
@@ -476,7 +476,7 @@
 			],
 			"pistas": [
 				{
-					"nome": "Duas marcas de altura no tronco",
+					"nome": "A altura das duas no tronco",
 					"area": [
 						78,
 						32,
@@ -529,7 +529,7 @@
 			],
 			"pistas": [
 				{
-					"nome": "Uma placa sem nome",
+					"nome": "A escola não tem nome",
 					"area": [
 						52,
 						17,
@@ -581,7 +581,7 @@
 			],
 			"pistas": [
 				{
-					"nome": "Um livro de páginas em branco",
+					"nome": "Não há nada escrito no livro",
 					"area": [
 						40,
 						29,
@@ -633,7 +633,7 @@
 			],
 			"pistas": [
 				{
-					"nome": "Um balanço igual ao do quintal",
+					"nome": "O balanço do quintal, em outra árvore",
 					"area": [
 						79,
 						8,
@@ -686,7 +686,7 @@
 			],
 			"pistas": [
 				{
-					"nome": "Uma partitura vazia",
+					"nome": "A banda toca uma folha em branco",
 					"area": [
 						56,
 						24,
@@ -738,7 +738,7 @@
 			],
 			"pistas": [
 				{
-					"nome": "As flores do casamento",
+					"nome": "As mesmas flores do casamento",
 					"area": [
 						58,
 						2,
@@ -790,7 +790,7 @@
 			],
 			"pistas": [
 				{
-					"nome": "Uma bolsa sozinha na cadeira",
+					"nome": "A bolsa da mãe, sozinha na cadeira",
 					"area": [
 						64,
 						35,
@@ -833,7 +833,7 @@
 			"carta_metade": "",
 			"pistas": [
 				{
-					"nome": "Uma locomotiva sem número",
+					"nome": "O trem não tem número",
 					"area": [
 						55,
 						27,
@@ -879,7 +879,7 @@
 			"carta_metade": "",
 			"pistas": [
 				{
-					"nome": "Um relógio sem ponteiros",
+					"nome": "O relógio não marca hora nenhuma",
 					"area": [
 						49,
 						5,
@@ -931,7 +931,7 @@
 			"carta_metade": "",
 			"pistas": [
 				{
-					"nome": "Um carretel no bolso dela",
+					"nome": "Linha de costura no bolso dela",
 					"area": [
 						50,
 						31,
