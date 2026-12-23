@@ -16,7 +16,7 @@ Jogo incremental em Godot 4.8. Por enquanto, quadros 1 a 8. Regras de trabalho e
 - Temas previstos para os quadros que faltam: Baile `tarde-2`, Estação `recado-2`, Colo `poeira-3`, Ateliê `tarde-3`. Já estão em `audio/`.
 - Menu e carta final: o Choro, só no piano (camada `piano`, feita por `ferramentas/piano.py`). Run: com a batida. Árvore: abafado.
 - Créditos obrigatórios, CC BY 3.0: Salamander Grand Piano, de Alexander Holm; tonejs-instruments, de Nicholaus P. Brosowsky (violoncelo de flcellogrl, violão de quartertone, violino e contrabaixo da VSCO 2).
-- Teclas no menu, só no editor, sem gravar progresso: 3 a 8 vão a A Praia, O Batizado, O Quintal, A Escola, O Baile e A Estação, com a árvore típica (`atalho`, `atalhos`); 9 abre o final.
+- Teclas no menu, só no editor, sem gravar progresso: 3 a 9 vão a A Praia, O Batizado, O Quintal, A Escola, O Baile, A Estação e O Colo, com a árvore típica (`atalho`, `atalhos`); 0 abre o final.
 - Telas fora da run: `scripts/telas/`, uma por arquivo, todas filhas de `Tela`. `atelie.gd` abre e fecha. Peças comuns: `letreiro.gd` (título que se limpa bloco a bloco), `escrita.gd` (texto letra a letra), `papel.gd` (carta), `plaqueta.gd` (nome e ano), `quadro.gd` (moldura e quadro como o jogador o deixou), `lista.gd` (opções por mouse, setas ou controle).
 - Nas telas, um clique termina a animação e o seguinte avança. Tamanho mínimo de letra: 34 (exigência do Steam Deck).
 - Controle fora da run: `scripts/telas/direcional.gd` liga os botões às ações `ui_*` e transforma a alavanca em passos. Na árvore, a tabela de botões é a do GDD: direcional ou setas andam pelos potes, a alavanca leva o cursor, A (ou Enter) compra, Y (ou espaço) começa a run, B volta, Start abre as opções, LB e RB mudam o zoom e a alavanca direita arrasta a árvore. Na run, só as alavancas e Start valem. `Direcional.no_controle` diz se o último movimento foi do controle. Nunca testado num controle de verdade.
@@ -32,10 +32,11 @@ Jogo incremental em Godot 4.8. Por enquanto, quadros 1 a 8. Regras de trabalho e
 - Controle: `scripts/controle.gd` move o pincel na run (alavanca esquerda; a direita, devagar), com a velocidade das opções. Testado só por código, sem controle de verdade.
 - Primeiros minutos: `scripts/licoes.gd`. A run 1 ensina por passos (`guiada` segura as ondas), só acaba com o preço da Força e cada frase aparece uma vez (`frases` no save). Do quadro 2 em diante, a mancha inédita vem sozinha na primeira onda (`estreia`); não é preciso texto de regra.
 - As partidas de referência só batem linha a linha em Linux x86. Num Mac ARM elas se separam depois de 20 e poucas runs, por arredondamento: compare só o tempo total.
-- Filas (quadro 6, proposta sem aprovação): `scripts/manchas/fila.gd` e `no_fila.gd`, números em `tipos.fila` e `tipos.no_fila`. O campo `papel` diz ao desenho quem é líder, meio, última ou solta.
-- Trens (quadro 8, proposta sem aprovação, com arte também à espera de Jota): `scripts/manchas/trem.gd` e `no_janela.gd`, números em `tipos.trem` e `tipos.no_janela`. `livre` deixa a mancha sair da tela; `fechada` a protege.
-- Rodas (quadro 7, proposta sem aprovação): `scripts/manchas/roda.gd` e `no_roda.gd`, números em `tipos.roda` e `tipos.no_roda`. Trocam de sentido no compasso da música.
-- Balanços (quadro 5, proposta sem aprovação): `scripts/manchas/balanco.gd` e `no_balanco.gd`, números em `tipos.balanco` e `tipos.no_balanco`. Uma tela pode ter chances próprias para cada mancha: campo `sorteio` em `dados/quadros.json`.
+- Filas (quadro 6): `scripts/manchas/fila.gd` e `no_fila.gd`, números em `tipos.fila` e `tipos.no_fila`. O campo `papel` diz ao desenho quem é líder, meio, última ou solta.
+- Abrigos (quadro 9, proposta sem aprovação): `scripts/manchas/abrigo.gd` e `no_colo.gd`, números em `tipos.abrigo` e `tipos.no_colo`. `abrigo` aponta quem guarda a mancha; `escala` amplia o desenho das que crescem.
+- Trens (quadro 8): `scripts/manchas/trem.gd` e `no_janela.gd`, números em `tipos.trem` e `tipos.no_janela`. `livre` deixa a mancha sair da tela; `fechada` a protege.
+- Rodas (quadro 7): `scripts/manchas/roda.gd` e `no_roda.gd`, números em `tipos.roda` e `tipos.no_roda`. Trocam de sentido no compasso da música.
+- Balanços (quadro 5): `scripts/manchas/balanco.gd` e `no_balanco.gd`, números em `tipos.balanco` e `tipos.no_balanco`. Uma tela pode ter chances próprias para cada mancha: campo `sorteio` em `dados/quadros.json`.
 - Teto de manchas na tela: `limite`, em `dados/ondas.json`. Com 60, Enxame, Nuvem e Salão cheio no máximo perdiam de 20 a 35% dos estouros; com 120, no máximo 6%. O que não cabe espera a vez.
 - Tecla G: um ou dois golpes por batida.
 

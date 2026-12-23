@@ -14,6 +14,7 @@ const AMBAR := Color("ffa62e")
 const ANIL := Color("6fa8ff")
 const COBRE := Color("d9a066")
 const ROSA := Color("e88fa8")
+const SALMAO := Color("f0a78a")
 const GIZ := Color("e8e2c8")
 const VERDE := Color("7cc060")
 const LILAS := Color("d99adf")
@@ -293,11 +294,11 @@ func passo(dt: float) -> void:
 	queue_redraw()
 
 func _molhar(m: Mancha, dt: float) -> void:
+	m.encalhe -= dt
 	if not mare.ativa() or not m.ocupa:
 		return
 	var antes := m.molhada
 	m.molhada = mare.molha(m.p, m.folga_agua)
-	m.encalhe -= dt
 	if antes and not m.molhada and mare.estado == Mare.DESCE:
 		m.encalhe = m.tempo_encalhe
 		m.v = Vector2.ZERO
@@ -307,7 +308,7 @@ func _mover(m: Mancha, dt: float) -> void:
 	var ate := alvo - m.p
 	var dist := maxf(1.0, ate.length())
 	var dir := ate / dist
-	if m.quieta:
+	if m.quieta or m.abrigo:
 		return
 	if m.encalhe > 0.0:
 		m.v *= exp(-8.0 * dt)
@@ -332,7 +333,7 @@ func _mover(m: Mancha, dt: float) -> void:
 	# não se empilham: assim o quadrado precisa escolher onde bater
 	if not m.empilha:
 		for o in lista:
-			if o == m or not o.ocupa:
+			if o == m or not o.ocupa or o.abrigo:
 				continue
 			var d := m.p - o.p
 			var folga := (m.meia + o.meia) * 1.15
@@ -450,6 +451,8 @@ func _draw() -> void:
 		if m.tipo == "no_janela":
 			for k in 4:
 				desenho.janela(self, m.janela(k), k == m.aberta, m.fechada)
+		if m.tipo == "no_colo" and m.nasce <= 0.0:
+			desenho.calma(self, m)
 		if m.pino != Vector2.INF:
 			desenho.pendurar(self, m)
 		if m.par and m.tipo == "roda" and m.nasce <= 0.0:
@@ -457,7 +460,11 @@ func _draw() -> void:
 		if m.par and m.tipo != "roda" and m.get_instance_id() < m.par.get_instance_id():
 			desenho.ligar(self, m, m.par)
 	for m in lista:
-		desenho.desenhar(self, m)
+		if not m.abrigo:
+			desenho.desenhar(self, m)
+	for m in lista:                    # os guardados, por cima de quem os guarda
+		if m.abrigo:
+			desenho.desenhar(self, m)
 	for a in _aneis:
 		var n := int(a[1] * 0.16)
 		for k in n:

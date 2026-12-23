@@ -2,7 +2,7 @@ extends Mancha
 ## Par que dança em roda, sem fio: as duas giram em volta de um centro e trocam de sentido a cada compasso, parando um
 ## instante na batida forte. A roda procura passar por cima do cursor; dentro dela, no meio, nenhuma alcança o centro.
 ## Derrubar as duas quase juntas paga mais. Quem fica sem par larga a roda e persegue.
-## PROPOSTA, sem aprovação de Jota. Tudo que dá para ajustar está em dados/ondas.json, em tipos.roda:
+## Tudo que dá para ajustar está em dados/ondas.json, em tipos.roda:
 ##   raio    do centro da roda a cada uma, em unidades do mundo
 ##   volta   velocidade máxima do giro, em radianos por segundo
 ##   junto   segundos para a segunda valer mais depois que a primeira cai

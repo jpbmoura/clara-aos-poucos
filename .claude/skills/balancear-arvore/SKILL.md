@@ -7,7 +7,7 @@ description: Ajusta preços, dureza e ritmo da árvore de upgrades de Clara, aos
 
 A árvore (84 potes: os 82 aprovados e os dois de força que Jota pediu depois, `braco` e `corpo`) é dele. Mudar potes, efeitos ou preços pede a aprovação dele; **dureza da sujeira, vida do nó e valor do pixel, não**. Comece por estes.
 
-1. **Meça antes.** `sh ferramentas/conferir.sh <godot> completo`. Referência dos quadros 1 a 3: 28 a 33 minutos no total; O Batizado: 17 a 19; O Quintal: 22 a 27; A Escola: 24 a 24; O Baile: 23 a 24; A Estação: 28 a 34. A coluna `luta=` é o tempo somado contra o nó. Por tela, compare com `testes/referencia`.
+1. **Meça antes.** `sh ferramentas/conferir.sh <godot> completo`. Referência dos quadros 1 a 3: 28 a 33 minutos no total; O Batizado: 17 a 19; O Quintal: 22 a 27; A Escola: 24 a 24; O Baile: 23 a 24; A Estação: 28 a 34; O Colo: 30 a 34. A coluna `luta=` é o tempo somado contra o nó. Por tela, compare com `testes/referencia`.
 2. **Ajuste em `dados/quadros.json`**, um número por vez:
 
    | Sintoma | Mexa em |

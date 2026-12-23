@@ -65,6 +65,7 @@ func _frase(id: String) -> String:
 		"gota": return tr("LICAO_GOTA")
 		"anil": return tr("LICAO_ANIL")
 		"pista": return tr("LICAO_PISTA")
+		"no_colo": return tr("LICAO_NO_COLO")
 	return tr("LICAO_NO")
 
 ## O solvente só corre, e o toque só custa, depois da segunda mancha.

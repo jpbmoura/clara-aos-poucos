@@ -1,7 +1,7 @@
 extends Mancha
 ## Balança presa por uma corda ao alto. Passa depressa no meio do arco, na batida forte, e para um instante em cada
 ## ponta, duas batidas depois: é ali que se acerta. O pino anda devagar na direção do cursor.
-## PROPOSTA, sem aprovação de Jota. Tudo que dá para ajustar está em dados/ondas.json, em tipos.balanco:
+## Tudo que dá para ajustar está em dados/ondas.json, em tipos.balanco:
 ##   corda    [curta, comprida], em unidades do mundo (20 = um bloco)
 ##   angulo   quanto abre para cada lado, em radianos
 ##   batidas  duração da ida e volta; múltiplo de 8 para as pontas caírem na batida
