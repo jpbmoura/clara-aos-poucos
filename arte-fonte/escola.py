@@ -122,7 +122,7 @@ def braco(h,p,p2,item):
     return s+[ln(f'M20 {-t+46} L12 {-t+80}',p,12),el(11,-t+86,7,8,p2)]
 def cabelo(p,p2,p3,t,c):
     """cabeça de três quartos, virada para a esquerda; origem no meio do rosto"""
-    ch={'ameixa':'uva','ferr':'terra','palha2':'palha','preto':'ameixa','vinho':'ferr','terra':'lar'}[c]; s=[]
+    ch={'ameixa':'uva','ferr':'terra','palha2':'palha','preto':'ameixa','vinho':'ferr','terra':'lar','cin2':'cin'}[c]; s=[]
     if t=='tranca': s+= [ln('M27 10 Q40 34 34 62',c,12),el(34,46,6,4,ch),el(33,60,8,5,'am')]
     if t=='coque': s+= [el(24,-42,17,14,c)]
     if t=='longo': s+= [poly('M-6 -40 Q46 -46 42 6 Q46 46 38 66 Q22 72 12 58 L10 0Z',c)]
