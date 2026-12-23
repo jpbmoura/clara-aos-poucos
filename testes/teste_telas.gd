@@ -77,6 +77,22 @@ func _menu() -> void:
 	await _espere(3.0)
 	await _tecla("ui_cancel")
 	_confere("créditos voltam ao menu", m.visible)
+	var nomes: Array = j.atelie.creditos._linhas.map(func(l: Array) -> String: return l[0])
+	_confere("os créditos só têm o nome de Jota", nomes == [tr("TITULO"), "João Pedro de Moura", tr("CREDITOS_OBRIGADO")])
+	await _licencas(m)
+
+func _licencas(m: Menu) -> void:
+	m.abrir_opcoes()
+	await _ate(m.lista.pronta)
+	m._escolheu("licencas")
+	var l: Licencas = j.atelie.licencas
+	_confere("as opções levam às licenças", l.visible and not m.visible)
+	var tudo := " ".join(l._linhas.map(func(x: Array) -> String: return x[0]))
+	for s: String in ["Soft Type Project", "TakWolf", "Long Cang Project", "PERMISSION & CONDITIONS", "Godot Engine contributors"]:
+		_confere("as licenças citam " + s, tudo.contains(s))
+	await _espere(14.0 if _devagar else 2.0)
+	await _tecla("ui_cancel")
+	_confere("as licenças voltam às opções", m.visible and m._pagina == "opcoes")
 
 ## Passa por todas as línguas nas opções e volta à do começo.
 func _trocar_idioma(m: Menu) -> void:

@@ -1,0 +1,21 @@
+{
+ "partes": [
+  {
+   "titulo": "Letras",
+   "linhas": [
+    "Jersey 15, de The Soft Type Project Authors",
+    "Kalam, de Indian Type Foundry",
+    "Fusion Pixel, de TakWolf",
+    "Long Cang, de The Long Cang Project Authors",
+    "Licença SIL Open Font License 1.1"
+   ]
+  },
+  {
+   "titulo": "Feito com",
+   "linhas": [
+    "Godot Engine",
+    "godotengine.org"
+   ]
+  }
+ ]
+}

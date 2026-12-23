@@ -173,36 +173,7 @@
   "Her face, I didn't remember. The song, I did. Today I sang it all the way through, alone in the kitchen, and I can only have learned it from her.",
   "Her plate stays on the table."
  ],
- "creditos": [
-  {
-   "titulo": "Created and directed by",
-   "linhas": [
-    "João Pedro de Moura"
-   ]
-  },
-  {
-   "titulo": "Code, paintings, music and writing",
-   "linhas": [
-    "Made with artificial intelligence (Claude, by Anthropic)",
-    "under the direction of João Pedro de Moura"
-   ]
-  },
-  {
-   "titulo": "Piano",
-   "linhas": [
-    "Salamander Grand Piano, by Alexander Holm",
-    "Creative Commons Attribution 3.0 license (CC BY 3.0)"
-   ]
-  },
-  {
-   "titulo": "Other instruments",
-   "linhas": [
-    "tonejs-instruments, by Nicholaus P. Brosowsky (CC BY 3.0)",
-    "Cello by flcellogrl, guitar by quartertone",
-    "Violin and double bass from Versilian Studios Chamber Orchestra 2",
-    "The recordings were edited for this game"
-   ]
-  },
+ "licencas": [
   {
    "titulo": "Typefaces",
    "linhas": [
@@ -216,7 +187,8 @@
   {
    "titulo": "Made with",
    "linhas": [
-    "Godot Engine, godotengine.org"
+    "Godot Engine",
+    "godotengine.org"
    ]
   }
  ],

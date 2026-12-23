@@ -4,7 +4,7 @@ O português é o original e só muda com Jota. As outras línguas contam a mesm
 
 ## Onde fica cada texto
 - Interface: colunas `en`, `es` e `zh` de `dados/textos.csv`.
-- Cartas, nomes, pistas, regras, final, créditos e árvore: `dados/idiomas/<língua>.json`. As telas são guardadas pelo `id`, os potes também.
+- Cartas, nomes, pistas, regras, final, licenças e árvore: `dados/idiomas/<língua>.json`. As telas são guardadas pelo `id`, os potes também.
 - O que faltar no arquivo da língua aparece em português. `testes/teste_idiomas.gd` acusa texto faltando, letra que a fonte não tem e texto que não cabe.
 - Unidade de pote: `{}` é o lugar do número; `singular|plural` quando muda.
 - Ver numa língua: `<godot> --path . -- --idioma=en`. A escolha do jogador fica nas opções.

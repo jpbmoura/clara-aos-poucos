@@ -57,7 +57,7 @@ func _completo() -> void:
 			_falha("unidade de %s falta ou sobra" % u.id)
 		if not t.ramos.has(u.ramo):
 			_falha("falta o ramo " + u.ramo)
-	for parte: String in ["final", "creditos"]:
+	for parte: String in ["final", "licencas"]:
 		var original: Dictionary = (load("res://dados/%s.json" % parte) as JSON).data
 		if t[parte].size() != (original.carta if parte == "final" else original.partes).size():
 			_falha("partes de %s: o número não bate" % parte)
@@ -119,7 +119,7 @@ func _telas() -> void:
 		_cabe(s, 44, Atelie.LF - 20.0, "botão da bancada")
 	for s: String in [tr("BOTAO_VER_QUADRO"), tr("BOTAO_PROXIMA_TELA"), tr("BOTAO_PROXIMO_QUADRO")]:
 		_cabe(s, 44, 420.0, "botão da carta")
-	for s: String in [tr("OPCAO_IDIOMA"), tr("OPCAO_MUSICA"), tr("OPCAO_EFEITOS"), tr("OPCAO_TELA_CHEIA"), tr("OPCAO_SUAVE"), tr("OPCAO_GOLPES"), tr("OPCAO_TEXTO"), tr("OPCAO_VELOCIDADE"), tr("OPCAO_VIBRACAO")]:
+	for s: String in [tr("OPCAO_IDIOMA"), tr("OPCAO_MUSICA"), tr("OPCAO_EFEITOS"), tr("OPCAO_TELA_CHEIA"), tr("OPCAO_SUAVE"), tr("OPCAO_GOLPES"), tr("OPCAO_TEXTO"), tr("OPCAO_VELOCIDADE"), tr("OPCAO_VIBRACAO"), tr("MENU_LICENCAS")]:
 		_cabe(s, 46, 380.0, "opção")
 	for s: String in [tr("OPCAO_IDIOMA"), tr("BOAS_VOLUME"), tr("OPCAO_SUAVE")]:
 		_cabe(s, 58, 380.0, "opção da primeira vez")

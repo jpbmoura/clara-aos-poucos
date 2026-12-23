@@ -173,36 +173,7 @@
   "De su cara no me acordaba. De la canción, sí. Hoy la canté entera, sola en la cocina, y solo pude haberla aprendido de ella.",
   "Su plato se queda en la mesa."
  ],
- "creditos": [
-  {
-   "titulo": "Creación y dirección",
-   "linhas": [
-    "João Pedro de Moura"
-   ]
-  },
-  {
-   "titulo": "Código, pinturas, música y textos",
-   "linhas": [
-    "Hechos con inteligencia artificial (Claude, de Anthropic)",
-    "bajo la dirección de João Pedro de Moura"
-   ]
-  },
-  {
-   "titulo": "Piano",
-   "linhas": [
-    "Salamander Grand Piano, de Alexander Holm",
-    "Licencia Creative Commons Atribución 3.0 (CC BY 3.0)"
-   ]
-  },
-  {
-   "titulo": "Otros instrumentos",
-   "linhas": [
-    "tonejs-instruments, de Nicholaus P. Brosowsky (CC BY 3.0)",
-    "Violonchelo de flcellogrl, guitarra de quartertone",
-    "Violín y contrabajo de Versilian Studios Chamber Orchestra 2",
-    "Las grabaciones se editaron para el juego"
-   ]
-  },
+ "licencas": [
   {
    "titulo": "Tipografías",
    "linhas": [
@@ -216,7 +187,8 @@
   {
    "titulo": "Hecho con",
    "linhas": [
-    "Godot Engine, godotengine.org"
+    "Godot Engine",
+    "godotengine.org"
    ]
   }
  ],

@@ -43,6 +43,7 @@ var carta_quadro := CartaQuadro.new()
 var fim := Fim.new()
 var final := Final.new()
 var creditos := Creditos.new()
+var licencas := Licencas.new()
 var parede_casa := ParedeCasa.new()
 var _aberta: Tela              ## a tela de scripts/telas/ que está na frente
 var _cortina := ColorRect.new()
@@ -66,7 +67,7 @@ func _ready() -> void:
 	add_child(_papel)
 	_papel.draw.connect(_bilhete)
 	bancada.comprou.connect(func(u: Dictionary) -> void: comprou.emit(u))
-	for t: Tela in [menu_inicial, boas_vindas, abertura, chegada, carta_quadro, fim, final, creditos, parede_casa]:
+	for t: Tela in [menu_inicial, boas_vindas, abertura, chegada, carta_quadro, fim, final, creditos, licencas, parede_casa]:
 		t.prog = prog
 		t.musica = musica
 		add_child(t)
@@ -88,6 +89,10 @@ func _ready() -> void:
 	fim.menu.connect(func() -> void: menu.emit())
 	fim.creditos.connect(func() -> void: _mostrar(creditos))
 	menu_inicial.creditos.connect(func() -> void: _mostrar(creditos))
+	menu_inicial.licencas.connect(func() -> void: _mostrar(licencas))
+	licencas.seguir.connect(func() -> void:
+		_mostrar(menu_inicial)
+		menu_inicial.abrir_opcoes())
 	menu_inicial.zerar.connect(func() -> void: zerar.emit())
 	menu_inicial.opcao_mudou.connect(func() -> void: opcao_mudou.emit())
 
@@ -329,9 +334,10 @@ func _ficha() -> void:
 		ramo = tr("POTE_TINTA_DE") % [prog.cor_tinta(u).nome, prog.cor_tinta(u).quadro]
 	_txt(u.nome, XF, 654, 48, cor)
 	_txt(ramo, XF, 686, 26, Bancada.AREIA)
-	_paragrafo(u.texto, XF, 722, LF, 28 if Idioma.atual == "zh" else 30)      # a linha chinesa é mais alta
+	var alto := Idioma.atual == "zh"      # a linha chinesa é mais alta: a letra encolhe e os níveis descem um pouco
+	_paragrafo(u.texto, XF, 718 if alto else 722, LF, 28 if alto else 30)
 	for i in int(u.max):
-		draw_rect(Rect2(XF + i * 20, 772 + 0, 15, 15), cor if i < n else Bancada.TABUA)
+		draw_rect(Rect2(XF + i * 20, 779 if alto else 772, 15, 15), cor if i < n else Bancada.TABUA)
 	_txt(prog.descreve(u.id, maxi(1, n)) if u.max == 1 or prog.no_teto(u) else "%s > %s" % [prog.descreve(u.id, n), prog.descreve(u.id, n + 1)], XF, 822, 32, CREME)
 	var b := _bt_comprar()
 	if prog.pode(u):
