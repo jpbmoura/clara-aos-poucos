@@ -6,6 +6,7 @@ extends Tela
 signal zerar
 signal opcao_mudou             ## jogo.gd reaplica som, janela e golpes
 signal creditos
+signal parede
 
 const GRANDE := Rect2(948, 150, 864, 486)
 const LACO := ["01100000110", "11110001111", "11111011111", "11111111111", "01110101110", "00011011000", "00110001100"]
@@ -83,6 +84,8 @@ func _abrir_pagina(p: String, espera := 0.0) -> void:
 			var r := [acao.call("jogar", tr("MENU_CONTINUAR") if tem_salvo else tr("MENU_COMECAR"))]
 			if tem_salvo:
 				r.append(acao.call("novo", tr("MENU_NOVO")))
+			if prog.quadro > 0:
+				r.insert(1, acao.call("parede", tr("MENU_PAREDE")))
 			r.append(acao.call("opcoes", tr("MENU_OPCOES")))
 			r.append(acao.call("creditos", tr("MENU_CREDITOS")))
 			if not OS.has_feature("web"):
@@ -104,6 +107,7 @@ func _escolheu(id: String) -> void:
 		"jogar": seguir.emit()
 		"apagar": zerar.emit()
 		"creditos": creditos.emit()
+		"parede": parede.emit()
 		"sair": get_tree().quit()
 		"voltar": _abrir_pagina("inicio")
 		_: _abrir_pagina(id)

@@ -23,6 +23,7 @@ Jogo incremental em Godot 4.8. Por enquanto, quadros 1 a 8. Regras de trabalho e
 - Opções: `scripts/telas/opcoes.gd`, gravadas em `opcoes.cfg`, fora do progresso.
 - Pausa: Esc ou perder o foco. A run congela, a música segue abafada e a volta conta até fechar um compasso, para a maré e o golpe forte não saírem do lugar.
 - Fundos das telas: `python3 arte-fonte/interface.py` (sala, mesa, envelope, luminária).
+- Parede da casa: `scripts/telas/parede_casa.gd`, no menu a partir do segundo quadro. Mostra quantas pistas faltam em cada quadro pronto; parar o cursor sobre uma delas a encontra. A limpeza final de um quadro paga as pistas que faltavam, mas não as marca como achadas (nas partidas simuladas, marca). Com as 30, aparece `arte/desenho_clara.png`.
 - Final: `scripts/telas/final.gd`, uma carta (`dados/final.json`) e os créditos (`dados/creditos.json`). O quadro é a última tela de O Ateliê, `arte/atelie3_verdadeira.png`.
 - Vídeo das telas: `<godot> --path . --write-movie saida/telas.avi --fixed-fps 30 -s res://testes/teste_telas.gd -- --devagar --so=abertura` (menu, abertura, pausa, carta, fim ou final).
 - Demãos: `demaos`, em `dados/quadros.json`, é quantas camadas de azul há por bloco; a última é a pintura nítida e as de cima são cal lisa, desenhada em `parede.gdshader`. O respingo cresce e o pixel por camada cai na mesma proporção, então a duração não muda.

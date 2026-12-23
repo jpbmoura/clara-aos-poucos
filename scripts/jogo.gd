@@ -597,7 +597,7 @@ func _process(dt: float) -> void:
 	elif fase == RUN:
 		_pos = (_pos + Controle.passo(dt)).clamp(Vector2.ZERO, parede.size)
 	elif atelie.tela != Atelie.NADA:
-		_direcional.cursor_livre = atelie.tela == Atelie.LOJA
+		_direcional.cursor_livre = atelie.cursor_livre()
 		if _direcional.cursor_livre:
 			_alavancas_na_bancada(dt)
 		var passo_dir := _direcional.repetir(dt)
@@ -896,6 +896,7 @@ func _apertar() -> void:
 func _procurar_pistas() -> void:
 	var f := prog.ficha()
 	var lista: Array = prog.atual().pistas
+	var na_run := simula or fase != FECHANDO   # a limpeza final paga, mas deixa a pista para procurar na parede da casa
 	for i in lista.size():
 		if i in f.pistas:
 			continue
@@ -906,11 +907,13 @@ func _procurar_pistas() -> void:
 				if parede.estado[(y * Parede.LARG + x) * 4 + 1] > 1.5:
 					vistos += 1
 		if vistos >= a[2] * a[3] * 0.75:
+			var bonus := BONUS_PISTA * _rende()
+			ganho += bonus
+			if not na_run:
+				continue
 			f.pistas.append(i)
 			_pistas_novas.append(i)
 			licoes.dizer("pista")
-			var bonus := BONUS_PISTA * _rende()
-			ganho += bonus
 			_avisar("%s  +%d" % [lista[i].nome, roundi(bonus)], Color("4fcdbf"))
 			musica.pista()
 			var c := Vector2(a[0] + a[2] * 0.5, a[1] + a[3] * 0.5) * LADO
