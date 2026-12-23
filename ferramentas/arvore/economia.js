@@ -30,7 +30,7 @@ function ecoVisivel(e, u) {                    // o pote já apareceu na bancada
   return !u.pai || (e.niveis[u.pai] || 0) > 0;
 }
 function ecoAberto(e, u) {                     // e já pode ser comprado?
-  if (!ecoVisivel(e, u) || u.id === 'fita') return false;
+  if (!ecoVisivel(e, u)) return false;
   return !u.trava || (e.niveis[u.pai] || 0) >= POR_ID[u.pai].max;
 }
 function ecoPode(e, u) {

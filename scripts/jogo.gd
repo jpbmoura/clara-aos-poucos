@@ -16,6 +16,7 @@ var fase := MENU
 var prog := Progresso.new()
 var parede: Parede
 var manchas: Manchas
+var pano: Pano
 var mare: Mare
 var vizinha: TextureRect        ## a tela pronta, enquanto a cena desliza para a próxima
 var _batida0 := 0.0            ## batida em que a run começou, no início de um compasso
@@ -106,6 +107,8 @@ func _ready() -> void:
 				prog.niveis[par.get_slice(":", 0)] = par.get_slice(":", 1).to_int()
 		if a == "--forte":            # começa com a árvore avançada, para conferir o fim do quadro
 			prog.niveis.merge(prog.atalho.niveis, true)
+		if a == "--no":               # o nó desta tela já acordado
+			prog.ficha().no = true
 		if a == "--tela2":
 			prog.quadro = 3
 		if a == "--limpo":            # começa com quase tudo limpo, para chegar logo ao nó
@@ -127,6 +130,10 @@ func _ready() -> void:
 	manchas.parede = parede
 	manchas.regras = prog.ondas
 	mundo.add_child(manchas)
+	pano = Pano.new()
+	pano.campo = manchas
+	manchas.pano = pano
+	mundo.add_child(pano)
 	ferramentas = Ferramentas.new()
 	ferramentas.manchas = manchas
 	ferramentas.prog = prog
@@ -299,18 +306,19 @@ func _atalho(qual: Key) -> void:
 			Opcoes.ajuste = clampf(Opcoes.ajuste + (0.01 if qual == KEY_RIGHT else -0.01), -0.25, 0.25)
 			_guardar_opcoes()
 			_avisar(tr("AVISO_AJUSTE") % roundi(musica.ajuste * 1000.0))
-		KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9:  # só no editor: vai direto ao quadro 3 a 9, sem tocar no progresso salvo
+		KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KEY_0:  # só no editor: vai direto ao quadro 3 a 10, sem tocar no progresso salvo
 			if OS.is_debug_build() and atelie.tela == Atelie.INICIO:
 				prog.grava = false
 				atelie.bancada.esquecer()
 				if qual == KEY_3:
 					prog.ir_para_praia()
 				else:
-					prog.ir_para(qual - KEY_0, prog.atalhos[str(qual - KEY_0)])
+					var n := 10 if qual == KEY_0 else qual - KEY_0
+					prog.ir_para(n, prog.atalhos[str(n)])
 				_por_quadro()
 				musica.modo = Musica.LOJA
 				atelie.abrir(Atelie.CARTA)
-		KEY_0:                    # só no editor: o final
+		KEY_C:                    # só no editor: o final, com a carta
 			if OS.is_debug_build() and atelie.tela == Atelie.INICIO:
 				atelie.abrir(Atelie.FINAL)
 
@@ -468,6 +476,7 @@ func _por_quadro() -> void:
 	parede.abrir(prog.atual(), prog.ficha().camadas)
 	parede.retratar()
 	mare.preparar({})
+	pano.recolher()
 	_aberto = 0.0
 	pincel.visible = false
 	manchas.visible = false
@@ -536,7 +545,10 @@ func _nova_run() -> void:
 	manchas.manso = prog.efeito("colo")
 	manchas.alvo = _pos
 	manchas.comecar()
+	pano.preparar(prog.atual().get("pano", false))
 	licoes.comecar()
+	if pano.ativo:
+		licoes.dizer("pano")
 	ferramentas.meia = _meia * LADO
 	ferramentas.comecar(_pos)
 	manchas.visible = true
@@ -600,6 +612,7 @@ func _process(dt: float) -> void:
 	if fase == RUN:
 		_correr_mare(dt)
 	manchas.batida = musica.tempo / musica.batida - _batida0
+	pano.passo(dt)
 	manchas.passo(dt)
 	if fase == RUN and manchas.chefe and not manchas.chefe.molhada and not manchas.chefe.fechada:
 		_t_luta += dt
@@ -693,6 +706,7 @@ func _bater(passo: int, cel: Vector2) -> void:
 		manchas.soltar_anel(_pos, _forca * prog.efeito("cheia"), 480.0 + 50.0 * prog.niveis.cheia)
 	if fase == RUN:
 		ferramentas.batida(posmod(passo, 4), dano, manchas.no_limpo(_pos))
+		pano.compasso(posmod(passo, 4))
 		manchas.compasso(posmod(passo, 4))
 
 ## Golpeia com o quadrado e com as luzes. Devolve quantas manchas o quadrado acertou.
@@ -945,6 +959,7 @@ func _soltar_manchas() -> void:
 	manchas.visible = false
 	ferramentas.parar()
 	mare.recolher()
+	pano.cair()
 	musica.mar(0.0)
 	pincel.visible = false
 	_painel.visible = false
@@ -1016,6 +1031,10 @@ func _concluir() -> void:
 	fase = VENCEU
 	_painel.visible = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if prog.terminou():
+		atelie.final.continua = true
+		atelie.abrir(Atelie.FINAL)     # o último quadro não tem placa nem tinta: vem o silêncio, a carta e os créditos
+		return
 	atelie.abrir(Atelie.VITORIA)
 	atelie.idade = -1.6            # deixa a pintura sozinha na tela por um instante
 
@@ -1102,7 +1121,7 @@ func _robo(dt: float) -> void:
 				_t_sim += 10.0 if simula else 0.0
 				_seguir()
 			return
-		Atelie.FIM:
+		Atelie.FIM, Atelie.FINAL:
 			if simula or atelie.idade > 3.0:
 				get_tree().quit()
 			return
@@ -1118,7 +1137,7 @@ func _robo(dt: float) -> void:
 			fuga += (_pos - m.p) / maxf(d, 1.0) * (m.meia + 60.0 - d) * 3.0
 		if not m.ocupa or m.molhada or m.abrigo:
 			continue
-		var n := d - (220.0 if m.encalhe > 0.5 else 0.0) - (260.0 if m.tipo == "gota" else 0.0) - (160.0 if m.tipo == "mestre" else 0.0) - (450.0 if m.firme else 0.0)
+		var n := d - (220.0 if m.encalhe > 0.5 else 0.0) - (260.0 if m.tipo == "gota" else 0.0) - (160.0 if m.tipo == "mestre" else 0.0) - (450.0 if m.firme else 0.0) + (500.0 if pano.esconde(m.p) else 0.0)
 		if n < nota:
 			nota = n
 			bom = m

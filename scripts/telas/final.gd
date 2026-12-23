@@ -1,13 +1,14 @@
 class_name Final
 extends Tela
 ## O fim da história: O Ateliê fica sozinho na tela, em silêncio, chega uma única carta de Helena e entram os créditos.
-## Só abre pela tecla 9 no menu, no editor, até o quadro 10 existir no jogo. A carta está em dados/final.json.
+## Abre quando o último nó cai e, depois disso, pelo menu. A carta está em dados/final.json.
 
 enum { QUADRO, CARTA, NOME }
 
 const T_SILENCIO := 4.0        ## segundos só com o quadro, a única hora em que a música para
 const T_NOME := 6.5
 
+var continua := false          ## vem direto da run: a pintura já está na tela, no mesmo lugar, e não pode piscar
 var automatico := false        ## testes e vídeos: a carta se guarda sozinha
 var papel := Papel.new()
 var parte := QUADRO
@@ -27,6 +28,10 @@ func abrir() -> void:
 	papel.visible = false
 	_ir(QUADRO)
 	musica.modo = Musica.SILENCIO
+
+func fechar() -> void:
+	super()
+	continua = false
 
 func _ir(p: int) -> void:
 	parte = p
@@ -66,7 +71,7 @@ func clicar(_p: Vector2) -> void:
 
 func _draw() -> void:
 	draw_rect(Rect2(0, 0, 1920, 1080), FUNDO)
-	var l := trecho(0.0, 1.0)
+	var l := 1.0 if continua else trecho(0.0, 1.0)
 	if parte == CARTA:
 		l = lerpf(1.0, 0.4, smoothstep(0.0, 1.2, _t))
 	elif parte == NOME:

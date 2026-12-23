@@ -25,6 +25,7 @@ Cada tela é uma entrada em `dados/quadros.json`; um quadro com três telas são
    | `dureza`, `adere`, `valor`, `alcance` | vida das manchas, resistência da sujeira, preço do pixel, alcance do respingo |
    | `ritmo_ref` | andamento em que os números foram ajustados: 80 para tela nova |
    | `mare` | só se houver maré |
+   | `pano` | `true` nas telas com o pano que esconde manchas |
 
 3. **Inserir no meio é seguro.** O save guarda cada tela pelo id. `scripts/progresso.gd` só precisa mudar se um campo salvo mudar; nesse caso suba `VERSAO`, escreva a conversão e um caso em `testes/teste_save.gd`.
 4. **Ritmo.** Ajuste com a skill `balancear-arvore`. Do quadro 4 em diante a sujeira precisa resistir muito mais, senão a tela acaba em uma ou duas runs.
