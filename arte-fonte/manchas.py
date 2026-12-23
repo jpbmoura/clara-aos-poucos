@@ -18,8 +18,10 @@ T=dict(comum=(5.6,3,AZUL),borrao=(9.8,2,AZUL),farpa=(6.4,16,("#24304a","#7f9fc8"
  fila=(6.2,4,("#2b2a2e","#8d8672","#d9d1b4","#fffbe8")),
  roda=(7.4,5,("#3a1526","#a3466c","#e88fa8","#ffe0e8")),
  trem=(7.4,3,("#3a2010","#9a5a2c","#d9a066","#ffe2b8")),
- no_1=(23,1,NOITE),no_2=(23,1,NOITE),no_3=(23,1,NOITE),no_4=(17.4,2,NOITE),no_5=(21.5,3,NOITE),no_6=(20.6,1,NOITE),no_7=(21.5,3,NOITE),no_8=(21,1,NOITE))
-VEIO=dict(no_1="#e3ad3c",no_2="#e6dcc4",no_3="#3fc4b8",no_4="#e2958f",no_5="#8fc46a",no_6="#dba45a",no_7="#d0608a",no_8="#b4bcd4",trem="#3a2010",roda="#ffe0e8",mestre="#c4a4ff",borrao="#4a7cc0")      # nos nós, a cor da tinta do quadro
+ no_1=(23,1,NOITE),no_2=(23,1,NOITE),no_3=(23,1,NOITE),no_4=(17.4,2,NOITE),no_5=(21.5,3,NOITE),no_6=(20.6,1,NOITE),no_7=(21.5,3,NOITE),no_8=(21,1,NOITE),
+ abrigo=(9.8,1,("#3a1a1e","#a85a4c","#eda07c","#ffe6d2")),no_9=(21,2,NOITE),no_10=(22,1,NOITE))
+VEIO=dict(no_1="#e3ad3c",no_2="#e6dcc4",no_3="#3fc4b8",no_4="#e2958f",no_5="#8fc46a",no_6="#dba45a",no_7="#d0608a",no_8="#b4bcd4",no_9="#e58f3f",no_10="#fff6e0",trem="#3a2010",abrigo="#f6c6a4",roda="#ffe0e8",mestre="#c4a4ff",borrao="#4a7cc0")      # nos nós, a cor da tinta do quadro
+PALETA=("#e3ad3c","#e6dcc4","#3aa99f","#d68a86","#6d9a4e","#b9803a","#94365a","#8791a8","#e58f3f")      # as tintas dos nove quadros anteriores, no nó de O Ateliê
 PENDE=('balanco','no_5'); GIRA=dict(roda=3,no_7=3)      # variantes: girando para um lado, parada, para o outro; na roda, mais duas para quem perdeu o par
 def corpo(tipo,r,var,fase,yy,xx):
     """devolve máscara, distância ao centro (1 na borda) e o rascunho usado para os veios"""
@@ -46,6 +48,12 @@ def corpo(tipo,r,var,fase,yy,xx):
         if var==1: d=np.hypot(xx,yy)/(r*.86*(1+.05*math.sin(t)))
         if var==2: q=np.hypot(xx,yy)/r; k=1.36+.05*math.sin(t); d=np.where(q<.80,q/.80,1+np.maximum(abs(q-k)-.19,-.15))
         if var==3: d=np.hypot(xx*(.80+.1*math.sin(t)),yy*(1.35-.1*math.sin(t)))/(r*w)
+    if tipo=='abrigo':                                                           # manta enrolada, que respira, com a franja embaixo
+        ar=1+.03*math.sin(t); d=np.hypot(xx*.94/ar,yy*1.16*ar)/r; b=(np.abs(xx)<r*.74)&(yy>r*.4)&(yy<r*1.02-np.abs(xx)*.22)&(np.round(xx-.5)%4<2); d=np.where(b&(d>1),.92,d)
+    if tipo=='no_10': d=np.hypot(xx,yy*1.06)/(r*(1+.05*np.sin(3*a+f[0]+.35*math.sin(t))+.035*np.sin(5*a+f[1]+.5*math.cos(t))))
+    if tipo=='no_9':                                                             # encolhido, ou aberto em pétalas
+        if var==0: d=np.hypot(xx,yy)/(r*.80*(1+.05*np.sin(3*a+f[0]+.3*math.sin(t))))
+        else: d=np.hypot(xx,yy)/(r*(1.0+.13*np.cos(5*(a-math.pi/2+.12*math.sin(t)))))
     if tipo in GIRA and var<GIRA[tipo]:                                          # redemoinho: braços curvos para trás do giro; parada, retos
         n=5 if tipo=='roda' else 7; am=.21 if tipo=='roda' else .13; gira=(1-var)*t/n          # as quatro fases fecham um braço de volta
         d=np.hypot(xx,yy)/(r*(1+am*np.cos(n*(a-gira-(var-1)*1.25*np.hypot(xx,yy)/r)+(.4*math.sin(t) if var==1 else 0))))
@@ -57,13 +65,13 @@ def corpo(tipo,r,var,fase,yy,xx):
     if tipo=='roda' and var>2: d=np.where((xx<0)==(var==3),np.hypot(xx,yy)/r,np.hypot(xx,yy)/r*1.55+.12*np.sin(yy*1.7+f[3]))      # sem par: metade comida
     m=d<=1
     if tipo=='fila' and var==2: m=(q<=.80)|(abs(q-k)<=.19); d=np.where(q<=.80,d,.9)
-    n=dict(no_1=3,no_2=6,no_3=3,no_4=3,no_5=4,no_6=5,balanco=2,fila=(0,1,0,3)[min(var,3)],roda=0 if var<3 else 2,no_7=0,no_8=5,trem=0).get(tipo,max(1,int(r//5)))
+    n=dict(no_1=3,no_2=6,no_3=3,no_4=3,no_5=4,no_6=5,balanco=2,fila=(0,1,0,3)[min(var,3)],roda=0 if var<3 else 2,no_7=0,no_8=5,trem=0,abrigo=0,no_9=3,no_10=4).get(tipo,max(1,int(r//5)))
     for i in range(n):                                                           # escorridos
         px=(-.72+1.44*(i+.5)/n)*r*.95+rs.uniform(-1,1) if n>2 else (0 if tipo=='fila' else rs.uniform(-.6,.6)*r)
         if tipo=='no_4' and -lado*px>r*.3: continue
-        L=r*rs.uniform(*((1.15,1.5) if tipo=='no_2' else (.95,1.3)))+max(1,r*.07)*math.sin(t+i*1.7); lw=.8+r/17
+        L=r*rs.uniform(*((1.15,1.5) if tipo=='no_2' else (.80,1.0) if tipo=='no_9' and var==0 else (.95,1.3)))+max(1,r*.07)*math.sin(t+i*1.7); lw=.8+r/17
         e=((abs(xx-px)<lw)&(yy>0)&(yy<L))|(np.hypot(xx-px,yy-L)<lw+.75); d=np.where(e&~m,.9,d); m|=e
-    for i in range(0 if tipo=='trem' or tipo in('fila','roda') and var<3 else max(2,int(r//5))):                                            # respingos soltos
+    for i in range(0 if tipo in('trem','abrigo') or tipo=='no_9' and var==0 or tipo in('fila','roda') and var<3 else max(2,int(r//5))):                                            # respingos soltos
         b=rs.uniform(0,6.28); q=r*(rs.uniform(1.3,1.45)+.06*math.sin(t+i*2)); s=rs.uniform(.75,1.05+r/18)
         if tipo=='no_4' and -lado*math.cos(b)>.3: continue
         e=np.hypot(xx-q*math.cos(b),yy-q*math.sin(b))<s; d=np.where(e&~m,.9,d); m|=e
@@ -79,11 +87,23 @@ def veios(tipo,r,xx,yy,d,fase,var=0):
     if tipo=='no_8': return (d<.9)&(np.maximum(abs(xx)/(r*.52),abs(yy)/(r*.60))<=1)&((np.maximum(abs(xx)/(r*.52),abs(yy)/(r*.60))>.86)|(abs(xx)<.9)|(abs(yy+r*.12)<.9))      # uma janela
     if tipo=='no_7': h=np.hypot(xx,yy); return (np.cos(3*(np.arctan2(yy,xx)-(var-1)*1.9*h/r)+t*.35)>.86)&(h>r*.2)&(d<.84)      # três voltas de vestido
     if tipo=='roda' and var<3: h=np.hypot(xx,yy); return (abs(h-r*.5)<.6)&(np.sin(np.arctan2(yy,xx)*2-(1-var)*t)>-.3)
+    if tipo=='abrigo': h=np.hypot(xx,yy); return (d<.86)&(np.abs(((h/r*2.3-np.arctan2(yy,xx)/(2*math.pi)+.1*math.sin(t))%1)-.5)<.13)      # volta da manta
+    if tipo=='no_9':
+        h=np.hypot(xx,yy); w=np.arctan2(yy,xx)
+        if var==0: return (d<.88)&(np.abs(((h/r*3.1-w/(2*math.pi)+.1*math.sin(t))%1)-.5)<.11)                                           # enrolado em si mesmo
+        return (abs(h-r*.30)<.8)|(h<r*.13)|((np.cos(5*(w-math.pi/2+.12*math.sin(t)))>.95)&(h>r*.42)&(d<.84))                                       # aberto: a luz no meio e um veio por pétala
+    if tipo=='no_10': return borroes(r,xx,yy,t)>=0
     if tipo=='no_6': return ((abs(np.hypot(xx,yy)%6.4-3.2)<.75)&(d<.82))&(np.sin(np.arctan2(yy,xx)*6+t*.5)>-.6)                      # roda de giz
     if tipo in VEIO and tipo not in('roda','trem'): return (np.sin((xx*.55+yy*1.1)*9/r+1)>.92)&(d<.78)
     return np.zeros_like(d,bool)
+def borroes(r,xx,yy,t):
+    """as tintas dos nove quadros, em roda, como numa paleta; devolve qual delas está em cada pixel"""
+    q=np.full(xx.shape,-1)
+    for i in range(9):
+        b=-math.pi/2+i*2*math.pi/9; ex=np.hypot(xx-r*.60*math.cos(b),yy-r*.60*math.sin(b)); q[ex<2.5+.35*math.sin(t+i*2.1)]=i
+    return q
 def folha(tipo):
-    r,nv,c=T[tipo]; K=[FORA,BRANCO]+[h(x) for x in c]+[h(VEIO.get(tipo,c[2]))]; lado=int(math.ceil(r*(3.5 if r>4 and tipo not in('gota',) else 2.9)/2)*2)+4
+    r,nv,c=T[tipo]; K=[FORA,BRANCO]+[h(x) for x in c]+[h(VEIO.get(tipo,c[2]))]+[h(k) for k in PALETA if tipo=='no_10']; lado=int(math.ceil(r*(3.5 if r>4 and tipo not in('gota',) else 2.9)/2)*2)+4
     F=np.zeros((lado*(VIDA+2),lado*nv*FASES),np.uint8); y,x=np.mgrid[0:lado,0:lado]; yy,xx=y-lado/2+.5,x-lado/2+.5
     if tipo not in('farpa','pingo'): yy=yy+r*.12
     for v in range(nv):
@@ -96,13 +116,13 @@ def folha(tipo):
                 if k<VIDA:
                     vida=1-k/VIDA; furo=(np.hypot(xx-r*.1,yy-r*.14)/r)+BAY[y%4,x%4]*.16<.92*math.sqrt(1-vida)+.02
                     q[fora]=1; q[m]=4; q[m&(d<.62)&(yy<r*.1)&(xx<r*.25)&(BAY[y%4,x%4]>.0)]=5 if r>5 else 4
-                    q[ve&m]=7; q[furo&m]=3; q[(g<1)&(d<.86)]=5; q[(g<.5)&(d<.86)]=6; q[m&~dentro]=6
+                    q[ve&m]=7; q=np.where(ve&m,8+borroes(r,xx,yy,fase/FASES*2*math.pi),q).astype(np.uint8) if tipo=='no_10' else q; tinta=q.copy(); q[furo&m]=3; q[(g<1)&(d<.86)]=5; q[(g<.5)&(d<.86)]=6; q[m&~dentro]=6; q=np.where((tinta>=8)&~furo,tinta,q).astype(np.uint8)
                     if k==VIDA-1: q[(g<1)&(d<.86)]=4
                 elif k==VIDA: q[m]=2
                 else: q[m&~dentro]=6
                 F[k*lado:(k+1)*lado,(v*FASES+fase)*lado:(v*FASES+fase+1)*lado]=q
     pal=np.array([(0,0,0,0)]+[(*k,255) for k in K],np.uint8); Image.fromarray(pal[F]).save(OUT/f'{tipo}.png')
-    nomes=['transparente','fora','clarão','vazio','corpo','brilho','borda','veio']; lin=[f'vida {5-i} de 5' for i in range(5)]+['clarão','contorno']; faixa=np.arange(F.shape[0])[:,None]//lado
+    nomes=['transparente','fora','clarão','vazio','corpo','brilho','borda','veio']+[f'tinta {i+1}' for i in range(9) if tipo=='no_10']; lin=[f'vida {5-i} de 5' for i in range(5)]+['clarão','contorno']; faixa=np.arange(F.shape[0])[:,None]//lado
     ase.grava(OUT/f'{tipo}.aseprite',F.shape[1],F.shape[0],list(zip(nomes,[(0,0,0)]+K)),[(lin[k],1,np.where(faixa==k,F,0),0) for k in range(7)])
     return lado
 if __name__=='__main__':
