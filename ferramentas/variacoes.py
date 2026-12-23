@@ -63,6 +63,7 @@ def camadas(q, amostras):
         i = int(((t+(.0 if not fim else .1))*B+rng.normal(0, hum))*SR); x = x if x.ndim == 2 else np.stack([x, x], 1)
         np.add.at(P[p], (np.arange(len(x))+i) % N, x*g*np.array([1-max(0, pan), 1+min(0, pan)]))
     ac_em = lambda t: next(h for h in reversed(har) if h[0] <= t % tot+1e-9)
+    dedo = q.get('dedo', 'guitar')                    # quem dedilha o acompanhamento
     har_em = lambda t: ac_em(t)[5]
     bal = lambda t: t+(.12 if e == 'balanco' and abs(t % 1-.5) < 1e-6 else 0)       # colcheia arrastada, vaivém do balanço
     ms = [m for _, m, _ in mel]; alto, baixo = max(ms), min(ms); suave = {'colo':-.07,'vazio':-.12,'fim':-.12,'ninar':-.06,'coral':-.03}.get(e, 0)
@@ -73,17 +74,22 @@ def camadas(q, amostras):
         poe('lead', som(inst, mm, dur+(0 if inst == 'cello' else .25), v+(.12 if inst == 'guitar' else 0)), tt, 1.25)
         if inst == 'harmonium': poe('lead', som('guitar', m, dur+.25, v+.1), tt, .8, -.1)       # a sanfona soa uma oitava abaixo; o violão dá o ataque
         if inst != 'piano' and t >= meio: poe('lead', som('piano', m, dur+.25, v-.08), tt, .8, -.1)
-        if (inst == 'piano' and t >= meio and e in ('passo','coral','colo','fim')) or q.get('dobra'): poe('lead', som('cello', m-12, dur, v), t, .5 if e != 'colo' else .35, .25)
+        if (inst == 'piano' and t >= meio and e in ('passo','coral','colo','fim') and q.get('dobra', 1)) or q.get('dobra'): poe('lead', som('cello', m-12, dur, v), t, .5 if e != 'colo' else .35, .25)
         # O violino é a presença de Clara. voz=1: canta junto, abaixo da melodia. voz=2: só chega depois, como eco.
         if q['voz'] == 1 and d >= 1 and (not fim or t >= meio):
             cl = ac_em(t)[5]; poe('voz', som('violin', next(x for x in range(m-3, m-13, -1) if x % 12 in cl), d*B*1.02, .5), t, .75, .3, .015)
         if q['voz'] == 2 and d >= 1:
             te = t+(2 if C == 4 else 3)
             if m % 12 in ac_em(te)[5]: poe('voz', som('violin', m, min(d, 2)*B, .42), te, .65, .4, .015)
+    for t, m, d in T.ler(dict(nome=q['nome'], comp=C, mel=q['resp']))[0] if 'resp' in q else []:   # o piano responde nos silêncios da melodia
+        poe('lead', som('piano', m+q['tr'], d*B+.3, .4), t, .8, .2)
+    if 'oitava' in q:                                 # na segunda metade a melodia ganha a oitava de cima
+        for t, m, d in mel:
+            if t >= meio: poe('lead', som('piano', m+12, d*B+.2, .42), t+.01, q['oitava'], .1)
     ant = None
     for t, d, b, r, vz, _ in har:
         cands = [min((m for m in range(48, 67) if m % 12 == c), key=lambda m: abs(m-57)+(0 if ant is None else .6*min(abs(m-a) for a in ant))) for c in vz]
-        ns = ant = sorted(cands); bm = 36+b % 12; bm = bm if bm >= 38 else bm+12; seq = [bm+12 if bm+12 < ns[0] else ns[0]]+ns+ns[-2:0:-1]; pn = lambda s, m, du, v, g, pan=0.: poe('acomp', som('piano', m, du*B, v), t+s, g, pan); vi = lambda s, m, du, v, g: poe('acomp', som('guitar', m, du*B, v), bal(t+s), g, -.15)
+        ns = ant = sorted(cands); bm = 36+b % 12; bm = bm if bm >= 38 else bm+12; seq = [bm+12 if bm+12 < ns[0] else ns[0]]+ns+ns[-2:0:-1]; pn = lambda s, m, du, v, g, pan=0.: poe('acomp', som('piano', m, du*B, v), t+s, g, pan); vi = lambda s, m, du, v, g: poe('acomp', som(dedo, m, du*B, v*(.8 if dedo == 'piano' else 1)), bal(t+s), g, -.15)
         dentro = lambda xs: [x for x in xs if (x[0] if isinstance(x, tuple) else x) < d]
         if e == 'maxixe':
             pn(0, bm, d, .44, .8)
@@ -117,6 +123,9 @@ def camadas(q, amostras):
             for s in dentro((0,.75,2,2.75)): pn(s, bm, .7, .5 if s % 1 == 0 else .42, .85)
             for s in dentro((.5,1,1.5,2.5,3,3.5)):
                 for k, m in enumerate(ns): vi(s+k*.01, m, .35, .48 if s in (1,3) else .38, .45)
+        elif e == 'onda':                                        # arpejo que sobe e desce como água, crescendo até o meio do compasso
+            pn(0, bm, d, .46, .85); esc = sorted({bm+12, *ns, *[x+12 for x in ns]}); vai = esc+esc[-2:0:-1]; n = int(d*4)
+            for i in range(1, n): pn(i*.25, vai[(i-1) % len(vai)], .6, .24+.13*np.sin(np.pi*i/n)+(.04 if i % 4 == 0 else 0), .62, -.15+.3*(vai[(i-1) % len(vai)]-bm)/40)
         elif e == 'valsa':
             pn(0, bm, d, .48, .9)
             for s in dentro((1, 2)) if d == 3 else dentro((.5, 1)):
@@ -135,7 +144,7 @@ def camadas(q, amostras):
         else:                                                    # o acompanhamento aprovado: baixo no piano, violão dedilhado
             pn(0, bm, d+.3, .46, .9)
             for i in range(1, int(d*2)): vi(i*.5, seq[(i-1) % len(seq)], d-i*.5+.3, .32+.05*(i % 2 == 0), .55)
-        cor = {'coral':.42,'vazio':0,'passo':0 if t < meio else .24,'colo':.22}.get(e, .3 if t >= meio else 0)
+        cor = q['cor'] if 'cor' in q and t >= meio else 0 if 'cor' in q else {'coral':.42,'vazio':0,'passo':0 if t < meio else .24,'colo':.22}.get(e, .3 if t >= meio else 0)
         if cor:
             for i, m in enumerate([bm+12]+ns): poe('cordas', som('cello' if m < 60 else 'violin', m+(12 if i == len(ns) else 0), d*B+.1, .4), t, cor, (-.3,.3)[i % 2], .02)
         if fim: continue
