@@ -235,6 +235,12 @@ func _escolher() -> void:
 func _txt(s: String, x: float, y: float, tam: int, cor := CREME, larg := -1.0, al := HORIZONTAL_ALIGNMENT_LEFT) -> void:
 	draw_string(_fonte, Vector2(x, y), s, al, larg, tam, cor)
 
+## A letra diminui, até um limite, para a frase caber na linha.
+func _letra_que_cabe(s: String, tam: int, larg: float) -> int:
+	while tam > 20 and _fonte.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x > larg:
+		tam -= 2
+	return tam
+
 func _paragrafo(s: String, x: float, y: float, larg: float, tam: int, cor := CREME, al := HORIZONTAL_ALIGNMENT_LEFT) -> void:
 	draw_multiline_string(_fonte, Vector2(x, y), s, al, larg, tam, -1, cor)
 
@@ -270,7 +276,7 @@ func _loja() -> void:
 		draw_circle(Vector2(846, 42), 17, cor)
 		_txt((tr("MOEDA_TINTA_1") if prog.tinta == 1 else tr("MOEDA_TINTA_N")) % prog.tinta, 880, 62, 54, cor.lightened(0.15))
 	# direita, no alto: o quadro como está agora
-	_txt("%s, %s" % [q.nome, q.ano], XF, 56, 48)
+	_txt(tr("NOME_ANO") % [q.nome, q.ano], XF, 56, 48)
 	if q.tela[1] > 1:
 		_txt(tr("BANCADA_TELA") % [q.tela[0], q.tela[1]], XF, 54, 30, Bancada.AREIA, LF, HORIZONTAL_ALIGNMENT_RIGHT)
 	var r := Rect2(XF, 74, LF, 310.5)
@@ -283,7 +289,8 @@ func _loja() -> void:
 	var dif := floori(f.limpo * 100.0) - floori(fracao_antes * 100.0)
 	_txt(tr("BANCADA_LIMPO") % floori(f.limpo * 100.0) + ("  (+%d)" % dif if dif > 0 else ""), XF, 446, 30)
 	_txt(tr("BANCADA_RUN") % [f.runs, f.onda] if f.runs > 0 else "", XF, 446, 30, Bancada.AREIA, LF, HORIZONTAL_ALIGNMENT_RIGHT)
-	_txt(resumo if not f.no else tr("BANCADA_NO"), XF, 482, 28, OURO if not f.no else Bancada.ANIL, LF)
+	var frase := resumo if not f.no else tr("BANCADA_NO")
+	_txt(frase, XF, 482, _letra_que_cabe(frase, 28, LF), OURO if not f.no else Bancada.ANIL, LF)
 	for i in q.pistas.size():
 		var achou: bool = i in f.pistas
 		draw_rect(Rect2(XF, 502 + i * 30, 18, 18), AGUA if achou else Bancada.TABUA)
@@ -317,7 +324,7 @@ func _ficha() -> void:
 		ramo = tr("POTE_TINTA_DE") % [prog.cor_tinta(u).nome, prog.cor_tinta(u).quadro]
 	_txt(u.nome, XF, 654, 48, cor)
 	_txt(ramo, XF, 686, 26, Bancada.AREIA)
-	_paragrafo(u.texto, XF, 722, LF, 30)
+	_paragrafo(u.texto, XF, 722, LF, 28 if Idioma.atual == "zh" else 30)      # a linha chinesa é mais alta
 	for i in int(u.max):
 		draw_rect(Rect2(XF + i * 20, 772 + 0, 15, 15), cor if i < n else Bancada.TABUA)
 	_txt(prog.descreve(u.id, maxi(1, n)) if u.max == 1 or prog.no_teto(u) else "%s > %s" % [prog.descreve(u.id, n), prog.descreve(u.id, n + 1)], XF, 822, 32, CREME)

@@ -30,6 +30,11 @@ func mostrar(lista: Array, espera := 0.0, primeiro := 0) -> void:
 	size = Vector2(840, itens.size() * passo)
 	queue_redraw()
 
+## Os mesmos itens com outros textos: o destaque e a animação continuam onde estavam.
+func trocar(lista: Array) -> void:
+	itens = lista
+	queue_redraw()
+
 func completar() -> void:
 	idade = maxf(idade, 2.0)
 

@@ -18,11 +18,11 @@ func abrir() -> void:
 	var d: Dictionary = (load("res://dados/creditos.json") as JSON).data
 	_linhas.append([tr("TITULO"), y, 120, CREME])
 	y += 190.0
-	for parte: Dictionary in d.partes:
+	for parte: Dictionary in Idioma.parte("creditos", d.partes):
 		_linhas.append([parte.titulo, y, 34, OURO])
 		y += 62.0
 		for l: String in parte.linhas:
-			for pedaco in _caber(l, 46):
+			for pedaco in Idioma.linhas(l, fonte, 46, 1300.0):
 				_linhas.append([pedaco, y, 46, CREME])
 				y += 58.0
 		y += 66.0
@@ -34,17 +34,6 @@ func abrir() -> void:
 	y += 420.0
 	_linhas.append([tr("CREDITOS_OBRIGADO"), y, 64, CREME])
 	_total = y
-
-func _caber(s: String, tam: int) -> Array:
-	var r := []
-	var l := ""
-	for p in s.split(" "):
-		if l != "" and fonte.get_string_size(l + " " + p, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x > 1300.0:
-			r.append(l)
-			l = p
-		else:
-			l = p if l == "" else l + " " + p
-	return r + [l]
 
 func passo(dt: float) -> void:
 	_segura = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_action_pressed("ui_accept")

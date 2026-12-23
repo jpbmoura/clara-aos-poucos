@@ -11,8 +11,8 @@ var _sala: Texture2D = load("res://arte/sala.png")
 func _ready() -> void:
 	_titulo.position = Vector2(540, 250)
 	add_child(_titulo)
-	lista.position = Vector2(548, 460)
-	lista.passo = 88.0
+	lista.position = Vector2(548, 430)
+	lista.passo = 82.0
 	add_child(lista)
 	lista.escolheu.connect(func(_id: String) -> void:
 		musica.confirmar()
@@ -26,10 +26,14 @@ func abrir() -> void:
 	super()
 	_titulo.texto = tr("BOAS_TITULO")
 	_titulo.revelar(0.7, 0.3)
-	lista.mostrar([
+	lista.mostrar(_itens(), 0.8)
+
+func _itens() -> Array:
+	return [
+		Ajustes.linha_idioma(self),
 		{ "id": "volume", "texto": tr("BOAS_VOLUME"), "tipo": "barra", "valor": Opcoes.musica },
 		{ "id": "suave", "texto": tr("OPCAO_SUAVE"), "tipo": "chave", "valor": int(Opcoes.suave), "nomes": [tr("OPCAO_NAO"), tr("OPCAO_SIM")] },
-		{ "id": "seguir", "texto": tr("BOAS_SEGUIR"), "tipo": "acao" }], 0.8)
+		{ "id": "seguir", "texto": tr("BOAS_SEGUIR"), "tipo": "acao" }]
 
 ## O volume daqui vale para a música e os efeitos; as opções separam os dois.
 func _mudou(id: String, v: int) -> void:
@@ -39,6 +43,9 @@ func _mudou(id: String, v: int) -> void:
 	else:
 		Ajustes.mudar(id, v)
 	opcao_mudou.emit()
+	if id == "idioma":
+		_titulo.texto = tr("BOAS_TITULO")
+		lista.trocar(_itens())
 	musica.passar()
 
 func adiantar() -> bool:

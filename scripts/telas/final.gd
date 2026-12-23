@@ -45,7 +45,7 @@ func passo(dt: float) -> void:
 				_ir(CARTA)
 				musica.modo = Musica.MENU      # a música volta com a carta, só no piano
 				var d: Dictionary = (load("res://dados/final.json") as JSON).data
-				papel.entrar(Rect2(400, 200, 1120, 680), tr("CARTA_TITULO"), d.carta, tr("ASSINATURA"), 0.2, 50)
+				papel.entrar(Rect2(400, 200, 1120, 680), tr("CARTA_TITULO"), Idioma.parte("final", d.carta), tr("ASSINATURA"), 0.2, 50)
 		CARTA:
 			if automatico and papel.pronto() and _t > papel.escrita.fim + 4.0:
 				adiantar()
