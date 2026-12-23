@@ -146,7 +146,7 @@
 			"dureza": 15.0,
 			"valor": 2.2,
 			"vida_no": 0,
-			"regra": "O mar entra neste quadro, uma vez por baixo e outra por cima. As setas avisam o lado: vá para o outro. Debaixo da água as manchas ficam protegidas, e o seu solvente vaza se o centro do quadrado entrar. Quando ela recua, as manchas ficam encalhadas e sofrem o dobro: é a hora de avançar.",
+			"regra": "O mar entra neste quadro, uma vez por baixo e outra por cima. As setas avisam o lado: vá para o outro. Debaixo da água as manchas ficam protegidas, e o seu solvente vaza se o centro do pincel entrar. Quando ela recua, as manchas ficam encalhadas e sofrem o dobro: é a hora de avançar.",
 			"carta": "",
 			"carta_metade": "",
 			"pistas": [
