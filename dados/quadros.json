@@ -59,7 +59,6 @@
 				1
 			],
 			"ritmo_ref": 104,
-			"antes": "",
 			"regra": "",
 			"manchas": [
 				"borrao",
@@ -120,7 +119,6 @@
 				1
 			],
 			"ritmo_ref": 96,
-			"antes": "",
 			"regra": "",
 			"manchas": [
 				"borrao",
@@ -145,7 +143,6 @@
 			"dureza": 15.0,
 			"valor": 2.2,
 			"vida_no": 0,
-			"antes": "“Esse berço eu conheço, dormi nele até não caber mais. Só que a plaquinha diz 1918, e eu sou de 1922. Fiz a conta duas vezes, nos dedos, para não passar vergonha com você. De quem é esse bebê?”",
 			"regra": "O mar entra neste quadro, uma vez por baixo e outra por cima. As setas avisam o lado: vá para o outro. Debaixo da água as manchas ficam protegidas, e o seu solvente vaza se o centro do quadrado entrar. Quando ela recua, as manchas ficam encalhadas e sofrem o dobro: é a hora de avançar.",
 			"carta": "",
 			"carta_metade": "",
@@ -203,7 +200,6 @@
 			"dureza": 21.0,
 			"valor": 2.2,
 			"vida_no": 850.0,
-			"antes": "",
 			"regra": "",
 			"carta": "Telefonei para a minha prima, que sabe tudo da família ou finge que sabe. Ela ouviu dizer que essa menina era uma vizinha. Pode até ser. Mas repare, ela está de mãos dadas com os dois. Ninguém segura filho de vizinho desse jeito.",
 			"carta_metade": "Passei o dia cantarolando uma coisa que nem sei de onde tirei. A vizinha perguntou se era da novela.",
@@ -262,7 +258,6 @@
 			"verdadeira": "res://arte/batizado1_verdadeira.png",
 			"falsa": "res://arte/batizado1_falsa.png",
 			"vida_no": 0,
-			"antes": "“Telefonei para a minha prima, que sabe tudo da família ou finge que sabe. Ela ouviu dizer que essa menina era uma vizinha. Pode até ser. Mas repare, ela está de mãos dadas com os dois. Ninguém segura filho de vizinho desse jeito.”",
 			"regra": "Neste quadro as manchas vêm aos pares, presas por um fio. Se só uma estoura, a outra a refaz: acerte as duas quase juntas, quando o fio encurta. O azul também está mais grosso, com uma demão de cal lisa por cima da pintura.",
 			"carta": "",
 			"carta_metade": "",
@@ -316,7 +311,6 @@
 				17,
 				32
 			],
-			"antes": "",
 			"regra": "",
 			"carta": "Desculpe a letra, estou com a mão tremendo. Sabe o papel colado atrás da tela? Embaixo dele está escrito, com a letra da minha mãe: Clara e Helena. Helena sou eu. Então a menina da fita se chama Clara, e eu tenho uma irmã. Setenta e três anos, e ninguém achou que era o caso de me contar.",
 			"carta_metade": "O bebê gorducho sou eu. Já vou avisando que não aceito comentário.",

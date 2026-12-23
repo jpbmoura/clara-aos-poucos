@@ -1,6 +1,6 @@
 #!/bin/sh
 # Confere o jogo antes de entregar. Uso: conferir.sh <godot> [rapido|completo|exportar] [--gravar]
-#   rapido    importa, passa o gdlint e roda os testes de save, de textos, de upgrades e de regras (alguns segundos)
+#   rapido    importa, passa o gdlint e roda os testes de save, de textos, de upgrades, de regras e das telas (alguns segundos)
 #   completo  o mesmo, mais quatro partidas inteiras simuladas (cerca de 20 s), comparadas com testes/referencia
 #   exportar  o completo, mais as versões de Windows, macOS e web em saida/
 #   --gravar  troca a referência pelas partidas de agora; use só quando a mudança de ritmo é a intenção
@@ -20,8 +20,8 @@ if command -v gdlint >/dev/null; then
   [ $r -ne 0 ] && grep Error "$T/gdlint"
   diz $r "gdlint não acha descuido no código"
 else echo "PULADO  gdlint não está instalado (pip install gdtoolkit)"; fi
-for t in save textos upgrades regras; do
-  sozinho "$G" --headless --path . -s "res://testes/teste_$t.gd" > "$T/$t" 2>&1; r=$?
+for t in save textos upgrades regras telas; do
+  sozinho "$G" --headless --fixed-fps 30 --path . -s "res://testes/teste_$t.gd" > "$T/$t" 2>&1; r=$?
   grep -E "FALHOU|SCRIPT ERROR|Parse Error" "$T/$t" && r=1
   diz $r "teste de $t"
 done

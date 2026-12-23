@@ -22,6 +22,6 @@ description: Confere o jogo antes de entregar, commitar ou publicar uma mudança
 
    `<godot> --path . --resolution 1920x1080 -- --demo --quadro=2 --forte --foto=<pasta>`
 
-   `--quadro` conta de 0 (3 é a segunda tela de A Praia). `--ver=2` abre o menu, 3 a carta, 4 a árvore, 5 a vitória, 6 o fim. `--limpo` começa perto do nó. `--demo` não grava o progresso. A pasta de `--foto` precisa existir.
+   `--quadro` conta de 0 (3 é a segunda tela de A Praia). `--ver=2` abre o menu, 3 a carta, 4 a árvore, 5 a vitória, 6 o fim, 7 o final. `--limpo` começa perto do nó. `--demo` não grava o progresso. A pasta de `--foto` precisa existir.
 
 Na entrega, diga o que foi conferido e o que não foi. Estes testes não cobrem som, sensação do controle nem desempenho em computador fraco.

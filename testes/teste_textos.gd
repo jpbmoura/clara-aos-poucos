@@ -20,7 +20,7 @@ func _init() -> void:
 				print("FALHOU %s em %s: vazio ou com espaços diferentes" % [l[0], idiomas[i]])
 				falhas += 1
 	var uso := RegEx.create_from_string("tr\\(\"([A-Z0-9_]+)\"\\)")
-	for pasta: String in ["res://scripts/", "res://scripts/manchas/"]:
+	for pasta: String in ["res://scripts/", "res://scripts/manchas/", "res://scripts/telas/"]:
 		for arq in DirAccess.get_files_at(pasta):
 			if not arq.ends_with(".gd"):
 				continue

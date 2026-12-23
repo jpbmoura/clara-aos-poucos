@@ -19,6 +19,7 @@ const ANIL := Color("cbb4ff")
 var prog: Progresso
 var sel := "forca"             ## pote descrito na ficha
 var margem_baixo := 0.0        ## espaço ocupado pelo bilhete de Helena
+var pelo_mouse := true         ## a ficha segue o mouse; as setas e o controle desligam até ele se mexer
 var tempo := 0.0
 var _z := 1.0
 var _v := Vector2.ZERO         ## onde fica a Força, na bancada
@@ -116,6 +117,39 @@ func apertar(p: Vector2) -> void:
 		sel = _apertado
 		tentar(_apertado)
 
+## Compra o pote da ficha; segurar compra em sequência.
+func apertar_escolhido() -> void:
+	_apertado = sel
+	_segura = 0.42
+	tentar(sel)
+
+## Leva a ficha ao pote mais próximo naquela direção.
+func andar(d: Vector2) -> void:
+	pelo_mouse = false
+	var de := prog.u(sel)
+	var nota := INF
+	for u in prog.upgrades:
+		var v := Vector2(u.x - de.x, u.y - de.y)
+		var frente := v.dot(d)
+		if frente <= 0.0 or prog.estado(u) == "":
+			continue
+		var n := frente + absf(v.cross(d)) * 2.5
+		if n < nota:
+			nota = n
+			sel = u.id
+	_seguir_escolhido()
+
+## Move a câmera só o bastante para o pote da ficha aparecer.
+func _seguir_escolhido() -> void:
+	var u := prog.u(sel)
+	var p := _alvo_v + Vector2(u.x, u.y) * CEL * _alvo_z
+	_alvo_v += p.clamp(Vector2(95, 95), size - Vector2(95, 125.0 + margem_baixo)) - p
+
+func aproximar(f: float) -> void:
+	pelo_mouse = false
+	var u := prog.u(sel)
+	zoom(f, _alvo_v + Vector2(u.x, u.y) * CEL * _alvo_z)
+
 func soltar() -> void:
 	_apertado = ""
 
@@ -153,7 +187,7 @@ func _process(dt: float) -> void:
 		if _segura <= 0.0:
 			_segura = 0.09
 			tentar(_apertado)
-	var sobre := em(get_local_mouse_position())
+	var sobre := em(get_local_mouse_position()) if pelo_mouse else ""
 	if sobre != "" and Rect2(Vector2.ZERO, size).has_point(get_local_mouse_position()):
 		sel = sobre
 	queue_redraw()

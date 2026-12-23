@@ -1,0 +1,110 @@
+class_name Pausa
+extends Tela
+## Pausa da run. O jogo congela, a música continua abafada, e a volta conta até o compasso certo.
+
+signal voltou                  ## a contagem acabou
+signal encerrar
+signal opcao_mudou
+
+var parou_em := 0.0            ## batida em que a música estava quando a run parou
+var lista := Lista.new()
+var _direcional := Direcional.new()
+var _pagina := ""
+var _titulo := Letreiro.new("", 150)
+var _compassos := 0.0          ## batida em que a run volta; 0 enquanto está parada
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_titulo.position = Vector2(300, 190)
+	lista.position = Vector2(308, 420)
+	add_child(_titulo)
+	add_child(lista)
+	lista.escolheu.connect(_escolheu)
+	lista.passou.connect(func() -> void: musica.passar())
+	lista.mudou.connect(func(id: String, v: int) -> void:
+		Ajustes.mudar(id, v)
+		musica.passar()
+		opcao_mudou.emit())
+
+func abrir() -> void:
+	super()
+	_compassos = 0.0
+	_direcional.parar()
+	_titulo.visible = true
+	lista.visible = true
+	_titulo.texto = tr("PAUSA_TITULO")
+	_titulo.revelar(0.4)
+	_abrir_pagina("inicio")
+
+func _abrir_pagina(p: String) -> void:
+	_pagina = p
+	lista.tam = 58 if p == "inicio" else 46
+	lista.passo = 82.0 if p == "inicio" else 66.0
+	if p == "opcoes":
+		lista.mostrar(Ajustes.itens(self))
+		return
+	lista.mostrar([
+		{ "id": "voltar_run", "texto": tr("PAUSA_VOLTAR"), "tipo": "acao" },
+		{ "id": "opcoes", "texto": tr("MENU_OPCOES"), "tipo": "acao" },
+		{ "id": "encerrar", "texto": tr("PAUSA_ENCERRAR"), "tipo": "acao" }])
+
+func _escolheu(id: String) -> void:
+	musica.confirmar()
+	match id:
+		"voltar_run": _contar()
+		"encerrar":
+			fechar()
+			encerrar.emit()
+		"voltar": _abrir_pagina("inicio")
+		_: _abrir_pagina(id)
+
+## A run volta quando faltar um número inteiro de compassos desde a parada, para a maré e o golpe forte continuarem no lugar.
+func _contar() -> void:
+	var agora := musica.tempo / musica.batida
+	_compassos = parou_em + ceilf((agora + 1.0 - parou_em) / 4.0) * 4.0
+	_titulo.visible = false
+	lista.visible = false
+	musica.modo = Musica.RUN
+
+func passo(dt: float) -> void:
+	var repetido := _direcional.repetir(dt)
+	if repetido and _compassos == 0.0:
+		lista.tecla(repetido)
+	if _compassos > 0.0 and musica.tempo / musica.batida >= _compassos:
+		fechar()
+		voltou.emit()
+
+func batidas_paradas() -> float:
+	return _compassos - parou_em
+
+func _unhandled_input(ev: InputEvent) -> void:
+	Direcional.anotar(ev)
+	if not visible or _compassos > 0.0:
+		return
+	if ev is InputEventMouseMotion:
+		lista.mover(ev.position - lista.position, ev.button_mask & MOUSE_BUTTON_MASK_LEFT)
+	elif ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+		lista.clicar(ev.position - lista.position)
+	elif ev.is_action_pressed("ui_cancel"):
+		if _pagina == "inicio":
+			_contar()
+		else:
+			_abrir_pagina("inicio")
+	elif ev is InputEventJoypadButton and ev.pressed and ev.button_index == JOY_BUTTON_START:
+		_contar()
+	else:
+		var lido := _direcional.ler(ev)
+		if lido:
+			lista.tecla(lido)
+	get_viewport().set_input_as_handled()
+
+func _draw() -> void:
+	if _compassos > 0.0:
+		var falta := _compassos - musica.tempo / musica.batida
+		draw_rect(Rect2(0, 0, 1920, 1080), Color(FUNDO, clampf(falta * 0.4, 0.0, 0.6)))
+		var f := falta - floorf(falta)
+		txt(str(ceili(falta)), 0, 600, roundi(180 + 60 * f), Color(OURO, 0.4 + 0.6 * f), 1920, HORIZONTAL_ALIGNMENT_CENTER)
+		return
+	draw_rect(Rect2(0, 0, 1920, 1080), Color(FUNDO, 0.82 * minf(1.0, idade * 5.0)))
+	txt(tr("MENU_COMO_JOGAR"), 308, 930, 34, AREIA)
+	txt(tr("MENU_TECLAS"), 308, 984, 34, Color(AREIA, 0.8))
