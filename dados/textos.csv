@@ -78,9 +78,14 @@ VITORIA_CONTINUA,A cena continua à direita.,The scene goes on to the right.,La 
 BOTAO_VER_QUADRO,Ver o quadro inteiro,See the whole painting,Ver el cuadro entero,查看整幅画
 BOTAO_PROXIMA_TELA,Próxima parte,Next part,Siguiente parte,下一部分
 BOTAO_PROXIMO_QUADRO,Próximo quadro,Next painting,Siguiente cuadro,下一幅画
-FIM_TITULO,"A Estação, 1941","The Station, 1941","La estación, 1941",车站，1941
 FIM_TELA,"Parte %d: rodadas: %d, %d min jogando, melhor onda %d","Part %d: runs: %d, %d min played, best wave %d","Parte %d: partidas: %d, %d min de juego, mejor oleada %d",第 %d 部分：共 %d 局，用时 %d 分钟，最高第 %d 波
-FIM_CONVITE,A árvore continua em O Colo. Deu vontade de comprar o próximo pote?,The tree goes on in In Her Arms. Tempted by the next jar?,El árbol sigue en «En brazos». ¿Te quedaste con ganas del próximo tarro?,《怀抱》里还有更多颜料罐。想不想再买下一罐？
+FIM_CONVITE,A Vela espera em O Batizado,The Candle is waiting in The Christening,La Vela espera en «El bautizo»,蜡烛在《洗礼》里等着你
+FIM_BANCADA,Ir para a bancada,Go to the bench,Ir a la mesa de trabajo,前往工作台
+FIM_PAGINA,Ver o jogo completo,See the full game,Ver el juego completo,查看完整版
+DEMO_SELO,Demo,Demo,Demo,试玩版
+DEMO_PERGUNTA,Você já jogou a demo neste computador. Continuar de %s?,You already played the demo on this computer. Continue from %s?,Ya jugaste la demo en este equipo. ¿Continuar desde «%s»?,你在这台电脑上玩过试玩版。要从《%s》继续吗？
+DEMO_CONTINUAR,"Sim, continuar","Yes, continue","Sí, continuar",是，继续
+DEMO_DO_ZERO,"Não, começar do zero","No, start from scratch","No, empezar de cero",不，从头开始
 POTE_CHEIO_CURTO,cheio,full,lleno,已满
 RUN_GIRO,Giro,Twirl,Giro,旋转
 RUN_APITO,Piuí!,Choo-choo!,"¡Chu, chu!",呜——！
@@ -127,7 +132,6 @@ ASSINATURA,Helena,Helena,Helena,海伦娜
 CHEGADA_NUMERO,Quadro %d,Painting %d,Cuadro %d,第 %d 幅画
 PLACA_TELA,Parte %d pronta na rodada %d,Part %d finished on run %d,Parte %d terminada en la partida %d,第 %d 部分，完成于第 %d 局
 PLACA_PRONTO,Restaurado na rodada %d,Restored on run %d,Restaurado en la partida %d,修复于第 %d 局
-FIM_MENU,Voltar ao menu,Back to the menu,Volver al menú,返回主菜单
 CREDITOS_SAIR,Sair  [Esc],Leave  [Esc],Salir  [Esc],离开  [Esc]
 CREDITOS_OBRIGADO,Obrigado por jogar.,Thank you for playing.,Gracias por jugar.,感谢你的游玩。
 LICENCAS_GODOT,Licença do Godot Engine (MIT),Godot Engine license (MIT),Licencia de Godot Engine (MIT),Godot Engine 许可证（MIT）

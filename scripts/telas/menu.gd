@@ -4,6 +4,7 @@ extends Tela
 ## e os dez, embaixo, vão ganhando cor conforme são restaurados.
 
 signal zerar
+signal da_demo                 ## trazer o progresso da demo
 signal opcao_mudou             ## jogo.gd reaplica som, janela e golpes
 signal creditos
 signal licencas
@@ -53,7 +54,7 @@ func abrir() -> void:
 	_titulo.revelar(1.1, 0.7)
 	_resto.revelar(0.9, 1.3)
 	_retratar()
-	_abrir_pagina("inicio", 1.7)
+	_abrir_pagina("demo" if prog.parou_na_demo() != "" else "inicio", 1.7)
 
 ## O nome do jogo ocupa duas linhas, cortado na vírgula.
 func _nomear() -> void:
@@ -106,6 +107,9 @@ func _abrir_pagina(p: String, espera := 0.0) -> void:
 			lista.passo = minf(64.0, 480.0 / itens.size())
 			lista.tam = mini(46, int(lista.passo * 0.88))
 			lista.mostrar(itens, espera)
+		"demo":
+			_aviso = tr("DEMO_PERGUNTA") % prog.parou_na_demo()
+			lista.mostrar([acao.call("trazer", tr("DEMO_CONTINUAR")), acao.call("voltar", tr("DEMO_DO_ZERO"))], espera)
 		"novo":
 			_aviso = tr("MENU_APAGAR_AVISO")
 			lista.mostrar([acao.call("voltar", tr("MENU_APAGAR_NAO")), acao.call("apagar", tr("MENU_APAGAR_SIM"))], espera)
@@ -122,6 +126,7 @@ func _escolheu(id: String) -> void:
 	match id:
 		"jogar": seguir.emit()
 		"apagar": zerar.emit()
+		"trazer": da_demo.emit()
 		"creditos": creditos.emit()
 		"licencas": licencas.emit()
 		"parede": parede.emit()
@@ -190,6 +195,8 @@ func _draw() -> void:
 		_laco(Vector2(84, 100), trecho(2.0, 2.4))
 	if _aviso != "":
 		draw_multiline_string(fonte, Vector2(112, 532), _aviso, HORIZONTAL_ALIGNMENT_LEFT, 740, 42, -1, CREME)
+	if Demo.ativa:
+		txt(tr("DEMO_SELO"), 112, 500, 44, Color(AREIA, l * trecho(1.7, 2.1)))
 	if _pagina == "opcoes":
 		txt(tr("MENU_CONTROLE") if Direcional.no_controle else tr("MENU_TECLAS"), 112, 1040, 34, Color(AREIA, 0.8))
 	elif OS.is_debug_build() and prog.grava:

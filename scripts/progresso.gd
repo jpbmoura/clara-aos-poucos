@@ -33,6 +33,8 @@ func _init() -> void:
 	_quadros_pt = (load("res://dados/quadros.json") as JSON).data
 	var q := _quadros_pt
 	quadros = (q.quadros as Array).duplicate(true)      # cópias: traduzir() escreve nelas
+	if Demo.ativa:
+		quadros = Demo.cortar(quadros)
 	abertura = (q.abertura as Dictionary).duplicate()
 	atalho = q.atalho
 	atalhos = q.atalhos
@@ -104,7 +106,7 @@ func ir_para_praia() -> void:
 
 func ir_para(numero: int, partida: Dictionary) -> void:
 	zerar()
-	while atual().quadro < numero:
+	while not acabou() and atual().quadro < numero:
 		quadro += 1
 	pixels = partida.pixels
 	anil = int(partida.anil)
@@ -200,9 +202,15 @@ func comprar(x: Dictionary) -> bool:
 # As telas são guardadas pelo id, nunca pela posição: assim dá para acrescentar ou mudar a ordem delas sem perder o progresso.
 # Se o formato mudar, suba VERSAO, acrescente um passo em _converter() e um caso em testes/teste_save.gd.
 
+## O caminho de um dos arquivos nesta versão do jogo.
+func _onde(arquivo: String) -> String:
+	return Demo.arquivo(arquivo) if Demo.ativa else arquivo
+
 func salvar() -> void:
 	if not grava:
 		return
+	var principal := _onde(ARQUIVO)
+	var copia1 := _onde(COPIAS[0])
 	var telas := {}
 	for i in fichas.size():
 		var c: Dictionary = fichas[i].duplicate()
@@ -212,33 +220,67 @@ func salvar() -> void:
 	for i in mini(quadro, quadros.size()):
 		prontas.append(quadros[i].id)
 	var texto := JSON.stringify({ "versao": VERSAO, "prontas": prontas, "pixels": pixels, "anil": anil, "tinta": tinta, "total": total, "niveis": niveis, "telas": telas, "frases": frases })
-	var novo := FileAccess.open(ARQUIVO + ".novo", FileAccess.WRITE)
+	var novo := FileAccess.open(principal + ".novo", FileAccess.WRITE)
 	if novo == null:
 		return
 	var gravou := novo.store_string(texto)
 	novo.close()
 	if not gravou:                 # disco cheio: melhor manter o arquivo anterior
 		return
-	if FileAccess.file_exists(COPIAS[0]):
-		DirAccess.rename_absolute(COPIAS[0], COPIAS[1])
-	if FileAccess.file_exists(ARQUIVO):
-		DirAccess.rename_absolute(ARQUIVO, COPIAS[0])
-	DirAccess.rename_absolute(ARQUIVO + ".novo", ARQUIVO)
+	if FileAccess.file_exists(copia1):
+		DirAccess.rename_absolute(copia1, _onde(COPIAS[1]))
+	if FileAccess.file_exists(principal):
+		DirAccess.rename_absolute(principal, copia1)
+	DirAccess.rename_absolute(principal + ".novo", principal)
 
 ## Devolve true se havia progresso salvo e válido. Tenta o arquivo principal e depois as duas cópias.
 func carregar() -> bool:
 	if not grava:
 		return false
-	for caminho: String in [ARQUIVO] + COPIAS:
+	for arquivo: String in [ARQUIVO] + COPIAS:
+		var caminho := _onde(arquivo)
 		if not FileAccess.file_exists(caminho):
 			continue
 		var d := _converter(_ler(caminho))
 		if not d.is_empty():
 			_aplicar(d)
-			return quadro > 0 or fichas[0].runs > 0
-		if caminho == ARQUIVO:
-			DirAccess.rename_absolute(ARQUIVO, REJEITADO)
+			return comecou()
+		if arquivo == ARQUIVO:
+			DirAccess.rename_absolute(caminho, _onde(REJEITADO))
 	return false
+
+func comecou() -> bool:
+	return quadro > 0 or fichas[0].runs > 0
+
+# ---------- o que veio da demo ----------
+
+## O jogo completo ainda não tem arquivo próprio: nem partida, nem uma que o jogador mandou apagar.
+func _nunca_jogou() -> bool:
+	return not ([ARQUIVO] + COPIAS).any(func(c: String) -> bool: return FileAccess.file_exists(c))
+
+## Lê o progresso da demo sem mexer nos arquivos dela. Devolve false se não houver.
+func _ler_da_demo() -> bool:
+	for arquivo: String in [ARQUIVO] + COPIAS:
+		var caminho := Demo.arquivo(arquivo)
+		var d := _converter(_ler(caminho)) if FileAccess.file_exists(caminho) else {}
+		if not d.is_empty():
+			_aplicar(d)
+			return comecou()
+	return false
+
+## O nome do quadro em que o jogador parou na demo, ou "" se não há o que trazer.
+func parou_na_demo() -> String:
+	if Demo.ativa or not grava or not _nunca_jogou():
+		return ""
+	var p := Progresso.new()
+	if not p._ler_da_demo():
+		return ""
+	var comecado: bool = not p.acabou() and p.ficha().runs > 0
+	return p.quadros[p.quadro if comecado else p.quadro - 1].nome
+
+func trazer_da_demo() -> void:
+	if _ler_da_demo():
+		salvar()
 
 func _ler(caminho: String) -> Dictionary:
 	var j := JSON.new()
