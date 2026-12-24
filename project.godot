@@ -8,6 +8,7 @@ config/name_localized={
 "zh": "Clara, Little by Little"
 }
 config/version="0.1.0"
+config/icon="res://arte/icone.png"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="ClaraAosPoucos"
 run/main_scene="res://principal.tscn"

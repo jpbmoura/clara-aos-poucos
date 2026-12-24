@@ -1,6 +1,7 @@
 extends SceneTree
 ## Passa por todas as telas fora da run como um jogador: menu, opções, abertura, pausa, carta, chegada, créditos e o final.
 ## Uso: godot --headless --fixed-fps 30 --path . -s res://testes/teste_telas.gd
+## Apaga o progresso salvo: rode com XDG_DATA_HOME apontando para uma pasta vazia (ferramentas/conferir.sh faz isso).
 ## Com tela e --write-movie, o mesmo roteiro vira um vídeo; `-- --devagar` deixa os textos correrem inteiros e `-- --so=final` escolhe uma parte.
 var _falhas := 0
 var _devagar := false
@@ -48,7 +49,7 @@ func _init() -> void:
 	j.prog.zerar()
 	j._por_quadro()
 	j._menu()
-	for parte: Array in [["menu", _menu], ["conforto", _conforto], ["abertura", _abertura], ["pausa", _pausa], ["carta", _carta], ["bancada", _bancada], ["parede", _parede], ["caderno", _caderno], ["fim", _fim], ["final", _final]]:
+	for parte: Array in [["menu", _menu], ["conforto", _conforto], ["abertura", _abertura], ["pausa", _pausa], ["guardar", _guardar], ["carta", _carta], ["bancada", _bancada], ["parede", _parede], ["caderno", _caderno], ["fim", _fim], ["final", _final]]:
 		if so == "" or so == parte[0]:
 			await parte[1].call()
 	quit(1 if _falhas > 0 else 0)
@@ -203,6 +204,46 @@ func _pausa() -> void:
 	await _espere(0.5)
 	j.pausa._escolheu("encerrar")
 	_confere("encerrar leva à bancada", await _ate(func() -> bool: return j.atelie.tela == Atelie.LOJA, 5.0))
+
+## Fechar o jogo no meio da run: o arquivo fica como se ela tivesse acabado, e a run de verdade não muda.
+func _guardar() -> void:
+	j.prog.zerar()
+	j.prog.grava = true
+	j._por_quadro()
+	j._nova_run()
+	j.ganho = 1.0
+	j.notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	_confere("a primeira run não é gravada antes de pagar a Força", not FileAccess.file_exists(Progresso.ARQUIVO))
+	j.prog.zerar()
+	j.prog.ir_para(5, j.prog.atalhos["5"])
+	j._por_quadro()
+	var tinha: float = j.prog.pixels
+	j._nova_run()
+	j.parede.varrer(Vector2(48, 27), 12.0)
+	j.ganho = 500.0
+	j.ganho_anil = 2
+	j.manchas.soltar_no(Vector2(960, 540), 100.0, "no", 0.4)
+	j.notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	var p := Progresso.new()
+	_confere("fechar no meio grava a run", p.carregar() and p.ficha().runs == 1 and p.pixels >= tinha + 500.0 and p.anil == j.prog.anil + 2)
+	_confere("a limpeza e o dano da crosta vão junto", p.ficha().limpo > 0.0 and p.ficha().camadas == j.parede.camadas() and is_equal_approx(p.ficha().no_vida, 0.4))
+	_confere("gravar não encerra a run", j.fase == j.RUN and j.prog.ficha().runs == 0 and j.prog.pixels == tinha and j.ganho == 500.0 and is_equal_approx(j.prog.ficha().no_vida, 1.0))
+	j.prog.ficha().no = true
+	j.fase = j.NO
+	j._guardar_run()
+	p = Progresso.new()
+	_confere("fechar durante a vitória deixa a crosta a um golpe do fim", p.carregar() and p.quadro == j.prog.quadro and p.ficha().no and p.ficha().no_vida < 0.01)
+	j.fase = j.RUN
+	j.prog.ficha().no = false
+	var s: float = j.solvente
+	j._process(3600.0)
+	_confere("o computador dormiu: a run volta pausada e com o solvente", paused and j.pausa.visible and j.solvente == s)
+	j.prog.grava = false
+	for c: String in [Progresso.ARQUIVO] + Progresso.COPIAS:
+		if FileAccess.file_exists(c):
+			DirAccess.remove_absolute(c)
+	j.pausa._escolheu("encerrar")
+	await _ate(func() -> bool: return j.atelie.tela == Atelie.LOJA, 5.0)
 
 ## Vence a tela atual sem lutar.
 func _vencer() -> void:
