@@ -58,9 +58,11 @@ BOTAO_CONTINUAR,Continuar,Continue,Continuar,继续
 BOTAO_COMECAR_TELA,Começar esta parte,Start this part,Empezar esta parte,开始这一部分
 BOTAO_COMECAR_QUADRO,Começar este quadro,Start this painting,Empezar este cuadro,开始这幅画
 BOTAO_MENU,Voltar ao menu,Back to the menu,Volver al menú,返回主菜单
+BOTAO_CADERNO,Caderno,Notebook,Cuaderno,笔记本
 TECLA_ESPACO,espaço,space,espacio,空格
 BOTAO_CRUZ,Cruz,Cross,Cruz,叉
 BOTAO_CIRCULO,Círculo,Circle,Círculo,圆圈
+BOTAO_QUADRADO,Quadrado,Square,Cuadrado,方块
 BOTAO_TRIANGULO,Triângulo,Triangle,Triángulo,三角
 BILHETE_TITULO,Bilhete de Helena,A note from Helena,Una nota de Helena,海伦娜的便条
 POTE_SOMBRA,Ainda não dá para ver,Too dark to make out,Aún no se distingue,现在还看不清
@@ -94,6 +96,9 @@ MENU_FINAL,Rever o final,See the ending again,Ver el final otra vez,重看结局
 PAREDE_TITULO,A parede da casa,The wall at home,La pared de la casa,家里的那面墙
 PAREDE_PISTAS,%d de %d pistas,%d of %d clues,%d de %d pistas,线索 %d / %d
 PAREDE_TOTAL,Pistas: %d de %d,Clues: %d of %d,Pistas: %d de %d,线索：%d / %d
+CADERNO_AZUL,Com o azul,With the blue,Con el azul,覆着蓝色
+CADERNO_SEM_AZUL,Sem o azul,Without the blue,Sin el azul,除去蓝色
+CADERNO_DICA,Passe o cursor sobre o quadro para comparar.,Move the cursor across the painting to compare.,Pasa el cursor sobre el cuadro para comparar.,将光标移过画面，对比前后。
 MENU_CREDITOS,Créditos,Credits,Créditos,制作名单
 MENU_LICENCAS,Licenças,Licenses,Licencias,许可证
 MENU_SAIR,Sair,Quit,Salir,退出

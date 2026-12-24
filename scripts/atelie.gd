@@ -9,7 +9,7 @@ signal zerar
 signal menu
 signal opcao_mudou
 
-enum { NADA, ENTRADA, INICIO, CARTA, LOJA, VITORIA, FIM, FINAL }
+enum { NADA, ENTRADA, INICIO, CARTA, LOJA, VITORIA, FIM, FINAL, CADERNO }
 
 const CREME := Color("fff1d6")
 const OURO := Color("ffd05c")
@@ -45,6 +45,8 @@ var final := Final.new()
 var creditos := Creditos.new()
 var licencas := Licencas.new()
 var parede_casa := ParedeCasa.new()
+var caderno := Caderno.new()
+var _no_caderno := false       ## o caderno foi aberto pela bancada, e não pelo menu
 var _aberta: Tela              ## a tela de scripts/telas/ que está na frente
 var _cortina := ColorRect.new()
 var _fundo: Texture2D = load("res://arte/bancada.png")
@@ -67,7 +69,7 @@ func _ready() -> void:
 	add_child(_papel)
 	_papel.draw.connect(_bilhete)
 	bancada.comprou.connect(func(u: Dictionary) -> void: comprou.emit(u))
-	for t: Tela in [menu_inicial, boas_vindas, abertura, chegada, carta_quadro, fim, final, creditos, licencas, parede_casa]:
+	for t: Tela in [menu_inicial, boas_vindas, abertura, chegada, carta_quadro, fim, final, creditos, licencas, parede_casa, caderno]:
 		t.prog = prog
 		t.musica = musica
 		add_child(t)
@@ -84,6 +86,8 @@ func _ready() -> void:
 	creditos.seguir.connect(func() -> void: menu.emit())
 	parede_casa.seguir.connect(func() -> void: menu.emit())
 	parede_casa.achou.connect(func() -> void: prog.salvar())
+	caderno.seguir.connect(_fechar_caderno)
+	menu_inicial.caderno.connect(func() -> void: abrir(CADERNO))
 	menu_inicial.parede.connect(func() -> void: _mostrar(parede_casa))
 	menu_inicial.final.connect(func() -> void: abrir(FINAL))
 	fim.menu.connect(func() -> void: menu.emit())
@@ -110,7 +114,7 @@ func abrir(t: int) -> void:
 	tela = t
 	idade = 0.0
 	menu_inicial.tem_salvo = tem_salvo
-	_mostrar({ INICIO: menu_inicial, CARTA: _primeira() if prog.quadro == 0 else chegada, VITORIA: carta_quadro, FIM: fim, FINAL: final }.get(t))
+	_mostrar({ INICIO: menu_inicial, CARTA: _primeira() if prog.quadro == 0 else chegada, VITORIA: carta_quadro, FIM: fim, FINAL: final, CADERNO: caderno }.get(t))
 	if t in [INICIO, CARTA, LOJA, FIM, FINAL] and not (t == FINAL and final.continua):
 		_cortina.color.a = 1.0
 	_pixels = prog.pixels
@@ -122,6 +126,25 @@ func abrir(t: int) -> void:
 		_escolher()
 		bancada.abrir()
 	queue_redraw()
+
+## O caderno fica por cima da bancada, que volta como estava, com o mesmo pote na ficha e a mesma vista da árvore.
+func _abrir_caderno() -> void:
+	musica.confirmar()
+	tela = CADERNO
+	_no_caderno = true
+	bancada.visible = false
+	_papel.visible = false
+	_mostrar(caderno)
+
+func _fechar_caderno() -> void:
+	if not _no_caderno:
+		menu.emit()
+		return
+	_no_caderno = false
+	tela = LOJA
+	bancada.visible = true
+	_papel.visible = carta != ""
+	_mostrar(null)
 
 func _process(dt: float) -> void:
 	idade += dt
@@ -136,7 +159,10 @@ func botao() -> Rect2:
 	return Rect2(XF, 938, LF, 84)
 
 func botao_menu() -> Rect2:
-	return Rect2(XF, 1032, LF, 40)
+	return Rect2(XF + LF * 0.5, 1032, LF * 0.5, 40)
+
+func botao_caderno() -> Rect2:
+	return Rect2(XF, 1032, LF * 0.5, 40)
 
 func clicar(p: Vector2) -> void:
 	if _aberta:
@@ -147,6 +173,8 @@ func clicar(p: Vector2) -> void:
 		return
 	elif botao_menu().has_point(p):
 		menu.emit()
+	elif botao_caderno().has_point(p):
+		_abrir_caderno()
 	elif p.x < FICHA and p.y > bancada.position.y:
 		bancada.apertar(p - bancada.position)
 	elif _bt_comprar().has_point(p):
@@ -194,13 +222,16 @@ func _tecla_bancada(ev: InputEvent) -> bool:
 		menu.emit()
 		menu_inicial.abrir_opcoes()
 		return true
+	if botao_c == JOY_BUTTON_X or (ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode == KEY_C):
+		_abrir_caderno()
+		return true
 	if botao_c == JOY_BUTTON_Y or (ev.is_action_pressed("ui_accept") and not compra):
 		if idade > 0.6:
 			seguir.emit()
 		return true
 	if ev.is_action_pressed("ui_accept"):
 		var p := get_local_mouse_position()
-		if bancada.pelo_mouse and Direcional.no_controle and (botao().has_point(p) or botao_menu().has_point(p)):
+		if bancada.pelo_mouse and Direcional.no_controle and (botao().has_point(p) or botao_menu().has_point(p) or botao_caderno().has_point(p)):
 			clicar(p)                          # o cursor levado pela alavanca está sobre um botão
 		elif idade > 0.35:
 			bancada.apertar_escolhido()
@@ -217,7 +248,7 @@ func _com_tecla(s: String, no_teclado: String, no_joystick: String, na_sony: Str
 
 ## Telas em que a alavanca do controle leva o cursor do mouse.
 func cursor_livre() -> bool:
-	return tela == LOJA or _aberta == parede_casa
+	return tela == LOJA or _aberta == parede_casa or _aberta == caderno
 
 func _bt_comprar() -> Rect2:
 	return Rect2(XF, 838, LF, 72)
@@ -308,7 +339,11 @@ func _loja() -> void:
 	_ficha()
 	var comeca := tr("BOTAO_CONTINUAR") if f.runs > 0 else (tr("BOTAO_COMECAR_TELA") if q.tela[1] > 1 else tr("BOTAO_COMECAR_QUADRO"))
 	_botao(botao(), _com_tecla(comeca, tr("TECLA_ESPACO"), "Y", tr("BOTAO_TRIANGULO")))
-	_txt(_com_tecla(tr("BOTAO_MENU"), "Esc", "B", tr("BOTAO_CIRCULO")), XF, 1062, 28, CREME if botao_menu().has_point(get_local_mouse_position()) else Bancada.AREIA, LF, HORIZONTAL_ALIGNMENT_CENTER)
+	_atalho(botao_caderno(), _com_tecla(tr("BOTAO_CADERNO"), "C", "X", tr("BOTAO_QUADRADO")))
+	_atalho(botao_menu(), _com_tecla(tr("BOTAO_MENU"), "Esc", "B", tr("BOTAO_CIRCULO")))
+
+func _atalho(r: Rect2, s: String) -> void:
+	_txt(s, r.position.x, r.position.y + 30, _letra_que_cabe(s, 28, r.size.x - 8.0), CREME if r.has_point(get_local_mouse_position()) else Bancada.AREIA, r.size.x, HORIZONTAL_ALIGNMENT_CENTER)
 
 func _bilhete() -> void:
 	_papel.draw_texture_rect(_folha, Rect2(Vector2(68, 884), _folha.get_size() * 4.0), false)

@@ -8,6 +8,7 @@ signal opcao_mudou             ## jogo.gd reaplica som, janela e golpes
 signal creditos
 signal licencas
 signal parede
+signal caderno
 signal final
 
 const GRANDE := Rect2(948, 150, 864, 486)
@@ -96,10 +97,12 @@ func _abrir_pagina(p: String, espera := 0.0) -> void:
 				r.insert(1, acao.call("parede", tr("MENU_PAREDE")))
 			if prog.terminou():            # não há o que continuar; quem fechou o jogo no meio do final ainda pode vê-lo
 				r[0] = acao.call("final", tr("MENU_FINAL"))
+				r.insert(2, acao.call("caderno", tr("BOTAO_CADERNO")))      # a bancada, onde ele fica, já não se abre
 			r.append(acao.call("opcoes", tr("MENU_OPCOES")))
 			r.append(acao.call("creditos", tr("MENU_CREDITOS")))
 			if not OS.has_feature("web"):
 				r.append(acao.call("sair", tr("MENU_SAIR")))
+			lista.passo = minf(78.0, 500.0 / r.size())
 			lista.mostrar(r, espera)
 		"opcoes":
 			var itens := _opcoes()
@@ -125,6 +128,7 @@ func _escolheu(id: String) -> void:
 		"creditos": creditos.emit()
 		"licencas": licencas.emit()
 		"parede": parede.emit()
+		"caderno": caderno.emit()
 		"final": final.emit()
 		"sair": get_tree().quit()
 		"voltar": _abrir_pagina("inicio")
