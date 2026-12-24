@@ -235,4 +235,22 @@ func _no_jogo() -> void:
 	j.prog.niveis.forca = 1
 	j._comprou({})
 	_confere("no jogo: a compra conta", "PRIMEIRO_POTE" in j.prog.conquistas)
+	_na_parede(j)
 	j.queue_free()
+
+## Quem terminou o jogo sem as pistas ainda pode achar as 30 na parede da casa.
+func _na_parede(j: Node2D) -> void:
+	j.prog.quadro = j.prog.quadros.size()
+	for f: Dictionary in j.prog.fichas:
+		f.pistas = []
+	var parede: ParedeCasa = j.atelie.parede_casa
+	for n in 10:
+		parede.foco = n
+		parede._entrar()
+		for t in parede._telas.size():
+			parede._abrir_tela(t)
+			for pista: Dictionary in j.prog.quadros[parede._telas[t]].pistas:
+				for k in 5:
+					parede.procurar(parede._area(pista.area).get_center(), 0.2)
+		parede._voltar()
+	_confere("no jogo: as 30 pistas na parede da casa", parede.achadas() == 30 and "NADA_ESCAPA" in j.prog.conquistas, parede.achadas())
