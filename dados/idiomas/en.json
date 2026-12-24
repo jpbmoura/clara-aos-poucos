@@ -305,5 +305,19 @@
   "manta": {"nome": "Blanket", "texto": "Bursting stains over clean paint yields more.", "unidade": "{}% over clean paint"},
   "obra": {"nome": "The Whole Work", "texto": "Light, swell, candle, pendulum, chalk, partner, train and song all strike together.", "unidade": "{} time every 4 bars"},
   "poucos": {"nome": "Little by Little", "texto": "Everything gets a little better, until the last painting.", "unidade": "{}% to everything"}
+ },
+ "conquista_quadro": "Restore the painting “{}”.",
+ "conquistas": {
+  "PRIMEIRO_POTE": {"nome": "First Jar", "texto": "Buy a jar."},
+  "POTE_CHEIO": {"nome": "Full Jar", "texto": "Fill a ten-level jar to the top."},
+  "CAIXA_COMPLETA": {"nome": "Full Toolbox", "texto": "Open all nine tools that cost paint."},
+  "MAO_LEVE": {"nome": "Light Touch", "texto": "Get through three waves in a row without touching anything."},
+  "UM_PUXA_O_OUTRO": {"nome": "One Thing Leads to Another", "texto": "Burst ten stains with a single stroke."},
+  "CASA_ARRUMADA": {"nome": "Tidy House", "texto": "Clear five waves in a row, each before the next one arrives."},
+  "ACHADO": {"nome": "Lucky Find", "texto": "Burst a golden stain."},
+  "DE_UM_FOLEGO_SO": {"nome": "In One Breath", "texto": "Beat a crust in the same run it woke up."},
+  "OLHO_ATENTO": {"nome": "Sharp Eye", "texto": "Find your first clue."},
+  "QUEM_PROCURA": {"nome": "Seek and Find", "texto": "Find 15 clues."},
+  "NADA_ESCAPA": {"nome": "Nothing Gets Past You", "texto": "Find all 30 clues."}
  }
 }

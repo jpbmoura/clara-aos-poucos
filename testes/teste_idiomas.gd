@@ -62,6 +62,12 @@ func _completo() -> void:
 		var original: Dictionary = (load("res://dados/%s.json" % parte) as JSON).data
 		if t[parte].size() != (original.carta if parte == "final" else original.partes).size():
 			_falha("partes de %s: o número não bate" % parte)
+	for c: Dictionary in (load("res://dados/steam.json") as JSON).data.conquistas:
+		var novo: Dictionary = t.conquistas.get(c.id, {})
+		if c.has("nome") and (novo.get("nome", "") == "" or novo.get("texto", "") == ""):
+			_falha("falta a conquista " + c.id)
+	if not str(t.get("conquista_quadro", "")).contains("{}"):
+		_falha("falta o texto das conquistas de quadro")
 
 func _letras() -> void:
 	var tudo := JSON.stringify([Idioma.textos, prog.abertura, prog.quadros, prog.upgrades, Idioma.NOMES], "", false)
