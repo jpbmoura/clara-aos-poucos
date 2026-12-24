@@ -8,6 +8,7 @@ signal seguir
 signal zerar
 signal menu
 signal opcao_mudou
+signal da_demo
 
 enum { NADA, ENTRADA, INICIO, CARTA, LOJA, VITORIA, FIM, FINAL }
 
@@ -75,7 +76,7 @@ func _ready() -> void:
 	_cortina.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cortina.color = Color(FUNDO, 0.0)
 	add_child(_cortina)
-	for t: Tela in [menu_inicial, chegada, carta_quadro]:
+	for t: Tela in [menu_inicial, chegada, carta_quadro, fim]:
 		t.seguir.connect(func() -> void: seguir.emit())
 	boas_vindas.seguir.connect(func() -> void: _mostrar(abertura))
 	boas_vindas.opcao_mudou.connect(func() -> void: opcao_mudou.emit())
@@ -86,14 +87,13 @@ func _ready() -> void:
 	parede_casa.achou.connect(func() -> void: prog.salvar())
 	menu_inicial.parede.connect(func() -> void: _mostrar(parede_casa))
 	menu_inicial.final.connect(func() -> void: abrir(FINAL))
-	fim.menu.connect(func() -> void: menu.emit())
-	fim.creditos.connect(func() -> void: _mostrar(creditos))
 	menu_inicial.creditos.connect(func() -> void: _mostrar(creditos))
 	menu_inicial.licencas.connect(func() -> void: _mostrar(licencas))
 	licencas.seguir.connect(func() -> void:
 		_mostrar(menu_inicial)
 		menu_inicial.abrir_opcoes())
 	menu_inicial.zerar.connect(func() -> void: zerar.emit())
+	menu_inicial.da_demo.connect(func() -> void: da_demo.emit())
 	menu_inicial.opcao_mudou.connect(func() -> void: opcao_mudou.emit())
 
 func _mostrar(t: Tela) -> void:
@@ -115,10 +115,10 @@ func abrir(t: int) -> void:
 		_cortina.color.a = 1.0
 	_pixels = prog.pixels
 	bancada.visible = t == LOJA
-	_papel.visible = t == LOJA and carta != ""
+	_papel.visible = t == LOJA and (carta != "" or prog.acabou())
 	_papel.queue_redraw()
 	if t == LOJA:
-		bancada.margem_baixo = 216.0 if carta != "" else 0.0
+		bancada.margem_baixo = 216.0 if _papel.visible else 0.0
 		_escolher()
 		bancada.abrir()
 	queue_redraw()
@@ -234,6 +234,8 @@ func _escolher() -> void:
 			bancada.sel = u.id
 	if prog.estado(prog.u(bancada.sel)) == "":
 		bancada.sel = "forca"
+	if prog.acabou():
+		bancada.sel = Demo.dados.pote
 
 # ---------- desenho ----------
 
@@ -299,7 +301,7 @@ func _loja() -> void:
 	var dif := floori(f.limpo * 100.0) - floori(fracao_antes * 100.0)
 	_txt(tr("BANCADA_LIMPO") % floori(f.limpo * 100.0) + ("  (+%d)" % dif if dif > 0 else ""), XF, 446, 30)
 	_txt(tr("BANCADA_RUN") % [f.runs, f.onda] if f.runs > 0 else "", XF, 446, 30, Bancada.AREIA, LF, HORIZONTAL_ALIGNMENT_RIGHT)
-	var frase := resumo if not f.no else tr("BANCADA_NO")
+	var frase := resumo if not f.no or prog.acabou() else tr("BANCADA_NO")
 	_txt(frase, XF, 482, _letra_que_cabe(frase, 28, LF), OURO if not f.no else Bancada.ANIL, LF)
 	for i in q.pistas.size():
 		var achou: bool = i in f.pistas
@@ -307,13 +309,25 @@ func _loja() -> void:
 		_txt(q.pistas[i].nome if achou else tr("BANCADA_PISTA"), XF + 30, 520 + i * 30, 26, (AGUA if i in pistas_novas else CREME) if achou else Bancada.AREIA)
 	_ficha()
 	var comeca := tr("BOTAO_CONTINUAR") if f.runs > 0 else (tr("BOTAO_COMECAR_TELA") if q.tela[1] > 1 else tr("BOTAO_COMECAR_QUADRO"))
+	if prog.acabou():
+		comeca = tr("FIM_PAGINA") if Demo.tem_pagina() else tr("BOTAO_MENU")
 	_botao(botao(), _com_tecla(comeca, tr("TECLA_ESPACO"), "Y", tr("BOTAO_TRIANGULO")))
+	if prog.acabou() and not Demo.tem_pagina():
+		return                         # o botão grande já é o do menu
 	_txt(_com_tecla(tr("BOTAO_MENU"), "Esc", "B", tr("BOTAO_CIRCULO")), XF, 1062, 28, CREME if botao_menu().has_point(get_local_mouse_position()) else Bancada.AREIA, LF, HORIZONTAL_ALIGNMENT_CENTER)
 
 func _bilhete() -> void:
+	if prog.acabou():
+		_convite()
+		return
 	_papel.draw_texture_rect(_folha, Rect2(Vector2(68, 884), _folha.get_size() * 4.0), false)
 	_papel.draw_string(_fonte, Vector2(100, 926), tr("BILHETE_TITULO"), HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color("9c4323"))
 	_papel.draw_multiline_string(_fonte, Vector2(100, 966), carta, HORIZONTAL_ALIGNMENT_LEFT, 1100, 34, -1, Color("3a2430"))
+
+## No fim da demo, o lugar do bilhete diz onde a história e o pote que acabou de acender continuam.
+func _convite() -> void:
+	_papel.draw_rect(Rect2(0, 884, FICHA, 150), Color(FUNDO, 0.6))
+	_papel.draw_string(_fonte, Vector2(0, 978), tr("FIM_CONVITE"), HORIZONTAL_ALIGNMENT_CENTER, FICHA, 60, OURO)
 
 ## O que o pote sob o cursor faz, quanto custa e o que falta para ele abrir.
 func _ficha() -> void:

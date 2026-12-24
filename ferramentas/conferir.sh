@@ -1,8 +1,8 @@
 #!/bin/sh
 # Confere o jogo antes de entregar. Uso: conferir.sh <godot> [rapido|completo|exportar] [--gravar]
-#   rapido    importa, passa o gdlint e roda os testes de save, de textos, dos idiomas, de upgrades, de regras, das telas, de música e do diário (alguns segundos)
+#   rapido    importa, passa o gdlint e roda os testes de save, de textos, dos idiomas, de upgrades, de regras, das telas, de música, da demo e do diário (alguns segundos)
 #   completo  o mesmo, mais quatro partidas inteiras simuladas (hoje, uns vinte e cinco minutos), comparadas com testes/referencia
-#   exportar  o completo, mais as versões de Windows, macOS e web em saida/
+#   exportar  o completo, mais as versões de Windows, macOS e web, e a demo, em saida/
 #   --gravar  troca a referência pelas partidas de agora; use só quando a mudança de ritmo é a intenção
 # Nada disto toca no progresso salvo do jogador.
 cd "$(dirname "$0")/.." || exit 1
@@ -20,7 +20,7 @@ if command -v gdlint >/dev/null; then
   [ $r -ne 0 ] && grep Error "$T/gdlint"
   diz $r "gdlint não acha descuido no código"
 else echo "PULADO  gdlint não está instalado (pip install gdtoolkit)"; fi
-for t in save textos idiomas upgrades regras telas musica diario; do
+for t in save textos idiomas upgrades regras telas musica demo diario; do
   sozinho "$G" --headless --fixed-fps 30 --path . -s "res://testes/teste_$t.gd" > "$T/$t" 2>&1; r=$?
   grep -E "FALHOU|SCRIPT ERROR|Parse Error" "$T/$t" && r=1
   diz $r "teste de $t"
@@ -45,6 +45,7 @@ if [ "$NIVEL" = exportar ]; then
     [ -s "$a" ] || r=1
     diz $r "exporta ${p% *}: $(du -h "$a" 2>/dev/null | cut -f1)"
   done
+  python3 ferramentas/exportar_demo.py "$G" || ruim=1
 fi
 echo "relatórios em $T"
 exit $ruim
