@@ -28,7 +28,7 @@ func retomar() -> void:
 
 ## Na demo elas só ficam anotadas no save: quem as entrega é o jogo completo. Testes e atalhos do editor não contam.
 func ligadas() -> bool:
-	return prog.grava and not OS.has_feature("demo")
+	return prog.grava and not Demo.ativa
 
 ## Anota o que o progresso já merece. Não grava o save: no meio da run ele ficaria pela metade.
 func conferir() -> void:

@@ -258,6 +258,8 @@
   "respingo": {"nome": "飞溅", "texto": "每个破裂的污渍都会清洁更大一片画面。", "unidade": "{} 格"},
   "poca": {"nome": "水洼", "texto": "溅开的溶剂在变干前继续蔓延。", "unidade": "再加 {} 格"},
   "esponja": {"nome": "海绵", "texto": "画笔只要经过，就会擦去污垢。", "unidade": "每拍 {} 格"},
+  "enxague": {"nome": "冲洗", "texto": "“飞溅”“水洼”和“海绵”清洁得更多。每一级都比上一级提升更多。", "unidade": "清洁量 {}%"},
+  "enxurrada": {"nome": "激流", "texto": "水一下子把一切都冲走。每一级都比上一级带走更多污垢。", "unidade": "清洁量 {}%"},
   "corrente": {"nome": "连锁", "texto": "破裂会跳到邻近的污渍上。", "unidade": "跳跃 {} 次"},
   "elo": {"nome": "链环", "texto": "跳跃途中损失的力道更少。", "unidade": "{}% 力道"},
   "espirro": {"nome": "喷溅", "texto": "污渍破裂时会溅出小滴，伤到其他污渍。", "unidade": "{} 滴"},

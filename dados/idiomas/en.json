@@ -258,6 +258,8 @@
   "respingo": {"nome": "Splash", "texto": "Each stain that bursts cleans more of the painting.", "unidade": "{} blocks"},
   "poca": {"nome": "Puddle", "texto": "The splash spreads before it dries.", "unidade": "{} more blocks"},
   "esponja": {"nome": "Sponge", "texto": "The brush wipes away grime just by passing over it.", "unidade": "{} blocks per beat"},
+  "enxague": {"nome": "Rinse", "texto": "Splash, Puddle and Sponge clean more. Each level adds more than the last.", "unidade": "{}% cleaning"},
+  "enxurrada": {"nome": "Torrent", "texto": "The water takes everything at once. Each level carries off more grime than the last.", "unidade": "{}% cleaning"},
   "corrente": {"nome": "Chain", "texto": "The burst jumps to nearby stains.", "unidade": "{} jump|{} jumps"},
   "elo": {"nome": "Link", "texto": "The jump loses less strength on the way.", "unidade": "{}% of the strength"},
   "espirro": {"nome": "Spatter", "texto": "Each burst stain flings droplets that hurt the others.", "unidade": "{} droplets"},

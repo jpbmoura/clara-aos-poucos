@@ -120,7 +120,25 @@ func _carta(texto: Array, folha: Vector2, tam: int, minimo: int, onde: String) -
 		_falha("%s só cabe com letra %d" % [onde, e.tam])
 	e.free()
 
+## Com a história terminada, cada página tem tudo o que pode ter.
+func _caderno() -> void:
+	var c := Caderno.new()
+	c.prog = prog
+	prog.quadro = prog.quadros.size()
+	c.abrir()
+	for i in c.paginas.size():
+		c._virar(i)
+		if c._letra < Caderno.LETRA_MENOR:
+			_falha("a página %d do caderno só cabe com letra %d" % [i, c._letra])
+	prog.quadro = 0
+	c.free()
+
 func _telas() -> void:
+	_caderno()
+	_cabe(tr("CADERNO_AZUL") + "    " + tr("CADERNO_SEM_AZUL"), 36, Caderno.LUGAR.size.x, "versões no caderno")
+	_cabe(tr("CADERNO_DICA"), 36, 1400.0, "dica do caderno")
+	for s: String in [tr("BOTAO_CADERNO") + "  [%s]" % tr("BOTAO_QUADRADO"), tr("BOTAO_MENU") + "  [%s]" % tr("BOTAO_CIRCULO")]:
+		_cabe(s, 24, Atelie.LF * 0.5 - 8.0, "botão pequeno da bancada")
 	for s: String in [tr("BOTAO_CONTINUAR"), tr("BOTAO_COMECAR_TELA"), tr("BOTAO_COMECAR_QUADRO")]:
 		_cabe(s, 44, Atelie.LF - 20.0, "botão da bancada")
 	for s: String in [tr("BOTAO_VER_QUADRO"), tr("BOTAO_PROXIMA_TELA"), tr("BOTAO_PROXIMO_QUADRO")]:
@@ -143,5 +161,11 @@ func _telas() -> void:
 	_cabe(tr("CARTA_VER_UPGRADES"), 42, 720.0, "convite da chegada")
 	for s: String in [tr("LICAO_GOLPE"), tr("LICAO_CENTRO"), tr("LICAO_SOLVENTE"), tr("LICAO_GOTA"), tr("LICAO_ANIL"), tr("LICAO_PISTA"), tr("LICAO_NO")]:
 		_cabe(s, 56, 1800.0, "frase da run")
-	_cabe(tr("FIM_CONVITE"), 50, 1800.0, "convite do fim")
+	_cabe(tr("FIM_CONVITE"), 60, Atelie.FICHA - 60.0, "convite do fim da demo")
+	_cabe(tr("FIM_BANCADA"), 44, 500.0, "botão do fim da demo")
+	_cabe(tr("FIM_PAGINA"), 44, Atelie.LF - 20.0, "botão da página")
+	for s: String in [tr("DEMO_CONTINUAR"), tr("DEMO_DO_ZERO")]:
+		_cabe(s, 58, 760.0, "menu")
+	for q: Dictionary in Demo.cortar(prog.quadros):
+		_cabe_em(tr("DEMO_PERGUNTA") % q.nome, 42, 740.0, 3, "pergunta da demo")
 	_cabe(tr("TITULO"), 170, 1800.0, "nome do jogo")

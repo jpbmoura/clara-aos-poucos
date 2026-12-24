@@ -1,6 +1,6 @@
 # Steam: conquistas e nuvem
 
-O jogo abre igual com ou sem a Steam. `scripts/conquistas.gd` decide o que foi ganho e anota no save (campo `conquistas`); `scripts/ponte_steam.gd` manda para a Steam, se ela estiver lá. Na demo (`demo` em `custom_features`) as conquistas só ficam no save, e o jogo completo as entrega ao lê-lo.
+O jogo abre igual com ou sem a Steam. `scripts/conquistas.gd` decide o que foi ganho e anota no save (campo `conquistas`); `scripts/ponte_steam.gd` manda para a Steam, se ela estiver lá. Na demo (`Demo.ativa`) as conquistas só ficam no save, e o jogo completo as entrega ao lê-lo.
 
 - As 21 conquistas: `dados/steam.json`. Nomes e descrições em português ali; nas outras línguas, em `dados/idiomas/`. As de quadro usam o nome do quadro.
 - Regra do GDD: nenhum texto cita Clara, irmã, morte ou a cadeira, e nenhum ícone usa o vermelho da fita. `testes/teste_conquistas.gd` confere os textos; `arte-fonte/conquistas.py` avisa se achar vermelho.
@@ -29,7 +29,7 @@ Auto-Cloud, só no painel: nada muda no código. A Steam baixa o save antes de a
 | Number of files per user | 5 |
 
 - Só `arvore.json`. As cópias (`arvore.copia*.json`) existem para o caso de um arquivo estragado neste computador. `opcoes.cfg` fica fora porque volume, brilho e tela cheia são de cada aparelho.
-- O save da demo não entra. A Valve desaconselha a nuvem compartilhada enquanto o jogo completo não sai; o jogo completo procura o da demo na pasta local.
+- O save da demo (`demo.json`) não entra. A Valve desaconselha a nuvem compartilhada enquanto o jogo completo não sai; o jogo completo procura o da demo na pasta local.
 - Duas contas da Steam no mesmo usuário do Windows dividem o mesmo save.
 - Teste com `testappcloudpaths <AppID>` no console da Steam: jogar num computador, fechar, abrir em outro. No Steam Deck o caminho passa pelo Proton e também precisa ser conferido.
 

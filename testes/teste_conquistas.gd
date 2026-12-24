@@ -172,6 +172,13 @@ func _steam() -> void:
 	c.no_acordou()
 	c.no_caiu()
 	_confere("testes e atalhos do editor não mandam nada", s.enviadas.size() == 2)
+	c.prog.grava = true
+	Demo.ativa = true
+	c.retomar()
+	_confere("na demo elas ficam só no save", s.enviadas.size() == 2 and "DE_UM_FOLEGO_SO" in c.prog.conquistas, s.enviadas)
+	Demo.ativa = false
+	c.retomar()
+	_confere("e o jogo completo as entrega", s.enviadas.back() == "DE_UM_FOLEGO_SO", s.enviadas)
 	Engine.unregister_singleton("Steam")
 	s.free()
 

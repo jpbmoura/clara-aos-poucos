@@ -48,7 +48,7 @@ func _init() -> void:
 	j.prog.zerar()
 	j._por_quadro()
 	j._menu()
-	for parte: Array in [["menu", _menu], ["abertura", _abertura], ["pausa", _pausa], ["carta", _carta], ["bancada", _bancada], ["parede", _parede], ["fim", _fim], ["final", _final]]:
+	for parte: Array in [["menu", _menu], ["abertura", _abertura], ["pausa", _pausa], ["carta", _carta], ["bancada", _bancada], ["parede", _parede], ["caderno", _caderno], ["fim", _fim], ["final", _final]]:
 		if so == "" or so == parte[0]:
 			await parte[1].call()
 	quit(1 if _falhas > 0 else 0)
@@ -325,6 +325,50 @@ func _parede() -> void:
 	await _tecla("ui_cancel")
 	_confere("a parede volta ao menu", m.visible)
 
+## O caderno só guarda o que já chegou, compara as partes prontas e devolve a bancada como estava.
+func _caderno() -> void:
+	j.prog.zerar()
+	j._por_quadro()
+	j._abrir_loja("")
+	await _espere(0.5)
+	var c: Caderno = j.atelie.caderno
+	await _clique(j.atelie.botao_caderno().get_center())
+	_confere("a bancada abre o caderno", c.visible and j.atelie.tela == Atelie.CADERNO and not j.atelie.bancada.visible)
+	_confere("no começo só há a primeira carta", c.paginas == [0] and c.textos(0).size() == 1)
+	await _tecla("ui_cancel")
+	_confere("Esc volta à bancada", j.atelie.tela == Atelie.LOJA and j.atelie.bancada.visible and not c.visible)
+	j.prog.ficha().metade = true
+	j.atelie._abrir_caderno()
+	_confere("o bilhete entra antes da carta, sem comparação", c.paginas == [0, 1] and c.textos(1).size() == 1 and not c.comparando())
+	c.seguir.emit()
+	j.prog.ir_para(3, j.prog.atalho)
+	j.prog.quadro += 1                   # a primeira parte de A Praia pronta, a segunda em curso
+	j._por_quadro()
+	j._abrir_loja("")
+	await _espere(0.5)
+	j.atelie.bancada.sel = "largura"
+	await _botao_controle(JOY_BUTTON_X)
+	Direcional.no_controle = false
+	_confere("X no controle abre no quadro mais novo", c.visible and c.paginas == [0, 1, 2, 3] and c.pagina == 3)
+	_confere("a parte pronta se compara e a carta que falta não aparece", c.comparando() and c._telas.size() == 1 and c.textos(3).is_empty())
+	await _espere(1.0)
+	j.atelie.apontar(Caderno.LUGAR.position + Vector2(Caderno.LUGAR.size.x * 0.8, 200), false)
+	await _espere(1.0)
+	_confere("o cursor leva a divisão", absf(c.corte - 0.8) < 0.01)
+	await _tecla("ui_accept")
+	await _espere(1.0)
+	_confere("a tecla mostra o quadro sem o azul", c.corte < 0.01)
+	await _tecla("ui_left")
+	_confere("a seta vira a página, com bilhete e carta", c.pagina == 2 and c.textos(2).size() == 2)
+	await _espere(1.0)
+	await _clique(c._aba(1).get_center())
+	_confere("a aba leva à página", c.pagina == 1)
+	await _clique(c._bt_voltar().get_center())
+	_confere("a bancada volta com o mesmo pote", j.atelie.tela == Atelie.LOJA and j.atelie.bancada.sel == "largura")
+	j.prog.quadro = j.prog.quadros.size() - 1
+	var tudo := str(range(11).map(c.textos))
+	_confere("antes do último nó, a carta final não está no caderno", not tudo.contains(Idioma.parte("final", (load("res://dados/final.json") as JSON).data.carta)[0]))
+
 ## O último nó cai e o final abre sozinho, sem placa nem carta de quadro antes; depois, o menu guarda o final.
 func _fim() -> void:
 	j.prog.quadro = j.prog.quadros.size() - 1
@@ -339,6 +383,14 @@ func _fim() -> void:
 	var m: Menu = j.atelie.menu_inicial
 	_confere("os créditos voltam ao menu", m.visible)
 	_confere("terminado o jogo, o menu troca Continuar por Rever o final", m.lista.itens[0].id == "final" and m.lista.itens.any(func(x: Dictionary) -> bool: return x.id == "parede"))
+	m._escolheu("caderno")
+	var c: Caderno = j.atelie.caderno
+	_confere("e o caderno se abre dali, com a carta final na última página", c.visible and c.paginas.size() == 11 and c.pagina == 0 and c.textos(10).size() == 2)
+	c._virar(10)
+	await _tecla("ui_down")
+	_confere("a seta para baixo passa à outra parte", c._parte == 1)
+	await _tecla("ui_cancel")
+	_confere("e volta ao menu", m.visible and not c.visible)
 	await _espere(1.5)
 
 func _final() -> void:
