@@ -17,6 +17,10 @@
 		"comeca": 35,
 		"dobra": 5
 	},
+	"minimo": {
+		"parte": 25.0,
+		"luta": 0.001
+	},
 	"recreio": {
 		"manchas": 1.25,
 		"vida": 0.4,

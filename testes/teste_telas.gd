@@ -219,7 +219,16 @@ func _guardar() -> void:
 	j._por_quadro()
 	var tinha: float = j.prog.pixels
 	j._nova_run()
+	_confere("sem limpar nada, a run não tem mínimo", j._minimo() == 0.0)
 	j.parede.varrer(Vector2(48, 27), 12.0)
+	var minimo: float = j._minimo()
+	j.notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	var so_limpou := Progresso.new()
+	_confere("quem só limpou recebe o mínimo", minimo > 0.0 and so_limpou.carregar() and so_limpou.pixels == tinha + minimo)
+	j.ganho = minimo * 3.0
+	j.notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	so_limpou = Progresso.new()
+	_confere("quem ganhou mais que o mínimo não recebe nada além", so_limpou.carregar() and so_limpou.pixels < tinha + minimo * 3.5)
 	j.ganho = 500.0
 	j.ganho_anil = 2
 	j.manchas.soltar_no(Vector2(960, 540), 100.0, "no", 0.4)

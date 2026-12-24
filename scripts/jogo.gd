@@ -1020,11 +1020,23 @@ func _acabou_solvente() -> void:
 		return
 	_secou()
 
+## O menos que uma rodada paga. Só a Esponja limpa para quem não estoura nada, e sem isto essa pessoa travava sem comprar.
+## Vale a maior das duas contas, nunca a soma: quem estoura manchas ganha muito mais do que isto.
+## A vitória fica de fora: a limpeza final já paga, e contaria a tela inteira como limpa nesta run.
+func _minimo() -> float:
+	if fase != RUN:
+		return 0.0
+	var m: Dictionary = prog.ondas.minimo
+	var limpou := maxf(0.0, parede.progresso() - _limpo_antes)
+	if manchas.chefe:                  # com a crosta acordada quase não há o que limpar: conta o tempo de luta
+		limpou += _t_seca * float(m.luta)
+	return roundf(limpou * float(m.parte) * float(prog.atual().valor) * float(prog.atual().dureza))
+
 func _encerrar() -> float:
 	var f := prog.ficha()
 	var p := parede.progresso()
 	_bagagem = roundf(ganho * prog.efeito("bagagem") * manchas.onda)
-	ganho += _bagagem
+	ganho = maxf(ganho + _bagagem, _minimo())
 	f.runs += 1
 	f.segundos += _t_run
 	f.onda = maxi(f.onda, manchas.onda)
@@ -1041,7 +1053,7 @@ func _encerrar() -> float:
 func _guardar_run() -> void:
 	if not prog.grava or not fase in [RUN, FECHANDO, NO]:
 		return
-	if licoes.segura(ganho) or (ganho < 1.0 and manchas.chefe == null):      # a primeira run ensina de novo, e a que nem começou não conta
+	if licoes.segura(ganho) or (maxf(ganho, _minimo()) < 1.0 and manchas.chefe == null):      # a primeira run ensina de novo, e a que nem começou não conta
 		return
 	var f := prog.ficha()
 	var ficha_antes := f.duplicate()
