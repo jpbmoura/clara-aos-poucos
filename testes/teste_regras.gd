@@ -299,6 +299,8 @@ func _abrigos() -> void:
 	for k in 9:
 		a.compasso(0)
 	_confere("em paz por tempo demais, abre sozinho", a.morta and m.abrigo == null and m.fere)
+	campo.passo(DT)
+	_confere("e, já aberto, não guarda de novo as que soltou", a not in campo.lista and m.abrigo == null and not m.fechada and m.fere)
 	_abrir("colo3")
 	j._acordar_no()
 	var c := campo.chefe

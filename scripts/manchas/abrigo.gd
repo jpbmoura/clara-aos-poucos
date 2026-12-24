@@ -30,6 +30,8 @@ func ao_nascer() -> void:
 	vgiro *= 0.2
 
 func mover(dt: float, _dir: Vector2, _dist: float) -> void:
+	if morta:                      # abriu neste compasso e só sai da lista no fim do passo: não guarda mais ninguém
+		return
 	v = Vector2.ZERO
 	hospedes = hospedes.filter(func(m: Mancha) -> bool: return not m.morta)
 	for m in campo.lista:
