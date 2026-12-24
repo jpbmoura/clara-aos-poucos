@@ -346,7 +346,7 @@
 			"adere": 8.0,
 			"ritmo_ref": 80,
 			"dureza": 88.0,
-			"valor": 3.95,
+			"valor": 4.7,
 			"demaos": 2,
 			"alcance": 1.4,
 			"tela": [
@@ -391,8 +391,8 @@
 			"sujeira": "15190f",
 			"adere": 9.0,
 			"ritmo_ref": 80,
-			"dureza": 170.0,
-			"valor": 3.95,
+			"dureza": 155.0,
+			"valor": 4.7,
 			"demaos": 2,
 			"alcance": 1.4,
 			"tela": [
@@ -443,8 +443,8 @@
 			"sujeira": "15190f",
 			"adere": 10.0,
 			"ritmo_ref": 80,
-			"dureza": 330.0,
-			"valor": 3.95,
+			"dureza": 270.0,
+			"valor": 4.7,
 			"demaos": 2,
 			"alcance": 1.4,
 			"tela": [
@@ -503,7 +503,7 @@
 			"adere": 25.0,
 			"ritmo_ref": 80,
 			"dureza": 380.0,
-			"valor": 5.0,
+			"valor": 5.6,
 			"demaos": 3,
 			"alcance": 1.4,
 			"tela": [
@@ -549,7 +549,7 @@
 			"adere": 29.0,
 			"ritmo_ref": 80,
 			"dureza": 520.0,
-			"valor": 5.0,
+			"valor": 5.6,
 			"demaos": 3,
 			"alcance": 1.4,
 			"tela": [
@@ -601,7 +601,7 @@
 			"adere": 28.0,
 			"ritmo_ref": 80,
 			"dureza": 680.0,
-			"valor": 5.0,
+			"valor": 5.6,
 			"demaos": 3,
 			"alcance": 1.4,
 			"tela": [
@@ -660,7 +660,7 @@
 			"adere": 66.0,
 			"ritmo_ref": 80,
 			"dureza": 1150.0,
-			"valor": 6.3,
+			"valor": 7.8,
 			"demaos": 3,
 			"alcance": 1.4,
 			"tela": [
@@ -706,7 +706,7 @@
 			"adere": 79.0,
 			"ritmo_ref": 80,
 			"dureza": 1600.0,
-			"valor": 6.3,
+			"valor": 7.8,
 			"demaos": 3,
 			"alcance": 1.4,
 			"tela": [
@@ -758,7 +758,7 @@
 			"adere": 72.0,
 			"ritmo_ref": 80,
 			"dureza": 2000.0,
-			"valor": 6.3,
+			"valor": 7.8,
 			"demaos": 3,
 			"alcance": 1.4,
 			"tela": [
