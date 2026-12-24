@@ -267,19 +267,24 @@ func _entrada() -> void:
 	_txt(tr("ENTRADA_CLIQUE"), 0, 560, 76, CREME, 1920, HORIZONTAL_ALIGNMENT_CENTER)
 	_txt(tr("ENTRADA_SOM"), 0, 630, 40, CINZA, 1920, HORIZONTAL_ALIGNMENT_CENTER)
 
+## Escreve o saldo de uma moeda e devolve onde a próxima pode começar.
+func _quantia(t: String, x: float, cor: Color) -> float:
+	_txt(t, x, 62, 54, cor)
+	return x + _fonte.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 54).x + 36.0
+
 func _loja() -> void:
 	draw_texture_rect(_fundo, Rect2(0, 0, 1920, 1080), false)
 	var q := prog.atual()
 	var f := prog.ficha()
-	# em cima: as três moedas
+	# em cima: as três moedas; quantia comprida empurra a seguinte
 	draw_rect(Rect2(34, 26, 32, 32), OURO)
-	_txt(tr("MOEDA_PIXELS") % Progresso.numero(_pixels), 82, 62, 54, OURO)
-	draw_rect(Rect2(474, 26, 32, 32), Color("9a78ec"))
-	_txt(tr("MOEDA_ANIL") % prog.anil, 522, 62, 54, Bancada.ANIL)
+	var x := maxf(474.0, _quantia(tr("MOEDA_PIXELS") % Progresso.numero(_pixels), 82, OURO))
+	draw_rect(Rect2(x, 26, 32, 32), Color("9a78ec"))
+	x = maxf(829.0, _quantia(tr("MOEDA_ANIL") % prog.anil, x + 48, Bancada.ANIL))
 	if prog.quadro_num() > 1:
 		var cor := Color(prog.tintas[prog.quadro_num() - 2].cor)
-		draw_circle(Vector2(846, 42), 17, cor)
-		_txt((tr("MOEDA_TINTA_1") if prog.tinta == 1 else tr("MOEDA_TINTA_N")) % prog.tinta, 880, 62, 54, cor.lightened(0.15))
+		draw_circle(Vector2(x + 17, 42), 17, cor)
+		_quantia((tr("MOEDA_TINTA_1") if prog.tinta == 1 else tr("MOEDA_TINTA_N")) % prog.tinta, x + 51, cor.lightened(0.15))
 	# direita, no alto: o quadro como está agora
 	_txt(tr("NOME_ANO") % [q.nome, q.ano], XF, 56, 48)
 	if q.tela[1] > 1:
@@ -329,9 +334,10 @@ func _ficha() -> void:
 		ramo = tr("POTE_TINTA_DE") % [prog.cor_tinta(u).nome, prog.cor_tinta(u).quadro]
 	_txt(u.nome, XF, 654, 48, cor)
 	_txt(ramo, XF, 686, 26, Bancada.AREIA)
-	_paragrafo(u.texto, XF, 722, LF, 28 if Idioma.atual == "zh" else 30)      # a linha chinesa é mais alta
+	var alto := Idioma.atual == "zh"      # a linha chinesa é mais alta: a letra encolhe e os níveis descem um pouco
+	_paragrafo(u.texto, XF, 718 if alto else 722, LF, 28 if alto else 30)
 	for i in int(u.max):
-		draw_rect(Rect2(XF + i * 20, 772 + 0, 15, 15), cor if i < n else Bancada.TABUA)
+		draw_rect(Rect2(XF + i * 20, 779 if alto else 772, 15, 15), cor if i < n else Bancada.TABUA)
 	_txt(prog.descreve(u.id, maxi(1, n)) if u.max == 1 or prog.no_teto(u) else "%s > %s" % [prog.descreve(u.id, n), prog.descreve(u.id, n + 1)], XF, 822, 32, CREME)
 	var b := _bt_comprar()
 	if prog.pode(u):

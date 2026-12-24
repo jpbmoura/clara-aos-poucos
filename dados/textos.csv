@@ -2,17 +2,17 @@ keys,pt_BR,en,es,zh
 TITULO,"Clara, aos Poucos","Clara, Little by Little","Clara, Little by Little","Clara, Little by Little"
 NOME_ANO,"%s, %s","%s, %s","%s, %s",%s，%s
 RUN_REFEITA,Refeita,Back again,Rehecha,复原了
-RUN_NO_AGUA,"O nó, protegido pela água","The knot, shielded by the water","El nudo, protegido por el agua",蓝结，正受海水保护
-RUN_NO_ACORDOU,O nó acordou,The knot has woken,El nudo despertó,蓝结醒了
-RUN_NO,O nó,The knot,El nudo,蓝结
+RUN_NO_AGUA,"A crosta, protegida pela água","The crust, safe underwater","La costra, bajo el agua",硬壳，正受海水保护
+RUN_NO_ACORDOU,A crosta acordou,The crust has woken,La costra despertó,硬壳醒了
+RUN_NO,A crosta,The crust,La costra,硬壳
 AVISO_SUAVE_LIGADO,Modo suave ligado,Gentle mode on,Modo suave activado,柔和模式：开
 AVISO_SUAVE_DESLIGADO,Modo suave desligado,Gentle mode off,Modo suave desactivado,柔和模式：关
 AVISO_SOM_DESLIGADO,Som desligado,Sound off,Sonido desactivado,声音：关
 AVISO_SOM_LIGADO,Som ligado,Sound on,Sonido activado,声音：开
-AVISO_GOLPE_1,1 golpe por batida,1 strike per beat,1 golpe por pulso,每拍 1 击
-AVISO_GOLPE_2,2 golpes por batida,2 strikes per beat,2 golpes por pulso,每拍 2 击
-AVISO_AJUSTE,Ajuste do golpe: %d ms,Strike timing: %d ms,Ajuste del golpe: %d ms,敲击校准：%d 毫秒
-BANCADA_VOLTA,De volta ao ateliê,Back at the workshop,De vuelta en el taller,回到工作室
+AVISO_GOLPE_1,1 pincelada por batida,1 stroke per beat,1 pincelada por pulso,每拍 1 笔
+AVISO_GOLPE_2,2 pinceladas por batida,2 strokes per beat,2 pinceladas por pulso,每拍 2 笔
+AVISO_AJUSTE,Ajuste da pincelada: %d ms,Stroke timing: %d ms,Ajuste de la pincelada: %d ms,落笔校准：%d 毫秒
+BANCADA_VOLTA,De volta à bancada,Back at the bench,De vuelta en la mesa de trabajo,回到工作台
 BANCADA_QUADRO_NOVO,Um quadro novo chegou,A new painting has arrived,Llegó un cuadro nuevo,新的一幅画送到了
 BANCADA_CENA_CONTINUA,A cena continua,The scene goes on,La escena continúa,画面还在延续
 MARE_DE_BAIXO,A maré vem de baixo,The tide is coming from below,La marea viene de abajo,潮水从下方涌来
@@ -27,35 +27,35 @@ RUN_ONDA_LIMPA_MAIS,Onda limpa  +%d,Clean wave  +%d,Oleada limpia  +%d,本波清
 RUN_MAIS_SEGUNDOS,+%s s,+%s s,+%s s,+%s 秒
 RUN_MENOS_SEGUNDOS,-%s s,-%s s,-%s s,-%s 秒
 RUN_FOLEGO,Último fôlego,Second wind,Último aliento,最后一口气
-RESUMO_RECORDE,"Onda %d (recorde), manchas: %d, +%s pixels","Wave %d (best), stains: %d, +%s pixels","Oleada %d (récord), manchas: %d, +%s píxeles",第 %d 波（新高），污渍 %d，+%s 像素
-RESUMO,"Onda %d, manchas: %d, +%s pixels","Wave %d, stains: %d, +%s pixels","Oleada %d, manchas: %d, +%s píxeles",第 %d 波，污渍 %d，+%s 像素
+RESUMO_RECORDE,"Onda %d (recorde), manchas: %d, +%s de pigmento","Wave %d (best), stains: %d, +%s pigment","Oleada %d (récord), manchas: %d, +%s pigmento",第 %d 波（新高），污渍 %d，+%s 色粉
+RESUMO,"Onda %d, manchas: %d, +%s de pigmento","Wave %d, stains: %d, +%s pigment","Oleada %d, manchas: %d, +%s pigmento",第 %d 波，污渍 %d，+%s 色粉
 RESUMO_ANIL,", +%d anil",", +%d indigo",", +%d de añil",，+%d 靛蓝
 RUN_ONDA,Onda %d,Wave %d,Oleada %d,第 %d 波
 ENTRADA_CLIQUE,Clique para entrar,Click to enter,Haz clic para entrar,点击进入
 ENTRADA_SOM,Use som ou fone.,Best with sound or headphones.,Mejor con sonido o auriculares.,建议打开声音或佩戴耳机。
 MENU_CONTINUAR,Continuar,Continue,Continuar,继续
 MENU_COMECAR,Começar,Start,Empezar,开始
-MENU_COMO_JOGAR,"Só mova o mouse. O quadrado golpeia sozinho, na batida. Fuja com o centro dele.","Just move the mouse. The square strikes on its own, on the beat. Keep its center out of reach.","Solo mueve el ratón. El cuadrado golpea solo, con el ritmo. Mantén su centro a salvo.",只需移动鼠标。方框会随节拍自动敲击。别让污渍碰到它的中心。
-MENU_TECLAS,Atalhos:  Esc pausa    S modo suave    M som    F tela cheia    R encerra a run,Shortcuts:  Esc pause    S gentle mode    M sound    F full screen    R end the run,Atajos:  Esc pausa    S modo suave    M sonido    F pantalla completa    R terminar la partida,快捷键：  Esc 暂停    S 柔和模式    M 声音    F 全屏    R 结束本局
+MENU_COMO_JOGAR,"Só mova o mouse. As pinceladas saem sozinhas, na batida. Não deixe nada encostar no centro do pincel.","Just move the mouse. The brush paints its strokes on the beat, by itself. Keep its center out of reach.","Solo mueve el ratón. Las pinceladas salen solas, con el ritmo. Mantén a salvo el centro del pincel.",只需移动鼠标。画笔会随节拍自动落笔。别让污渍碰到它的中心。
+MENU_TECLAS,Atalhos:  Esc pausa    S modo suave    M som    F tela cheia    R encerra a rodada,Shortcuts:  Esc pause    S gentle mode    M sound    F full screen    R end the run,Atajos:  Esc pausa    S modo suave    M sonido    F pantalla completa    R terminar la partida,快捷键：  Esc 暂停    S 柔和模式    M 声音    F 全屏    R 结束本局
 MENU_CONTROLE,No controle:  a alavanca esquerda move    a direita move devagar    Start pausa,Controller:  left stick moves    right stick moves slowly    Start pauses,Con mando:  la palanca izquierda mueve    la derecha mueve despacio    Start pausa,手柄：  左摇杆移动    右摇杆慢速移动    Start 暂停
 BOAS_TITULO,Antes de começar,Before we begin,Antes de empezar,开始之前
 BOAS_VOLUME,Volume,Volume,Volumen,音量
 BOAS_SUAVE_DICA,O modo suave diminui o brilho e o tremor da tela.,Gentle mode softens the flashes and the screen shake.,El modo suave reduce los destellos y el temblor de la pantalla.,柔和模式会减弱画面的闪光与震动。
 BOAS_SEGUIR,Abrir o ateliê,Open the workshop,Abrir el taller,打开工作室的门
 BOAS_DEPOIS,"Depois, tudo isso muda nas opções.",You can change all of this later in the options.,Después puedes cambiar todo esto en las opciones.,这些之后都可以在选项里更改。
-CARTA_VER_UPGRADES,Clique para ver os upgrades novos,Click to see the new upgrades,Haz clic para ver las mejoras nuevas,点击查看新的升级
+CARTA_VER_UPGRADES,Clique para ver os potes novos,Click to see the new jars,Haz clic para ver los tarros nuevos,点击查看新的颜料罐
 CARTA_COMECAR,Clique para começar,Click to start,Haz clic para empezar,点击开始
-MOEDA_PIXELS,%s pixels,%s pixels,%s píxeles,%s 像素
+MOEDA_PIXELS,%s de pigmento,%s pigment,%s de pigmento,%s 色粉
 MOEDA_ANIL,%s de anil,%s indigo,%s de añil,%s 靛蓝
 MOEDA_TINTA_1,%d tinta,%d paint,%d color,%d 份颜料
 MOEDA_TINTA_N,%d tintas,%d paints,%d colores,%d 份颜料
-BANCADA_TELA,tela %d de %d,panel %d of %d,panel %d de %d,第 %d 幅，共 %d 幅
+BANCADA_TELA,parte %d de %d,part %d of %d,parte %d de %d,第 %d 部分，共 %d 部分
 BANCADA_LIMPO,%d%% limpo,%d%% clean,%d%% limpio,已清洁 %d%%
-BANCADA_RUN,"Run %d, melhor onda %d","Run %d, best wave %d","Partida %d, mejor oleada %d",第 %d 局，最高第 %d 波
-BANCADA_NO,O nó está acordado. Vença-o para terminar.,The knot is awake. Beat it to finish.,El nudo está despierto. Véncelo para terminar.,蓝结已醒。击败它，这幅画才算完成。
+BANCADA_RUN,"Rodada %d, melhor onda %d","Run %d, best wave %d","Partida %d, mejor oleada %d",第 %d 局，最高第 %d 波
+BANCADA_NO,A crosta está acordada. Vença-a para terminar.,The crust is awake. Beat it to finish.,La costra está despierta. Véncela para terminar.,硬壳已醒。击败它，这幅画才算完成。
 BANCADA_PISTA,Pista escondida,Hidden clue,Pista escondida,尚未发现的线索
 BOTAO_CONTINUAR,Continuar,Continue,Continuar,继续
-BOTAO_COMECAR_TELA,Começar esta tela,Start this panel,Empezar este panel,开始这一幅
+BOTAO_COMECAR_TELA,Começar esta parte,Start this part,Empezar esta parte,开始这一部分
 BOTAO_COMECAR_QUADRO,Começar este quadro,Start this painting,Empezar este cuadro,开始这幅画
 BOTAO_MENU,Voltar ao menu,Back to the menu,Volver al menú,返回主菜单
 TECLA_ESPACO,espaço,space,espacio,空格
@@ -76,11 +76,11 @@ POTE_FALTAM,Faltam %s,%s short,Faltan %s,还差 %s
 POTE_FALTA,Falta %s,%s short,Falta %s,还差 %s
 VITORIA_CONTINUA,A cena continua à direita.,The scene goes on to the right.,La escena continúa a la derecha.,画面向右延续。
 BOTAO_VER_QUADRO,Ver o quadro inteiro,See the whole painting,Ver el cuadro entero,查看整幅画
-BOTAO_PROXIMA_TELA,Próxima tela,Next panel,Siguiente panel,下一幅
+BOTAO_PROXIMA_TELA,Próxima parte,Next part,Siguiente parte,下一部分
 BOTAO_PROXIMO_QUADRO,Próximo quadro,Next painting,Siguiente cuadro,下一幅画
 FIM_TITULO,"A Estação, 1941","The Station, 1941","La estación, 1941",车站，1941
-FIM_TELA,"Tela %d: runs: %d, %d min jogando, melhor onda %d","Panel %d: runs: %d, %d min played, best wave %d","Panel %d: partidas: %d, %d min de juego, mejor oleada %d",第 %d 幅：共 %d 局，用时 %d 分钟，最高第 %d 波
-FIM_CONVITE,A árvore continua em O Colo. Deu vontade de comprar o próximo pote?,The tree goes on in In Her Arms. Tempted by the next jar?,El árbol sigue en «En brazos». ¿Te quedaste con ganas del próximo tarro?,升级树会在《怀抱》中继续。想不想再买下一罐？
+FIM_TELA,"Parte %d: rodadas: %d, %d min jogando, melhor onda %d","Part %d: runs: %d, %d min played, best wave %d","Parte %d: partidas: %d, %d min de juego, mejor oleada %d",第 %d 部分：共 %d 局，用时 %d 分钟，最高第 %d 波
+FIM_CONVITE,A árvore continua em O Colo. Deu vontade de comprar o próximo pote?,The tree goes on in In Her Arms. Tempted by the next jar?,El árbol sigue en «En brazos». ¿Te quedaste con ganas del próximo tarro?,《怀抱》里还有更多颜料罐。想不想再买下一罐？
 POTE_CHEIO_CURTO,cheio,full,lleno,已满
 RUN_GIRO,Giro,Twirl,Giro,旋转
 RUN_APITO,Piuí!,Choo-choo!,"¡Chu, chu!",呜——！
@@ -107,7 +107,7 @@ OPCAO_MUSICA,Música,Music,Música,音乐
 OPCAO_EFEITOS,Efeitos,Effects,Efectos,音效
 OPCAO_TELA_CHEIA,Tela cheia,Full screen,Pantalla completa,全屏
 OPCAO_SUAVE,Modo suave,Gentle mode,Modo suave,柔和模式
-OPCAO_GOLPES,Golpes por batida,Strikes per beat,Golpes por pulso,每拍敲击数
+OPCAO_GOLPES,Pinceladas por batida,Strokes per beat,Pinceladas por pulso,每拍笔数
 OPCAO_TEXTO,Texto das cartas,Letters appear,Texto de las cartas,信件文字
 OPCAO_TEXTO_ANIMADO,Escrito aos poucos,Little by little,Poco a poco,逐字显示
 OPCAO_TEXTO_NA_HORA,De uma vez,All at once,De una vez,一次显示
@@ -116,8 +116,8 @@ OPCAO_VIBRACAO,Vibração,Vibration,Vibración,振动
 OPCAO_SIM,Sim,Yes,Sí,开
 OPCAO_NAO,Não,No,No,关
 PAUSA_TITULO,Pausa,Paused,Pausa,暂停
-PAUSA_VOLTAR,Voltar à run,Back to the run,Volver a la partida,回到本局
-PAUSA_ENCERRAR,Encerrar a run,End the run,Terminar la partida,结束本局
+PAUSA_VOLTAR,Voltar à rodada,Back to the run,Volver a la partida,回到本局
+PAUSA_ENCERRAR,Encerrar a rodada,End the run,Terminar la partida,结束本局
 ABERTURA_ANO,1995,1995,1995,1995
 ABERTURA_LUGAR,Ateliê de restauração,A restoration workshop,Taller de restauración,一间画作修复工作室
 ABERTURA_ABRIR,Clique para abrir o envelope,Click to open the envelope,Haz clic para abrir el sobre,点击拆开信封
@@ -125,20 +125,20 @@ CARTA_GUARDAR,Clique para guardar a carta,Click to put the letter away,Haz clic 
 CARTA_TITULO,Carta de Helena,A letter from Helena,Una carta de Helena,海伦娜的来信
 ASSINATURA,Helena,Helena,Helena,海伦娜
 CHEGADA_NUMERO,Quadro %d,Painting %d,Cuadro %d,第 %d 幅画
-PLACA_TELA,Tela %d pronta na run %d,Panel %d finished on run %d,Panel %d terminado en la partida %d,第 %d 幅，完成于第 %d 局
-PLACA_PRONTO,Restaurado na run %d,Restored on run %d,Restaurado en la partida %d,修复于第 %d 局
+PLACA_TELA,Parte %d pronta na rodada %d,Part %d finished on run %d,Parte %d terminada en la partida %d,第 %d 部分，完成于第 %d 局
+PLACA_PRONTO,Restaurado na rodada %d,Restored on run %d,Restaurado en la partida %d,修复于第 %d 局
 FIM_MENU,Voltar ao menu,Back to the menu,Volver al menú,返回主菜单
 CREDITOS_SAIR,Sair  [Esc],Leave  [Esc],Salir  [Esc],离开  [Esc]
 CREDITOS_OBRIGADO,Obrigado por jogar.,Thank you for playing.,Gracias por jugar.,感谢你的游玩。
 LICENCAS_GODOT,Licença do Godot Engine (MIT),Godot Engine license (MIT),Licencia de Godot Engine (MIT),Godot Engine 许可证（MIT）
 LICENCAS_FONTES,Licença das letras (OFL),Typeface license (OFL),Licencia de las tipografías (OFL),字体许可证（OFL）
-LICAO_GOLPE,Passe por cima. O golpe sai sozinho.,Pass over it. The strike comes on its own.,Pásale por encima. El golpe sale solo.,移到它上面，方框会自己敲击。
+LICAO_GOLPE,Passe por cima. A pincelada sai sozinha.,Pass over it. The stroke comes on its own.,Pásale por encima. La pincelada sale sola.,移到它上面，画笔会自己落笔。
 LICAO_CENTRO,Não deixe encostar no centro.,Don't let it touch the center.,No dejes que toque el centro.,别让它碰到中心。
 LICAO_SOLVENTE,O solvente é o seu tempo.,Solvent is your time.,El disolvente es tu tiempo.,溶剂就是你的时间。
 LICAO_LIMPO,O que você limpou fica limpo.,What you have cleaned stays clean.,Lo que limpiaste queda limpio.,擦干净的地方，不会再变脏。
 LICAO_GOTA,Gotas devolvem tempo.,Drops give time back.,Las gotas devuelven tiempo.,液滴会补回时间。
 LICAO_ANIL,Anil compra os potes especiais.,Indigo buys the special jars.,El añil compra los tarros especiales.,靛蓝可以购买特殊的颜料罐。
 LICAO_PISTA,Uma pista. Há três em cada quadro.,A clue. There are three in every painting.,Una pista. Hay tres en cada cuadro.,一条线索。每幅画里都有三条。
-LICAO_NO,"O nó guarda o dano, mesmo se o solvente acabar.","The knot keeps its damage, even if your solvent runs out.","El nudo conserva el daño, aunque se acabe el disolvente.",就算溶剂耗尽，蓝结受的伤也不会恢复。
-LICAO_NO_COLO,Fique parado perto do nó e ele se abre.,Hold still near the knot and it opens.,Quédate quieto cerca del nudo y se abre.,在蓝结旁边停住不动，它就会打开。
+LICAO_NO,"A crosta guarda o dano, mesmo se o solvente acabar.","The crust keeps its damage, even if your solvent runs out.","La costra conserva el daño, aunque se acabe el disolvente.",就算溶剂耗尽，硬壳受的伤也不会恢复。
+LICAO_NO_COLO,Fique parado perto da crosta e ela se abre.,Hold still near the crust and it opens.,Quédate quieto cerca de la costra y se abre.,在硬壳旁边停住不动，它就会打开。
 LICAO_PANO,"O pano esconde manchas. Perto do pincel, ele se levanta.",The cloth hides stains. It lifts where the brush comes near.,"El paño esconde manchas. Cerca del pincel, se levanta.",布下面藏着污渍。画笔靠近，布就会掀起来。

@@ -11,6 +11,7 @@ Jogo incremental para a Steam (em inglês, "Clara, Little by Little"). O jogador
 ## Regras
 - Número de jogo fica em `dados/`, não no código.
 - Texto que o jogador lê fica em `dados/textos.csv` e entra por `tr("CHAVE")` escrito por extenso. Cartas, nomes de quadros, da árvore, licenças e final ficam nos JSON.
+- Para quem joga, os nomes são: crosta (nó, no código), pincel (cursor), pincelada (golpe), rodada (run), pigmento (pixels), pote (upgrade), mancha escura (mestra) e parte (tela). O código fica com os antigos.
 - Quatro línguas: chave nova no CSV leva `en`, `es` e `zh`; texto dos JSON leva a versão em `dados/idiomas/`. Tom e glossário em `ferramentas/localizacao.md`.
 - Mundo: parede de 96x54 blocos de 20 unidades, desenhada a 90%, o que dá 18 pixels por bloco em 1080p. Posição do mouse passa por `Moldura.para_mundo`.
 - O save guarda telas pelo `id`. Mudou o formato: suba `VERSAO`, converta o antigo e teste. Nunca grave por posição na lista.

@@ -19,23 +19,27 @@ O português é o original e só muda com Jota. As outras línguas contam a mesm
 - Chinês: simplificado. O português não diz qual irmã é a mais velha; o chinês obriga, e Clara é 姐姐. Na carta do quadro 4 o nome sai como 克拉拉（Clara）, para a letra C do berço fazer sentido.
 
 ## Glossário
+Nomes decididos por Jota em 23/12/2026. Entre parênteses, como o código e os dados chamam a mesma coisa: lá o nome antigo fica. Para quem joga, só o novo.
 
 | Português | Inglês | Espanhol | Chinês |
 |---|---|---|---|
-| run | run | partida | 局 |
+| rodada (código: run) | run | partida | 局 |
 | mancha | stain | mancha | 污渍 |
-| mancha mestra | master stain | mancha maestra | 大污渍 |
-| nó | knot | nudo | 蓝结 |
+| mancha escura (mestra) | dark stain | mancha oscura | 深色污渍 |
+| crosta (nó) | crust | costra | 硬壳 |
+| pincel (cursor, quadrado) | brush | pincel | 画笔 |
 | onda (de manchas) | wave | oleada | 波 |
 | onda (do mar) | swell | ola | 浪 |
-| golpe | strike | golpe | 敲击 |
+| pincelada (golpe) | stroke | pincelada | 一笔, 笔触 |
 | batida | beat | pulso | 拍 |
 | compasso | bar | compás | 小节 |
+| pigmento (pixels) | pigment | pigmento | 色粉 |
 | solvente | solvent | disolvente | 溶剂 |
 | anil | indigo | añil | 靛蓝 |
 | tinta | paint, color | pintura, color ("tinta" é de caneta) | 颜料 |
-| pote | jar | tarro | 颜料罐 |
-| tela (parte do quadro) | panel | panel | 幅 |
+| pote (upgrade) | jar | tarro | 颜料罐 |
+| bancada | bench | mesa de trabajo | 工作台 |
+| parte do quadro (tela) | part | parte | 部分 |
 | pista | clue | pista | 线索 |
 | ateliê do jogador | workshop | taller | 工作室 |
 | O Ateliê (quadro 10) | The Studio | El estudio | 画室 |
