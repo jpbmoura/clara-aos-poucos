@@ -814,10 +814,10 @@
 			"nome": "A Estação",
 			"ano": "1941",
 			"sujeira": "14171a",
-			"adere": 178.0,
+			"adere": 200.0,
 			"ritmo_ref": 80,
 			"dureza": 3000.0,
-			"valor": 8.0,
+			"valor": 12.0,
 			"demaos": 4,
 			"alcance": 1.4,
 			"tela": [
@@ -851,7 +851,8 @@
 					"desde": 1,
 					"ate": 0.08
 				}
-			]
+			],
+			"esponja": 0.87
 		},
 		{
 			"id": "estacao2",
@@ -860,10 +861,10 @@
 			"nome": "A Estação",
 			"ano": "1941",
 			"sujeira": "14171a",
-			"adere": 249.0,
+			"adere": 290.0,
 			"ritmo_ref": 80,
 			"dureza": 4000.0,
-			"valor": 8.0,
+			"valor": 12.0,
 			"demaos": 4,
 			"alcance": 1.4,
 			"tela": [
@@ -903,7 +904,8 @@
 					"desde": 2,
 					"ate": 0.25
 				}
-			]
+			],
+			"esponja": 0.87
 		},
 		{
 			"id": "estacao3",
@@ -912,10 +914,10 @@
 			"nome": "A Estação",
 			"ano": "1941",
 			"sujeira": "14171a",
-			"adere": 220.0,
+			"adere": 250.0,
 			"ritmo_ref": 80,
 			"dureza": 4700.0,
-			"valor": 8.0,
+			"valor": 12.0,
 			"demaos": 4,
 			"alcance": 1.4,
 			"tela": [
@@ -955,7 +957,8 @@
 					"desde": 2,
 					"ate": 0.35
 				}
-			]
+			],
+			"esponja": 0.87
 		},
 		{
 			"id": "estacao4",
@@ -964,10 +967,10 @@
 			"nome": "A Estação",
 			"ano": "1941",
 			"sujeira": "14171a",
-			"adere": 252.0,
+			"adere": 290.0,
 			"ritmo_ref": 80,
 			"dureza": 5600.0,
-			"valor": 8.0,
+			"valor": 12.0,
 			"demaos": 4,
 			"alcance": 1.4,
 			"tela": [
@@ -1004,7 +1007,8 @@
 				17,
 				22
 			],
-			"chefe": "no_janela"
+			"chefe": "no_janela",
+			"esponja": 0.87
 		},
 		{
 			"id": "colo1",
@@ -1013,10 +1017,10 @@
 			"nome": "O Colo",
 			"ano": "1945",
 			"sujeira": "15131c",
-			"adere": 260.0,
+			"adere": 380.0,
 			"ritmo_ref": 80,
 			"dureza": 8000.0,
-			"valor": 10.0,
+			"valor": 20.0,
 			"demaos": 5,
 			"alcance": 1.4,
 			"tela": [
@@ -1051,7 +1055,7 @@
 					"ate": 0.1
 				}
 			],
-			"esponja": 0.25
+			"esponja": 0.172
 		},
 		{
 			"id": "colo2",
@@ -1060,10 +1064,10 @@
 			"nome": "O Colo",
 			"ano": "1945",
 			"sujeira": "15131c",
-			"adere": 300.0,
+			"adere": 440.0,
 			"ritmo_ref": 80,
 			"dureza": 10500.0,
-			"valor": 10.0,
+			"valor": 20.0,
 			"demaos": 5,
 			"alcance": 1.4,
 			"tela": [
@@ -1104,7 +1108,7 @@
 					"ate": 0.26
 				}
 			],
-			"esponja": 0.25
+			"esponja": 0.172
 		},
 		{
 			"id": "colo3",
@@ -1113,10 +1117,10 @@
 			"nome": "O Colo",
 			"ano": "1945",
 			"sujeira": "15131c",
-			"adere": 280.0,
+			"adere": 410.0,
 			"ritmo_ref": 80,
 			"dureza": 13000.0,
-			"valor": 10.0,
+			"valor": 20.0,
 			"demaos": 5,
 			"alcance": 1.4,
 			"tela": [
@@ -1164,7 +1168,7 @@
 				48
 			],
 			"chefe": "no_colo",
-			"esponja": 0.25
+			"esponja": 0.172
 		},
 		{
 			"id": "atelie1",
@@ -1173,10 +1177,10 @@
 			"nome": "O Ateliê",
 			"ano": "1945",
 			"sujeira": "15131c",
-			"adere": 430.0,
+			"adere": 990.0,
 			"ritmo_ref": 80,
 			"dureza": 16500.0,
-			"valor": 12.5,
+			"valor": 30.0,
 			"demaos": 5,
 			"alcance": 1.4,
 			"tela": [
@@ -1250,7 +1254,7 @@
 					"ate": 0.55
 				}
 			],
-			"esponja": 0.13,
+			"esponja": 0.057,
 			"pano": true
 		},
 		{
@@ -1260,10 +1264,10 @@
 			"nome": "O Ateliê",
 			"ano": "1945",
 			"sujeira": "15131c",
-			"adere": 500.0,
+			"adere": 1150.0,
 			"ritmo_ref": 80,
 			"dureza": 21000.0,
-			"valor": 12.5,
+			"valor": 30.0,
 			"demaos": 5,
 			"alcance": 1.4,
 			"tela": [
@@ -1316,7 +1320,7 @@
 					"ate": 0.4
 				}
 			],
-			"esponja": 0.13,
+			"esponja": 0.057,
 			"pano": true
 		},
 		{
@@ -1326,10 +1330,10 @@
 			"nome": "O Ateliê",
 			"ano": "1945",
 			"sujeira": "15131c",
-			"adere": 530.0,
+			"adere": 1220.0,
 			"ritmo_ref": 80,
 			"dureza": 26000.0,
-			"valor": 12.5,
+			"valor": 30.0,
 			"demaos": 5,
 			"alcance": 1.4,
 			"tela": [
@@ -1338,7 +1342,7 @@
 			],
 			"verdadeira": "res://arte/atelie3_verdadeira.png",
 			"falsa": "res://arte/atelie3_falsa.png",
-			"vida_no": 900000000.0,
+			"vida_no": 350000000.0,
 			"antes": "",
 			"regra": "",
 			"carta": "",
@@ -1409,7 +1413,7 @@
 				47
 			],
 			"chefe": "no_atelie",
-			"esponja": 0.13,
+			"esponja": 0.057,
 			"pano": true
 		}
 	],
