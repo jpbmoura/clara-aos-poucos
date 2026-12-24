@@ -26,7 +26,12 @@ func _init() -> void:
 	d.caminho = ARQUIVO
 	j.add_child(d)
 	j._nova_run()
+	var parou := false
 	for i in 30 * 600:
+		if j.atelie.tela == Atelie.LOJA and not parou:
+			parou = true
+			await process_frame
+			d._t += 7.0                # sete segundos olhando os potes
 		if j.prog.ficha().runs >= 1 and j.fase == j.RUN:
 			break
 		await process_frame
@@ -41,7 +46,7 @@ func _init() -> void:
 	d.free()
 	var texto := FileAccess.get_file_as_string(ARQUIVO)
 	print(texto)
-	for trecho: String in ["Computador: ", "Rodada 1 de O Casamento, parte 1 de 1: ", " fps (1% mais lento: ", "Comprou: Força", "PRIMEIRA COMPRA: ", "Bancada: ", "Modo suave ligado", "TERMINOU O Casamento, parte 1 de 1: 1 rodadas", "Fechou no meio de uma rodada", "Tempo com o jogo aberto: "]:
+	for trecho: String in ["Computador: ", "Rodada 1 de O Casamento, parte 1 de 1: ", " fps (1% mais lento: ", "Comprou: Força", "PRIMEIRA COMPRA: ", "Bancada: 7 s", "Modo suave ligado", "TERMINOU O Casamento, parte 1 de 1: 1 rodadas", "Fechou no meio de uma rodada", "Tempo com o jogo aberto: "]:
 		_confere("anota \"%s\"" % trecho, texto.contains(trecho))
 	DirAccess.remove_absolute(ARQUIVO)
 	quit(1 if _falhas > 0 else 0)

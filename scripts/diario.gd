@@ -17,7 +17,8 @@ var _antes := 0                    ## microssegundos do último quadro desenhado
 var _t := 0.0                      ## segundos desde que o jogo abriu
 var _na_run := false
 var _tela := -1
-var _desde := 0.0                  ## quando a tela ou a rodada de agora começou
+var _desde := 0.0                  ## quando a rodada de agora começou
+var _tela_desde := 0.0             ## o mesmo, para a tela: as duas trocam no mesmo quadro
 var _pausado := 0.0
 var _pausas := 0
 var _em_pausa := false
@@ -145,16 +146,15 @@ func _acabou_rodada() -> void:
 	s += ", com controle" if _com_controle > (_t - _desde) * 0.5 else ""
 	s += ", %d pausa(s), %s" % [_pausas, _duracao(_pausado)] if _pausas > 0 else ""
 	anotar(s)
-	_desde = _t
 
 ## Quanto tempo a pessoa ficou em cada tela: mostra se leu as cartas ou passou direto.
 func _trocou_tela() -> void:
 	if TELAS.has(_tela):
 		if _tela == Atelie.LOJA:
 			_ver_compras()
-		anotar("%s: %s" % [_maiuscula(TELAS[_tela]), _duracao(_t - _desde)])
+		anotar("%s: %s" % [_maiuscula(TELAS[_tela]), _duracao(_t - _tela_desde)])
 	if jogo.atelie.tela != Atelie.NADA:
-		_desde = _t
+		_tela_desde = _t
 	_tela = jogo.atelie.tela
 
 func _maiuscula(s: String) -> String:
