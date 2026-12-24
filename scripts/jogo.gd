@@ -210,6 +210,7 @@ func _ready() -> void:
 	atelie.zerar.connect(_zerar)
 	atelie.opcao_mudou.connect(_aplicar_opcoes)
 	atelie.menu.connect(_menu)
+	atelie.da_demo.connect(_trazer_da_demo)
 	prog.carregar()
 	_por_quadro()
 	_aplicar_opcoes()
@@ -406,7 +407,7 @@ func _comprou(_u: Dictionary) -> void:
 func _menu() -> void:
 	musica.modo = Musica.MENU
 	fase = MENU
-	atelie.tem_salvo = prog.quadro > 0 or prog.ficha().runs > 0
+	atelie.tem_salvo = prog.comecou()
 	atelie.abrir(Atelie.INICIO)
 
 func _seguir() -> void:
@@ -416,7 +417,7 @@ func _seguir() -> void:
 			_menu()
 		Atelie.INICIO:
 			if prog.acabou():
-				atelie.abrir(Atelie.FIM)
+				_fim_da_demo()
 			elif atelie.tem_salvo:
 				atelie.resumo = tr("BANCADA_VOLTA")
 				atelie.fracao_antes = prog.ficha().limpo
@@ -430,7 +431,14 @@ func _seguir() -> void:
 			else:
 				_abrir_loja(tr("BANCADA_QUADRO_NOVO"))
 		Atelie.LOJA:
-			_nova_run()
+			if not prog.acabou():
+				_nova_run()
+			elif Demo.tem_pagina():
+				Demo.abrir_pagina()
+			else:
+				_menu()
+		Atelie.FIM:
+			_fim_da_demo()
 		Atelie.VITORIA:
 			if not prog.acabou() and prog.atual().tela[0] > 1:
 				_passar_tela()
@@ -444,6 +452,23 @@ func _seguir() -> void:
 				_abrir_loja("")                 # a espera da chegada mudaria a hora dos sorteios das partidas de referência
 			else:
 				atelie.abrir(Atelie.CARTA)      # e dali para a bancada: há pixels da vitória para gastar
+
+## A última bancada da demo: a tinta de A Praia acende o pote que só trabalha no quadro seguinte.
+func _fim_da_demo() -> void:
+	musica.modo = Musica.LOJA
+	_abrir_loja("")
+
+## O jogo completo continua de onde a demo parou.
+func _trazer_da_demo() -> void:
+	prog.trazer_da_demo()
+	atelie.bancada.esquecer()
+	_por_quadro()
+	_menu()
+	if prog.ficha().runs > 0:
+		_seguir()
+	else:
+		musica.modo = Musica.LOJA
+		atelie.abrir(Atelie.CARTA)     # quadro que a demo não tinha: a chegada dele vem antes da bancada
 
 func _abrir_loja(resumo: String) -> void:
 	atelie.resumo = resumo
