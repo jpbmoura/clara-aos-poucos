@@ -72,6 +72,8 @@ var ARVORE = [];
   no('limpeza', 'respingo', 'Respingo', 0, 1, 'forca', P, 0.7, 1.88, 10, 1, ['l', 7], ['+', 30, 7, ' blocos'], '104418BC3D184210', 'Cada mancha que estoura limpa mais do quadro.');
   no('limpeza', 'poca', 'Poça', -1, 1, 'respingo', P, 0.8, 2.22, 10, 5, ['l', 10], ['+', 0, 10, ' blocos a mais'], '914A3CFE7F3C5289', 'O respingo se espalha antes de secar.', 1);
   no('limpeza', 'esponja', 'Esponja', -1, 2, 'respingo', P, 1.2, 2.22, 5, 2, ['l', 4], ['+', 0, 3, ' blocos por batida'], '7EFFDBFFB7FF7E00', 'Só de passar, o pincel já vai limpando a sujeira.');
+  no('limpeza', 'enxague', 'Enxágue', 1, 2, 'respingo', P, 1, 2.5, 4, 7, ['l', 18], ['^', 100, 1.2, '% de limpeza', 0.1], '183C7EFFFF7E0055', 'Respingo, Poça e Esponja limpam mais. Cada nível rende mais que o anterior.');
+  no('limpeza', 'enxurrada', 'Enxurrada', 2, 3, 'enxague', P, 2, 2.2, 5, 9, ['l', 26], ['^', 100, 1.2, '% de limpeza', 0.1], 'C6EF39C6EF39C6EF', 'A água leva tudo de uma vez. Cada nível arrasta mais sujeira que o último.', 1);
   no('limpeza', 'corrente', 'Corrente', 0, 2, 'respingo', P, 2.4, 2.72, 4, 1, ['d', 1.12], ['+', 0, 1, ' saltos'], 'C0C0201818040303', 'O estouro salta para as manchas vizinhas.');
   no('limpeza', 'elo', 'Elo', 0, 3, 'corrente', P, 0.8, 2.22, 4, 4, ['d', 1.08], ['+', 60, 10, '% da força'], 'C0C32B1818D4C303', 'O salto perde menos força no caminho.');
   no('limpeza', 'espirro', 'Espirro', 1, 3, 'corrente', A, 5, 1, 1, 2, ['d', 1.25], ['+', 0, 4, ' pingos'], '8142001818004281', 'Cada mancha estourada atira pingos que ferem as outras.');

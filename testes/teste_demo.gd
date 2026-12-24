@@ -75,6 +75,17 @@ func _terminar() -> void:
 	await _espere(4.0)
 	j.atelie.clicar(Fim.BOTAO.get_center())
 	_na_bancada("depois do quadro, a bancada")
+	_no_caderno()
+
+## O caderno da demo para em A Praia e devolve a bancada com o convite.
+func _no_caderno() -> void:
+	j.atelie._abrir_caderno()
+	var c: Caderno = j.atelie.caderno
+	_confere("o caderno da demo vai até A Praia, com a carta dela", c.visible and c.paginas == [0, 1, 2, 3] and c.pagina == 3 and c._telas.size() == 2 and c.textos(3).size() == 2)
+	_confere("e a carta final não está nele", c.textos(10).is_empty())
+	c.seguir.emit()
+	_na_bancada("a bancada volta do caderno como estava")
+	_confere("com o convite no lugar do bilhete", j.atelie._papel.visible)
 
 func _na_bancada(nome: String) -> void:
 	_confere(nome, j.atelie.tela == Atelie.LOJA)

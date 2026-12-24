@@ -43,6 +43,7 @@ var ganho_anil := 0
 var _bagagem := 0.0            ## parte do ganho que veio do upgrade Bagagem, no fim da run
 var _comecou := false          ## o solvente só corre depois do primeiro golpe
 var _meia := 4.5               ## meio lado do quadrado, em blocos
+var _limpeza := 1.0           ## Enxágue e Enxurrada: quanto cada estouro e a Esponja limpam a mais
 var _forca := 1.0
 var _folegos := 0
 var _estouros := 0
@@ -531,6 +532,7 @@ func _calibrar_forca() -> void:
 func _nova_run() -> void:
 	part.limpar()
 	_calibrar_forca()
+	_limpeza = prog.efeito("enxague") * prog.efeito("enxurrada")
 	_meia = MEIA_BASE * prog.efeito("largura") * (1.0 + prog.efeito("trincha"))
 	pincel.meia_px = _meia * LADO
 	pincel.luz_meia = _meia * LADO * 0.55
@@ -736,7 +738,7 @@ func _bater(passo: int, cel: Vector2) -> void:
 		manchas.texto(_pos + Vector2(0, -60), tr("RUN_ACORDE"), Manchas.OURO)
 		musica.pista()
 	if prog.niveis.esponja > 0:
-		parede.respingar(cel, roundi(prog.efeito("esponja") * float(prog.atual().get("esponja", 1.0)) / parede.parte_da_camada()), mare)
+		parede.respingar(cel, roundi(prog.efeito("esponja") * _limpeza * float(prog.atual().get("esponja", 1.0)) / parede.parte_da_camada()), mare)
 		_estourar(parede.quebrados, cel, 0.5)
 	var acertou := _golpe(cel, dano, forte)
 	_seguidos = _seguidos + 1 if acertou > 0 or _seguidos < 0 else 0
@@ -782,7 +784,7 @@ func _estourou(m: Mancha) -> void:
 	_estouros += 1
 	_estouros_golpe += 1
 	var no_limpo := manchas.no_limpo(m.p)
-	parede.respingar(m.p / LADO, roundi((prog.efeito("respingo") + prog.efeito("poca")) * m.limpa / float(prog.atual().adere) / parede.parte_da_camada()), mare)
+	parede.respingar(m.p / LADO, roundi((prog.efeito("respingo") + prog.efeito("poca")) * _limpeza * m.limpa / float(prog.atual().adere) / parede.parte_da_camada()), mare)
 	_estourar(parede.quebrados, m.p / LADO, 0.8)
 	var pago := (m.valor * (20.0 if m.ouro else 1.0) + parede.camadas_golpe * 0.12 * parede.parte_da_camada()) * _rende()
 	if ferramentas.vel > EM_MOVIMENTO:
