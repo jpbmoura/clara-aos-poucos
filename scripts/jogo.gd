@@ -30,6 +30,7 @@ var pincel: Pincel
 var atelie: Atelie
 var pausa := Pausa.new()
 var licoes := Licoes.new()
+var conquistas := Conquistas.new()
 var _direcional := Direcional.new()
 var _cursor := Vector2.ZERO    ## o cursor levado pela alavanca, com a fração de pixel que o mouse não guarda
 var mundo: Node2D
@@ -211,8 +212,10 @@ func _ready() -> void:
 	atelie.zerar.connect(_zerar)
 	atelie.opcao_mudou.connect(_aplicar_opcoes)
 	atelie.menu.connect(_menu)
+	atelie.parede_casa.achou.connect(conquistas.conferir)
 	atelie.da_demo.connect(_trazer_da_demo)
 	prog.carregar()
+	conquistas.comecar(prog)
 	_por_quadro()
 	_aplicar_opcoes()
 	# o navegador só libera som depois de um clique; no computador a música já começa no menu
@@ -407,6 +410,7 @@ func _alavancas_na_bancada(dt: float) -> void:
 
 func _comprou(_u: Dictionary) -> void:
 	musica.compra()
+	conquistas.conferir()
 	prog.salvar()
 
 func _menu() -> void:
@@ -466,6 +470,7 @@ func _fim_da_demo() -> void:
 ## O jogo completo continua de onde a demo parou.
 func _trazer_da_demo() -> void:
 	prog.trazer_da_demo()
+	conquistas.retomar()
 	atelie.bancada.esquecer()
 	_por_quadro()
 	_menu()
@@ -558,6 +563,7 @@ func _nova_run() -> void:
 	_aperto = -1
 	_limpo_antes = parede.progresso()
 	_pistas_novas = []
+	conquistas.nova_run()
 	_painel.limpo_antes = _limpo_antes
 	mare.preparar(prog.atual().get("mare", {}), Mare.BAIXO if posmod(int(prog.ficha().runs), 2) == 0 else Mare.CIMA)
 	_batida0 = floorf(musica.tempo / musica.batida / 4.0) * 4.0
@@ -764,6 +770,7 @@ func _golpe(cel: Vector2, dano: float, forte: bool) -> int:
 		var b := _pago_golpe * (prog.efeito("rede") - 1.0)
 		ganho += b
 		manchas.texto(_pos + Vector2(0, -60), tr("RUN_REDE") % roundi(b), Manchas.OURO)
+	conquistas.golpe(_estouros_golpe)
 	_tremor = maxf(_tremor, minf(7.0, _estouros_golpe * 1.6))
 	if fase == RUN and not prog.ficha().no and parede.progresso() >= FECHO:
 		if not prog.atual().has("no"):
@@ -771,6 +778,7 @@ func _golpe(cel: Vector2, dano: float, forte: bool) -> int:
 			return acertou
 		prog.ficha().no = true
 		solvente = maxf(solvente, solvente_cheio * 0.8)
+		conquistas.no_acordou()
 		_acordar_no()
 	return acertou
 
@@ -796,6 +804,7 @@ func _estourou(m: Mancha) -> void:
 		if not m.ouro:
 			manchas.texto(m.p, "2x", Manchas.OURO)
 	if m.ouro:
+		conquistas.fez("dourada", 1)
 		manchas.texto(m.p, "+%d" % roundi(pago), Manchas.OURO)
 		_faiscas(m.p, Manchas.OURO, 40, 8)
 		musica.pista()
@@ -832,6 +841,7 @@ func _rende() -> float:
 	return float(prog.atual().valor) * prog.efeito("peneira") * prog.efeito("fina") * prog.efeito("poucos")
 
 func _tocou(m: Mancha) -> void:
+	conquistas.tocou()
 	if fase != RUN or not licoes.castiga():
 		return
 	var s := prog.efeito("luva") * (1.5 if m.firme else 1.0)
@@ -846,11 +856,13 @@ func _tocou(m: Mancha) -> void:
 		manchas.revidar(_pos, _forca * prog.efeito("reflexo"))
 
 func _onda_nova(n: int) -> void:
+	conquistas.onda_nova(n)
 	_ganho_onda = ganho
 	if manchas.chefe == null:
 		_avisar(tr("RUN_ONDA") % n)
 
 func _onda_limpa(_n: int) -> void:
+	conquistas.onda_limpa()
 	var b := roundf((ganho - _ganho_onda) * prog.efeito("premio"))
 	ganho += b
 	solvente = minf(solvente + float(prog.ondas.onda_limpa_solvente), maxf(solvente_cheio, solvente))
@@ -928,6 +940,7 @@ func _procurar_pistas() -> void:
 			if not na_run:
 				continue
 			f.pistas.append(i)
+			conquistas.conferir()
 			_pistas_novas.append(i)
 			licoes.dizer("pista")
 			_avisar("%s  +%d" % [lista[i].nome, roundi(bonus)], Color("4fcdbf"))
@@ -1021,6 +1034,7 @@ func _venceu_no(p: Vector2) -> void:
 	_tremor = 16.0
 	Direcional.vibrar(0.6, 0.45)
 	if prog.atual().has("no"):
+		conquistas.no_caiu()
 		_faiscas(p, Manchas.ANIL, 90, 0)
 	_soltar_manchas()
 	parede.param("seco", 0.0)
@@ -1068,6 +1082,7 @@ func _concluir() -> void:
 	if tela[0] == tela[1]:
 		prog.tinta += 1                # quadro inteiro restaurado: a cor dele abre uma ferramenta
 	prog.quadro += 1
+	conquistas.conferir()
 	prog.salvar()
 	fase = VENCEU
 	_painel.visible = false

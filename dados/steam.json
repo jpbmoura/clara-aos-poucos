@@ -1,0 +1,27 @@
+{
+"app_id": 0,
+"conquista_quadro": "Restaure o quadro “{}”.",
+"conquistas": [
+{"id": "QUADRO_01", "quando": "quadro", "valor": 1},
+{"id": "QUADRO_02", "quando": "quadro", "valor": 2},
+{"id": "QUADRO_03", "quando": "quadro", "valor": 3},
+{"id": "QUADRO_04", "quando": "quadro", "valor": 4, "oculta": true},
+{"id": "QUADRO_05", "quando": "quadro", "valor": 5, "oculta": true},
+{"id": "QUADRO_06", "quando": "quadro", "valor": 6, "oculta": true},
+{"id": "QUADRO_07", "quando": "quadro", "valor": 7, "oculta": true},
+{"id": "QUADRO_08", "quando": "quadro", "valor": 8, "oculta": true},
+{"id": "QUADRO_09", "quando": "quadro", "valor": 9, "oculta": true},
+{"id": "QUADRO_10", "quando": "quadro", "valor": 10, "oculta": true},
+{"id": "PRIMEIRO_POTE", "quando": "potes", "valor": 1, "nome": "Primeiro pote", "texto": "Compre um pote."},
+{"id": "POTE_CHEIO", "quando": "pote_cheio", "valor": 10, "nome": "Pote cheio", "texto": "Leve um pote de dez níveis ao máximo."},
+{"id": "CAIXA_COMPLETA", "quando": "ferramentas", "valor": 9, "nome": "Caixa completa", "texto": "Abra as nove ferramentas que custam tinta."},
+{"id": "MAO_LEVE", "quando": "ondas_leves", "valor": 3, "nome": "Mão leve", "texto": "Passe três ondas seguidas sem encostar em nada."},
+{"id": "UM_PUXA_O_OUTRO", "quando": "golpe", "valor": 10, "nome": "Um puxa o outro", "texto": "Estoure dez manchas em uma pincelada."},
+{"id": "CASA_ARRUMADA", "quando": "ondas_limpas", "valor": 5, "nome": "Casa arrumada", "texto": "Limpe cinco ondas seguidas, cada uma antes de a próxima chegar."},
+{"id": "ACHADO", "quando": "dourada", "valor": 1, "nome": "Achado", "texto": "Estoure uma mancha dourada."},
+{"id": "DE_UM_FOLEGO_SO", "quando": "folego", "valor": 1, "nome": "De um fôlego só", "texto": "Vença uma crosta na mesma rodada em que ela acordou."},
+{"id": "OLHO_ATENTO", "quando": "pistas", "valor": 1, "nome": "Olho atento", "texto": "Ache a primeira pista."},
+{"id": "QUEM_PROCURA", "quando": "pistas", "valor": 15, "nome": "Quem procura", "texto": "Ache 15 pistas."},
+{"id": "NADA_ESCAPA", "quando": "pistas", "valor": 30, "nome": "Nada escapa", "texto": "Ache as 30 pistas."}
+]
+}

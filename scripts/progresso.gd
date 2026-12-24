@@ -27,6 +27,7 @@ var total := 0.0               ## tudo que já foi recolhido; nunca diminui
 var niveis := {}
 var fichas: Array = []         ## por quadro: runs, segundos, onda, limpo, pistas, no, no_vida (parte da vida que resta ao nó), camadas
 var frases: Array = []         ## frases dos primeiros minutos já vistas; recomeçar do zero não as apaga
+var conquistas: Array = []    ## ids de dados/steam.json já merecidos; recomeçar do zero não os apaga
 var grava := true
 
 func _init() -> void:
@@ -219,7 +220,7 @@ func salvar() -> void:
 	var prontas := []
 	for i in mini(quadro, quadros.size()):
 		prontas.append(quadros[i].id)
-	var texto := JSON.stringify({ "versao": VERSAO, "prontas": prontas, "pixels": pixels, "anil": anil, "tinta": tinta, "total": total, "niveis": niveis, "telas": telas, "frases": frases })
+	var texto := JSON.stringify({ "versao": VERSAO, "prontas": prontas, "pixels": pixels, "anil": anil, "tinta": tinta, "total": total, "niveis": niveis, "telas": telas, "frases": frases, "conquistas": conquistas })
 	var novo := FileAccess.open(principal + ".novo", FileAccess.WRITE)
 	if novo == null:
 		return
@@ -312,6 +313,8 @@ func _aplicar(d: Dictionary) -> void:
 	zerar()
 	var vistas: Variant = d.get("frases")
 	frases = vistas if vistas is Array else []
+	var ganhas: Variant = d.get("conquistas")
+	conquistas = ganhas if ganhas is Array else []
 	for i in quadros.size():       # continua depois da última tela pronta, na ordem de hoje
 		if quadros[i].id in d.prontas:
 			quadro = i + 1

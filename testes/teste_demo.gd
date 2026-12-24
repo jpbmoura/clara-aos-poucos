@@ -116,6 +116,7 @@ func _trazer() -> void:
 	_confere("dá para recusar e começar do zero", m._pagina == "inicio" and j.prog.quadro == 0)
 	m._abrir_pagina("demo")
 	m._escolheu("trazer")
+	_confere("as conquistas merecidas na demo vêm junto", "QUADRO_03" in j.prog.conquistas)
 	_confere("o progresso vem inteiro", j.prog.quadro == 4 and j.prog.pixels == 321.0 and j.prog.niveis.vela == 1 and j.prog.fichas[3].runs > 0)
 	_confere("e O Batizado chega", j.atelie.chegada.visible and j.prog.atual().id == "batizado1")
 	_confere("a demo continua guardada", FileAccess.file_exists("user://demo.json"))
