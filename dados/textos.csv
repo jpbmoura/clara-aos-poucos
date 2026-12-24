@@ -58,9 +58,11 @@ BOTAO_CONTINUAR,Continuar,Continue,Continuar,继续
 BOTAO_COMECAR_TELA,Começar esta parte,Start this part,Empezar esta parte,开始这一部分
 BOTAO_COMECAR_QUADRO,Começar este quadro,Start this painting,Empezar este cuadro,开始这幅画
 BOTAO_MENU,Voltar ao menu,Back to the menu,Volver al menú,返回主菜单
+BOTAO_CADERNO,Caderno,Notebook,Cuaderno,笔记本
 TECLA_ESPACO,espaço,space,espacio,空格
 BOTAO_CRUZ,Cruz,Cross,Cruz,叉
 BOTAO_CIRCULO,Círculo,Circle,Círculo,圆圈
+BOTAO_QUADRADO,Quadrado,Square,Cuadrado,方块
 BOTAO_TRIANGULO,Triângulo,Triangle,Triángulo,三角
 BILHETE_TITULO,Bilhete de Helena,A note from Helena,Una nota de Helena,海伦娜的便条
 POTE_SOMBRA,Ainda não dá para ver,Too dark to make out,Aún no se distingue,现在还看不清
@@ -78,9 +80,14 @@ VITORIA_CONTINUA,A cena continua à direita.,The scene goes on to the right.,La 
 BOTAO_VER_QUADRO,Ver o quadro inteiro,See the whole painting,Ver el cuadro entero,查看整幅画
 BOTAO_PROXIMA_TELA,Próxima parte,Next part,Siguiente parte,下一部分
 BOTAO_PROXIMO_QUADRO,Próximo quadro,Next painting,Siguiente cuadro,下一幅画
-FIM_TITULO,"A Estação, 1941","The Station, 1941","La estación, 1941",车站，1941
 FIM_TELA,"Parte %d: rodadas: %d, %d min jogando, melhor onda %d","Part %d: runs: %d, %d min played, best wave %d","Parte %d: partidas: %d, %d min de juego, mejor oleada %d",第 %d 部分：共 %d 局，用时 %d 分钟，最高第 %d 波
-FIM_CONVITE,A árvore continua em O Colo. Deu vontade de comprar o próximo pote?,The tree goes on in In Her Arms. Tempted by the next jar?,El árbol sigue en «En brazos». ¿Te quedaste con ganas del próximo tarro?,《怀抱》里还有更多颜料罐。想不想再买下一罐？
+FIM_CONVITE,A Vela espera em O Batizado,The Candle is waiting in The Christening,La Vela espera en «El bautizo»,蜡烛在《洗礼》里等着你
+FIM_BANCADA,Ir para a bancada,Go to the bench,Ir a la mesa de trabajo,前往工作台
+FIM_PAGINA,Ver o jogo completo,See the full game,Ver el juego completo,查看完整版
+DEMO_SELO,Demo,Demo,Demo,试玩版
+DEMO_PERGUNTA,Você já jogou a demo neste computador. Continuar de %s?,You already played the demo on this computer. Continue from %s?,Ya jugaste la demo en este equipo. ¿Continuar desde «%s»?,你在这台电脑上玩过试玩版。要从《%s》继续吗？
+DEMO_CONTINUAR,"Sim, continuar","Yes, continue","Sí, continuar",是，继续
+DEMO_DO_ZERO,"Não, começar do zero","No, start from scratch","No, empezar de cero",不，从头开始
 POTE_CHEIO_CURTO,cheio,full,lleno,已满
 RUN_GIRO,Giro,Twirl,Giro,旋转
 RUN_APITO,Piuí!,Choo-choo!,"¡Chu, chu!",呜——！
@@ -94,6 +101,9 @@ MENU_FINAL,Rever o final,See the ending again,Ver el final otra vez,重看结局
 PAREDE_TITULO,A parede da casa,The wall at home,La pared de la casa,家里的那面墙
 PAREDE_PISTAS,%d de %d pistas,%d of %d clues,%d de %d pistas,线索 %d / %d
 PAREDE_TOTAL,Pistas: %d de %d,Clues: %d of %d,Pistas: %d de %d,线索：%d / %d
+CADERNO_AZUL,Com o azul,With the blue,Con el azul,覆着蓝色
+CADERNO_SEM_AZUL,Sem o azul,Without the blue,Sin el azul,除去蓝色
+CADERNO_DICA,Passe o cursor sobre o quadro para comparar.,Move the cursor across the painting to compare.,Pasa el cursor sobre el cuadro para comparar.,将光标移过画面，对比前后。
 MENU_CREDITOS,Créditos,Credits,Créditos,制作名单
 MENU_LICENCAS,Licenças,Licenses,Licencias,许可证
 MENU_SAIR,Sair,Quit,Salir,退出
@@ -142,7 +152,6 @@ ASSINATURA,Helena,Helena,Helena,海伦娜
 CHEGADA_NUMERO,Quadro %d,Painting %d,Cuadro %d,第 %d 幅画
 PLACA_TELA,Parte %d pronta na rodada %d,Part %d finished on run %d,Parte %d terminada en la partida %d,第 %d 部分，完成于第 %d 局
 PLACA_PRONTO,Restaurado na rodada %d,Restored on run %d,Restaurado en la partida %d,修复于第 %d 局
-FIM_MENU,Voltar ao menu,Back to the menu,Volver al menú,返回主菜单
 CREDITOS_SAIR,Sair  [Esc],Leave  [Esc],Salir  [Esc],离开  [Esc]
 CREDITOS_OBRIGADO,Obrigado por jogar.,Thank you for playing.,Gracias por jugar.,感谢你的游玩。
 LICENCAS_GODOT,Licença do Godot Engine (MIT),Godot Engine license (MIT),Licencia de Godot Engine (MIT),Godot Engine 许可证（MIT）

@@ -203,11 +203,27 @@ func _draw() -> void:
 	draw_texture_rect_region(_fundo, Rect2(Vector2.ZERO, size), Rect2(position / 4.0, size / 4.0))
 	for u in prog.upgrades:
 		_fio(u)
+	if prog.acabou():
+		_acender(prog.u(Demo.dados.pote))
 	for u in prog.upgrades:
 		_pote(u)
 	for g in _gotas:
 		var m: float = 5.0 + 5.0 * g[2]
 		draw_rect(Rect2(g[0] - Vector2(m, m), Vector2(m, m) * 2.0), Color(g[3], minf(1.0, g[2] * 2.0)))
+
+## A luz do pote que espera no jogo completo: a mesa escurece e ele fica aceso, tremendo como chama.
+func _acender(u: Dictionary) -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), Color(BREU, 0.45))
+	var c := _lugar(u).snappedf(4.0)
+	var treme := 0.0 if Opcoes.suave else 5.0 * sin(tempo * 7.0) + 4.0 * sin(tempo * 11.3)
+	for i in 6:
+		_disco_de_luz(c, (190.0 - i * 24.0 + treme) * maxf(_z, 0.7), Color(OURO, 0.11))
+
+## Círculo em faixas de 4 pixels, para combinar com o resto do desenho.
+func _disco_de_luz(c: Vector2, r: float, cor: Color) -> void:
+	for y in range(-int(r / 4.0), int(r / 4.0) + 1):
+		var meia := snappedf(sqrt(maxf(0.0, r * r - y * y * 16.0)), 4.0)
+		draw_rect(Rect2(c + Vector2(-meia, y * 4.0), Vector2(meia * 2.0, 4.0)), cor)
 
 func _idade(id: String) -> float:
 	return tempo - float(_nasceu.get(id, tempo))
