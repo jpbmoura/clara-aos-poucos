@@ -34,6 +34,7 @@ func _init() -> void:
 		_potes()
 		_quadros()
 		_telas()
+		_grande()
 		print("%s conferido" % id)
 	quit(1 if _falhas > 0 else 0)
 
@@ -102,7 +103,7 @@ func _quadros() -> void:
 		if Idioma.linhas(q.regra, _fonte, 44, 690.0).size() > 9:
 			_falha("a regra de %s não cabe na chegada" % q.id)
 	_carta([prog.abertura.texto, prog.abertura.ps], Vector2(1120, 940), 46, 40, "carta de abertura")
-	_carta(Idioma.parte("final", (load("res://dados/final.json") as JSON).data.carta), Vector2(1120, 680), 50, 38, "carta final")
+	_carta(_carta_final(), Vector2(1120, 680), 50, 38, "carta final")
 
 ## A folha diminui a letra até a carta caber; ela não pode ficar menor que `minimo`.
 func _carta(texto: Array, folha: Vector2, tam: int, minimo: int, onde: String) -> void:
@@ -114,6 +115,22 @@ func _carta(texto: Array, folha: Vector2, tam: int, minimo: int, onde: String) -
 		_falha("%s só cabe com letra %d" % [onde, e.tam])
 	e.free()
 
+func _carta_final() -> Array:
+	return Idioma.parte("final", (load("res://dados/final.json") as JSON).data.carta)
+
+## Com o texto grande, nada passa do lugar, e carta nenhuma fica com letra menor que a do tamanho normal.
+func _grande() -> void:
+	Opcoes.texto_grande = true
+	for u: Dictionary in prog.upgrades:
+		var tam := Letra.bloco(_fonte, u.texto, 28, Vector2(Atelie.LF, 104))
+		if _fonte.get_multiline_string_size(u.texto, HORIZONTAL_ALIGNMENT_LEFT, Atelie.LF, tam).y > 104.0:
+			_falha("texto grande do pote %s passa da ficha" % u.id)
+	for q: Dictionary in prog.quadros:
+		_carta([q.carta], CartaQuadro.FOLHA_GRANDE.size, Letra.alvo(40, 60), 42, "carta grande de " + q.id)
+	_carta([prog.abertura.texto, prog.abertura.ps], Abertura.FOLHA_GRANDE.size, Letra.alvo(46, 60), 48, "carta de abertura grande")
+	_carta(_carta_final(), Final.FOLHA_GRANDE.size, Letra.alvo(50, 60), 52, "carta final grande")
+	Opcoes.texto_grande = false
+
 func _telas() -> void:
 	for s: String in [tr("BOTAO_CONTINUAR"), tr("BOTAO_COMECAR_TELA"), tr("BOTAO_COMECAR_QUADRO")]:
 		_cabe(s, 44, Atelie.LF - 20.0, "botão da bancada")
@@ -121,13 +138,15 @@ func _telas() -> void:
 		_cabe(s, 44, 420.0, "botão da carta")
 	for s: String in [tr("OPCAO_IDIOMA"), tr("OPCAO_MUSICA"), tr("OPCAO_EFEITOS"), tr("OPCAO_TELA_CHEIA"), tr("OPCAO_SUAVE"), tr("OPCAO_GOLPES"), tr("OPCAO_TEXTO"), tr("OPCAO_VELOCIDADE"), tr("OPCAO_VIBRACAO"), tr("MENU_LICENCAS")]:
 		_cabe(s, 46, 380.0, "opção")
+	for s: String in [tr("OPCAO_CONFORTO"), tr("OPCAO_AJUSTE"), tr("OPCAO_TREMOR"), tr("OPCAO_CLAROES"), tr("OPCAO_PARTICULAS"), tr("OPCAO_CONTRASTE"), tr("OPCAO_LETRA"), tr("OPCAO_SOLVENTE")]:
+		_cabe(s, 46, 380.0, "opção")
 	for s: String in [tr("OPCAO_IDIOMA"), tr("BOAS_VOLUME"), tr("OPCAO_SUAVE")]:
 		_cabe(s, 58, 380.0, "opção da primeira vez")
 	for s: String in [tr("OPCAO_TEXTO_ANIMADO"), tr("OPCAO_TEXTO_NA_HORA")]:
 		_cabe(s, 46, 420.0, "valor da opção")
 	for s: String in [tr("MENU_CONTINUAR"), tr("MENU_NOVO"), tr("MENU_PAREDE"), tr("MENU_APAGAR_SIM"), tr("MENU_APAGAR_NAO")]:
 		_cabe(s, 58, 760.0, "menu")
-	for s: String in [tr("MENU_COMO_JOGAR"), tr("MENU_TECLAS"), tr("MENU_CONTROLE")]:
+	for s: String in [tr("MENU_COMO_JOGAR"), tr("MENU_TECLAS"), tr("MENU_CONTROLE"), tr("DICA_AJUSTE"), tr("DICA_SUAVE"), tr("DICA_CONTRASTE"), tr("DICA_SOLVENTE")]:
 		_cabe(s, 34, 1580.0, "linha de ajuda")
 	_cabe_em(tr("MENU_APAGAR_AVISO"), 42, 740.0, 3, "aviso de apagar")
 	_cabe(tr("BANCADA_LIMPO") % 100 + "  (+10)  " + tr("BANCADA_RUN") % [120, 99], 30, Atelie.LF, "quanto está limpo e a run")

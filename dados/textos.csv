@@ -113,6 +113,21 @@ OPCAO_TEXTO_ANIMADO,Escrito aos poucos,Little by little,Poco a poco,逐字显示
 OPCAO_TEXTO_NA_HORA,De uma vez,All at once,De una vez,一次显示
 OPCAO_VELOCIDADE,Velocidade,Speed,Velocidad,速度
 OPCAO_VIBRACAO,Vibração,Vibration,Vibración,振动
+OPCAO_CONFORTO,Conforto,Comfort,Comodidad,舒适度
+OPCAO_AJUSTE,Ajuste da pincelada,Stroke timing,Ajuste de pincelada,落笔校准
+OPCAO_TREMOR,Tremor da tela,Screen shake,Temblor,画面震动
+OPCAO_CLAROES,Clarões,Flashes,Destellos,闪光
+OPCAO_PARTICULAS,Partículas,Particles,Partículas,粒子
+OPCAO_CONTRASTE,Contraste,Contrast,Contraste,对比度
+OPCAO_LETRA,Tamanho do texto,Text size,Tamaño del texto,文字大小
+OPCAO_SOLVENTE,Solvente,Solvent,Disolvente,溶剂
+OPCAO_NORMAL,Normal,Normal,Normal,标准
+OPCAO_ALTO,Alto,High,Alto,高
+OPCAO_GRANDE,Grande,Large,Grande,大
+DICA_AJUSTE,"Se a pincelada sai fora da batida, acerte aqui. Com fone sem fio, tente valores negativos.","If strokes land off the beat, fix it here. With wireless headphones, try negative values.","Si las pinceladas no caen con el ritmo, ajústalo aquí. Con auriculares inalámbricos, prueba valores negativos.",如果落笔和节拍对不上，可以在这里调整。使用无线耳机时，试试负数。
+DICA_SUAVE,Tira o tremor da tela e deixa clarões e partículas pela metade.,Turns off screen shake and cuts flashes and particles in half.,Quita el temblor de la pantalla y deja destellos y partículas a la mitad.,关闭画面震动，闪光和粒子减半。
+DICA_CONTRASTE,"No alto, as manchas ganham um contorno grosso e a pintura escurece durante a rodada.","On high, stains get a thick outline and the painting darkens during a run.","En alto, las manchas llevan un contorno grueso y la pintura se oscurece durante la partida.",选“高”时，污渍会有粗轮廓，画面在局中会变暗。
+DICA_SOLVENTE,"Cada rodada começa com mais solvente, para jogar com calma.","Each run starts with more solvent, so you can take your time.","Cada partida empieza con más disolvente, para jugar con calma.",每局开始时溶剂更多，可以慢慢来。
 OPCAO_SIM,Sim,Yes,Sí,开
 OPCAO_NAO,Não,No,No,关
 PAUSA_TITULO,Pausa,Paused,Pausa,暂停

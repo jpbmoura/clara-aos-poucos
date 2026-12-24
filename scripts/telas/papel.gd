@@ -38,7 +38,7 @@ func entrar(lugar: Rect2, titulo: String, texto: Array, assina := "", espera := 
 	escrita.fresca = Color(TONS.fresca)
 	escrita.position = Vector2(54, 92 if titulo != "" else 50)
 	var cabe := size.y - escrita.position.y - (96.0 if assina != "" else 36.0)
-	escrita.tam = tam
+	escrita.tam = Letra.alvo(tam, 60)
 	while escrita.escrever(texto, size.x - 108.0, espera + 0.7) > cabe and escrita.tam > 28:
 		escrita.tam -= 2
 	visible = true
@@ -85,7 +85,7 @@ func _draw() -> void:
 	for i in 9:
 		draw_rect(Rect2(size.x - 54 + i * 6, size.y - 6 - i * 6, 54 - i * 6, 6), Color(TONS.dobra))
 	if _titulo != "":
-		draw_string(Tela.fonte, Vector2(54, 62), _titulo, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, Color(TONS.titulo))
+		draw_string(Tela.fonte, Vector2(54, 62), _titulo, HORIZONTAL_ALIGNMENT_LEFT, -1, Letra.alvo(34), Color(TONS.titulo))
 	if _assina != "" and _t_nome > 0.0:
 		var n := ceili(_t_nome * _assina.length())
 		draw_string(Tela.letra_de_mao, Vector2(size.x - 330, size.y - 42), _assina.left(n), HORIZONTAL_ALIGNMENT_LEFT, -1, 64, Color(TONS.fresca).lerp(Color(TONS.tinta), 0.35))

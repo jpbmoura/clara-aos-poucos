@@ -13,6 +13,7 @@ var meio := false        ## há golpe também entre as batidas
 var molhado := false     ## o centro está na água: o solvente vaza
 var ferido := 0.0        ## 1 logo após encostar numa mancha
 var ouro := 0.0          ## 1 no golpe dourado ou no acorde
+var claroes := 1.0       ## 0..1: a opção "Clarões"
 var brasa := 0.0         ## Embalo: 0..1, o quadrado vai acendendo
 var _rastro: Array[Vector2] = []
 var _luz: Sprite2D
@@ -59,7 +60,7 @@ func _draw() -> void:
 	var tom := Color.WHITE.lerp(Color("ff9a3c"), brasa * 0.8).lerp(Color("ffd05c"), ouro)
 	if brasa > 0.05:
 		draw_rect(ret.grow(10.0 + 6.0 * brilho), Color(1.0, 0.5, 0.18, brasa * 0.5), false, 5.0)
-	draw_rect(ret, Color(tom, 0.02 + 0.10 * brilho + 0.22 * ouro))
+	draw_rect(ret, Color(tom, 0.02 + 0.10 * brilho + 0.22 * ouro * claroes))
 	draw_rect(ret, Color(tom, 0.92), false, 4.0 + 4.0 * brilho + 6.0 * ouro)
 	# o ponto frágil: é ele que não pode encostar nas manchas
 	var n := Manchas.NUCLEO * (1.0 + ferido * 1.5)

@@ -55,6 +55,7 @@ func dizer(id: String) -> void:
 		return
 	prog.frases.append(id)
 	text = _frase(id)
+	add_theme_font_size_override("font_size", Letra.linha(get_theme_font("font"), text, 56, size.x - 60.0, 68))
 	_t = DURA
 
 func _frase(id: String) -> String:

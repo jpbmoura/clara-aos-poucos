@@ -477,11 +477,12 @@ func _draw() -> void:
 		draw_rect(Rect2(t[0] - Vector2(g, g), Vector2(g, g) * 2.0), Color(0.87, 0.94, 1.0))
 	for r in _raios:
 		_raio(r[0], r[1], r[2])
+	var tam := Letra.alvo(40, 52)
 	for t in _textos:
 		var a: float = minf(1.0, t[3] * 2.0)
-		var q: Vector2 = t[0] + Vector2(-250, -40.0 - (1.0 - t[3]) * 60.0)
-		draw_string_outline(_fonte, q, t[1], HORIZONTAL_ALIGNMENT_CENTER, 500, 40, 14, Color(0.03, 0.03, 0.04, a))
-		draw_string(_fonte, q, t[1], HORIZONTAL_ALIGNMENT_CENTER, 500, 40, Color(t[2], a))
+		var q: Vector2 = t[0] + Vector2(-320, -40.0 - (1.0 - t[3]) * 60.0)
+		draw_string_outline(_fonte, q, t[1], HORIZONTAL_ALIGNMENT_CENTER, 640, tam, 14, Color(0.03, 0.03, 0.04, a))
+		draw_string(_fonte, q, t[1], HORIZONTAL_ALIGNMENT_CENTER, 640, tam, Color(t[2], a))
 
 func _raio(a: Vector2, b: Vector2, vida: float) -> void:
 	var n := maxi(2, int(a.distance_to(b) / 22.0))

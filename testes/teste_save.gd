@@ -42,6 +42,24 @@ func _com_telas(ids: Array) -> Progresso:
 	p.zerar()
 	return p
 
+## Quem já jogava com o modo suave recebe os três ajustes dele; o que o jogador escolheu depois volta como estava.
+func _opcoes() -> void:
+	_escreve(Opcoes.ARQUIVO, "[tela]\nsuave=true\n[som]\nmusica=6\n")
+	Opcoes.carregar()
+	_confere("opções antigas com modo suave ganham os ajustes", Opcoes.musica == 6 and [Opcoes.tremor, Opcoes.claroes, Opcoes.particulas] == [0, 5, 5])
+	Opcoes.tremor = 3
+	Opcoes.contraste = true
+	Opcoes.texto_grande = true
+	Opcoes.solvente = 2
+	Opcoes.salvar()
+	Opcoes.mudar_suave(false)
+	Opcoes.contraste = false
+	Opcoes.texto_grande = false
+	Opcoes.solvente = 0
+	Opcoes.carregar()
+	_confere("as opções de conforto são guardadas", [Opcoes.suave, Opcoes.tremor, Opcoes.claroes, Opcoes.contraste, Opcoes.texto_grande, Opcoes.solvente] == [true, 3, 5, true, true, 2])
+	DirAccess.remove_absolute(Opcoes.ARQUIVO)
+
 func _init() -> void:
 	_limpa()
 	_confere("sem arquivo, começa do zero", not Progresso.new().carregar())
@@ -98,5 +116,6 @@ func _init() -> void:
 	_escreve(Progresso.ARQUIVO, JSON.stringify({ "versao": 1, "quadro": 1, "pixels": 77.0, "anil": 2, "tinta": 1, "total": 80.0, "niveis": a.niveis, "fichas": fichas }))
 	q = Progresso.new()
 	_confere("arquivo do protótipo (versão 1) é convertido", q.carregar() and _igual(q, 77.0) and q.anil == 2)
+	_opcoes()
 	_limpa()
 	quit(1 if _falhas > 0 else 0)

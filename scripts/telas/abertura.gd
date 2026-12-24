@@ -4,6 +4,7 @@ extends Tela
 
 const T_MESA := 4.4            ## segundos até a luz da mesa acender
 const FOLHA := Rect2(400, 56, 1120, 940)
+const FOLHA_GRANDE := Rect2(210, 56, 1500, 940)     ## com o texto grande
 const BOCA := 416.0            ## altura da abertura do envelope na tela
 
 var papel := Papel.new()
@@ -61,7 +62,7 @@ func passo(_dt: float) -> void:
 		_ano.sumir(0.7)
 		_lugar.sumir(0.6)
 	if _abriu > 0.0 and _leu < 0.0 and not papel.visible and idade > _abriu + 1.1:
-		papel.entrar(FOLHA, prog.abertura.titulo, [prog.abertura.texto, prog.abertura.ps], tr("ASSINATURA"))
+		papel.entrar(FOLHA_GRANDE if Opcoes.texto_grande else FOLHA, prog.abertura.titulo, [prog.abertura.texto, prog.abertura.ps], tr("ASSINATURA"))
 	if _leu > 0.0 and idade > _leu + 0.8:
 		seguir.emit()
 

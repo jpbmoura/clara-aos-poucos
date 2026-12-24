@@ -61,13 +61,13 @@ func passo(_dt: float) -> void:
 # ---------- desenho ----------
 
 func txt(s: String, x: float, y: float, tam: int, cor := CREME, larg := -1.0, al := HORIZONTAL_ALIGNMENT_LEFT) -> void:
-	draw_string(fonte, Vector2(x, y), s, al, larg, tam, cor)
+	draw_string(fonte, Vector2(x, y), s, al, larg, Letra.linha(fonte, s, tam, larg if larg > 0.0 else size.x - 24.0 - x), cor)
 
 func botao(r: Rect2, s: String, cor := OURO, a := 1.0) -> void:
 	var em := r.has_point(get_local_mouse_position())
 	draw_rect(Rect2(r.position + Vector2(6, 8), r.size), Color(FUNDO, 0.5 * a))
 	draw_rect(r, Color(cor if em else cor.darkened(0.12), a))
-	txt(s, r.position.x, r.position.y + r.size.y * 0.5 + 15, 44, Color(FUNDO, a), r.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+	draw_string(fonte, r.position + Vector2(0, r.size.y * 0.5 + 15), s, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 44, Color(FUNDO, a))
 
 ## Convite para clicar, pulsando devagar.
 func dica(s: String, y: float, desde: float) -> void:

@@ -25,9 +25,9 @@ func _ready() -> void:
 		Ajustes.mudar(id, v)
 		musica.passar()
 		opcao_mudou.emit()
-		if id == "idioma":
+		if id in Ajustes.REFAZ:
 			_titulo.texto = tr("PAUSA_TITULO")
-			lista.trocar(Ajustes.itens(self)))
+			lista.trocar(Ajustes.pagina(self, _pagina)))
 
 func abrir() -> void:
 	super()
@@ -43,9 +43,10 @@ func _abrir_pagina(p: String) -> void:
 	_pagina = p
 	lista.tam = 58 if p == "inicio" else 46
 	lista.passo = 82.0 if p == "inicio" else 66.0
-	if p == "opcoes":
-		var itens := Ajustes.itens(self)
+	if p != "inicio":
+		var itens := Ajustes.pagina(self, p)
 		lista.passo = minf(66.0, 470.0 / itens.size())
+		lista.tam = mini(46, int(lista.passo * 0.88))
 		lista.mostrar(itens)
 		return
 	lista.mostrar([
@@ -94,7 +95,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 		if _pagina == "inicio":
 			_contar()
 		else:
-			_abrir_pagina("inicio")
+			_abrir_pagina("opcoes" if _pagina == "conforto" else "inicio")
 	elif ev is InputEventJoypadButton and ev.pressed and ev.button_index == JOY_BUTTON_START:
 		_contar()
 	else:
@@ -110,6 +111,16 @@ func _draw() -> void:
 		var f := falta - floorf(falta)
 		txt(str(ceili(falta)), 0, 600, roundi(180 + 60 * f), Color(OURO, 0.4 + 0.6 * f), 1920, HORIZONTAL_ALIGNMENT_CENTER)
 		return
-	draw_rect(Rect2(0, 0, 1920, 1080), Color(FUNDO, 0.82 * minf(1.0, idade * 5.0)))
+	var veu := Color(FUNDO, 0.82 * minf(1.0, idade * 5.0))
+	if _pagina == "conforto":              # à direita a run fica à mostra, para ver o efeito do que se muda
+		draw_rect(Rect2(0, 0, 1080, 1080), veu)
+		for i in 8:
+			draw_rect(Rect2(1080 + i * 24, 0, 24, 1080), Color(veu, veu.a * (1.0 - (i + 1) / 9.0)))
+		draw_rect(Rect2(1080, 890, 840, 100), veu)
+	else:
+		draw_rect(Rect2(0, 0, 1920, 1080), veu)
+	if lista.dica() != "":
+		txt(lista.dica(), 308, 956, 34, AREIA)
+		return
 	txt(tr("MENU_COMO_JOGAR"), 308, 930, 34, AREIA)
 	txt(tr("MENU_CONTROLE") if Direcional.no_controle else tr("MENU_TECLAS"), 308, 984, 34, Color(AREIA, 0.8))

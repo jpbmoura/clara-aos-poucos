@@ -252,7 +252,7 @@ func _quadro() -> void:
 		var tem: bool = n in prog.fichas[i].pistas
 		var cor := Bancada.AREIA if not tem else (OURO if n == _nova else CREME)
 		draw_rect(Rect2(640, 944 + n * 42, 20, 20), Color("4fcdbf") if tem else Bancada.BREU)
-		txt(q.pistas[n].nome if tem else tr("BANCADA_PISTA"), 680, 966 + n * 42, 36, cor)
+		txt(q.pistas[n].nome if tem else tr("BANCADA_PISTA"), 680, 966 + n * 42, 36, cor, 800)
 	_brilhos()
 
 ## O cursor esquenta perto do que falta achar.
