@@ -1,0 +1,6 @@
+casamento 15 --arvore=praia --onda=2 --tem=forca:10,respingo:7,largura:4,certeiro:4
+berco 15 --arvore=4 --onda=3 --tem=forca:10,respingo:8,certeiro:5
+bancada 8
+praia1 18 --arvore=4 --onda=3 --tem=forca:10,pulso:3,respingo:9,certeiro:5
+no_praia 13 --tem=forca:10,pulso:2
+fecho_praia 14
