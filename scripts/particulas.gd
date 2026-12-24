@@ -8,6 +8,8 @@ const LIMITE := 1800
 var teto := LIMITE
 var alvo := Vector2(1800, 60)
 var vivas := 0
+var parte := 1.0               ## quantas das pedidas aparecem, de 0 a 1: a opção "Partículas"
+var _acaso := RandomNumberGenerator.new()      ## à parte, para não mexer nos sorteios do jogo
 
 var _p := PackedVector2Array()
 var _v := PackedVector2Array()
@@ -48,7 +50,7 @@ void fragment() {
 	material.shader = s
 
 func soltar(pos: Vector2, vel: Vector2, cor: Color, tam: float, dura: float, ima: bool) -> void:
-	if vivas >= teto:
+	if vivas >= teto or (parte < 1.0 and _acaso.randf() >= parte):
 		return
 	var i := vivas
 	vivas += 1

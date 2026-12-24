@@ -4,6 +4,8 @@ extends Tela
 
 const T_SOZINHA := 1.6         ## só a pintura na tela
 const POTE := Vector2(1590, 800)
+const FOLHA := Rect2(96, 640, 1190, 392)
+const FOLHA_GRANDE := Rect2(96, 472, 1190, 560)     ## com o texto grande
 const BOTAO := Rect2(1370, 950, 440, 84)
 
 var papel := Papel.new()
@@ -44,7 +46,7 @@ func abrir() -> void:
 	_tinta.cor = Color(tinta.cor).lightened(0.25)
 	_tinta.contorno = 14
 	_tinta.revelar(0.7, T_SOZINHA + 1.6)
-	papel.entrar(Rect2(96, 640, 1190, 392), tr("CARTA_TITULO"), [_q.carta], tr("ASSINATURA"), T_SOZINHA + 0.5, 40, -0.5)
+	papel.entrar(FOLHA_GRANDE if Opcoes.texto_grande else FOLHA, tr("CARTA_TITULO"), [_q.carta], tr("ASSINATURA"), T_SOZINHA + 0.5, 40, -0.5)
 
 func adiantar() -> bool:
 	if idade < 0.0:

@@ -23,7 +23,7 @@ func gravar(centro: Vector2, nome: String, de: int, ate: int, baixo := "", esper
 	_ate = ate
 	_baixo = baixo
 	_t = -espera
-	var l := maxf(Tela.fonte.get_string_size(nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 58).x + 222.0, Tela.fonte.get_string_size(baixo, HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x + 90.0)
+	var l := maxf(Tela.fonte.get_string_size(nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 58).x + 222.0, Tela.fonte.get_string_size(baixo, HORIZONTAL_ALIGNMENT_LEFT, -1, Letra.alvo(34)).x + 90.0)
 	size = Vector2(snappedf(l, 6.0), 84.0 if baixo == "" else 120.0)
 	position = centro - Vector2(size.x / 2.0, 0)
 	_y = position.y
@@ -69,4 +69,4 @@ func _draw() -> void:
 		draw_rect(Rect2(c, Vector2(5, 5)), Color("ffd98a"))
 	draw_string(Tela.fonte, Vector2(size.x - 150, 60), str(ano()), HORIZONTAL_ALIGNMENT_LEFT, -1, 58, Color("6b3a1c"))
 	if _baixo != "":
-		draw_string(Tela.fonte, Vector2(0, 100), _baixo, HORIZONTAL_ALIGNMENT_CENTER, size.x, 34, Color("5a2f18"))
+		draw_string(Tela.fonte, Vector2(0, 100), _baixo, HORIZONTAL_ALIGNMENT_CENTER, size.x, Letra.alvo(34), Color("5a2f18"))

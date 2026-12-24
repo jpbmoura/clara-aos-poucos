@@ -48,7 +48,7 @@ func _init() -> void:
 	j.prog.zerar()
 	j._por_quadro()
 	j._menu()
-	for parte: Array in [["menu", _menu], ["abertura", _abertura], ["pausa", _pausa], ["carta", _carta], ["bancada", _bancada], ["parede", _parede], ["caderno", _caderno], ["fim", _fim], ["final", _final]]:
+	for parte: Array in [["menu", _menu], ["conforto", _conforto], ["abertura", _abertura], ["pausa", _pausa], ["carta", _carta], ["bancada", _bancada], ["parede", _parede], ["caderno", _caderno], ["fim", _fim], ["final", _final]]:
 		if so == "" or so == parte[0]:
 			await parte[1].call()
 	quit(1 if _falhas > 0 else 0)
@@ -93,6 +93,42 @@ func _licencas(m: Menu) -> void:
 	await _espere(14.0 if _devagar else 2.0)
 	await _tecla("ui_cancel")
 	_confere("as licenças voltam às opções", m.visible and m._pagina == "opcoes")
+
+## A página de conforto muda o jogo na hora, e o modo suave leva os três ajustes junto.
+func _conforto() -> void:
+	j._menu()
+	var m: Menu = j.atelie.menu_inicial
+	await _ate(m.lista.pronta)
+	m.abrir_opcoes()
+	await _ate(m.lista.pronta)
+	m.lista.foco = 3
+	await _tecla("ui_left")
+	_confere("o ajuste da pincelada anda de 10 em 10 ms", is_equal_approx(Opcoes.ajuste, -0.01) and is_equal_approx(j.musica.ajuste, -0.01))
+	await _tecla("ui_right")
+	m._escolheu("conforto")
+	await _ate(m.lista.pronta)
+	var ids: Array = m.lista.itens.map(func(x: Dictionary) -> String: return x.id)
+	m.lista._ativar(ids.find("suave"))
+	_confere("o modo suave baixa tremor, clarões e partículas", [Opcoes.tremor, Opcoes.claroes, Opcoes.particulas] == [0, 5, 5] and m.lista.itens[ids.find("claroes")].valor == 5 and is_equal_approx(j.part.parte, 0.5))
+	m.lista._valer(ids.find("particulas"), 0)
+	j.part.limpar()
+	j._faiscas(Vector2.ZERO, Color.WHITE, 40, 5)
+	_confere("com partículas no zero, nenhuma nasce", j.part.vivas == 0)
+	m.lista._ativar(ids.find("suave"))
+	_confere("sem o modo suave, tudo volta", [Opcoes.tremor, Opcoes.claroes, Opcoes.particulas] == [10, 10, 10])
+	m.lista._ativar(ids.find("contraste"))
+	_confere("o contraste chega às manchas", j.manchas.desenho.contraste)
+	m.lista._ativar(ids.find("contraste"))
+	j.solvente = 10.0
+	j.solvente_cheio = 20.0
+	m.lista._valer(ids.find("solvente"), 2)
+	_confere("o solvente estendido aumenta o frasco na mesma proporção", is_equal_approx(j.solvente, 15.0) and is_equal_approx(j.solvente_cheio, 30.0))
+	m.lista._valer(ids.find("solvente"), 0)
+	_confere("e desligar desfaz", is_equal_approx(j.solvente, 10.0) and is_equal_approx(j.solvente_cheio, 20.0))
+	await _tecla("ui_cancel")
+	_confere("Esc volta do conforto para as opções", m._pagina == "opcoes")
+	await _tecla("ui_cancel")
+	_confere("e das opções para o menu", m._pagina == "inicio")
 
 ## Passa por todas as línguas nas opções e volta à do começo.
 func _trocar_idioma(m: Menu) -> void:

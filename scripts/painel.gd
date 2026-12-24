@@ -11,6 +11,7 @@ const FRASCO := Rect2(690, TOPO, 540, 30)
 const NO := Rect2(600, BASE, 720, 30)
 const ICONE := Vector2(1794, TOPO + 15)       ## para onde voam os pixels ganhos
 const TAM := 42
+const TAM_GRANDE := 50                         ## com o texto grande: o que a faixa da moldura comporta
 const CREME := Color("fff1d6")
 const OURO := Color("ffd05c")
 const AGUA := Color("4fcdbf")
@@ -39,13 +40,13 @@ func _init() -> void:
 
 func _draw() -> void:
 	if com_solvente:
-		_texto(tr("RUN_ONDA") % onda, 108, TOPO, CREME)
+		_texto(tr("RUN_ONDA") % onda, 108, TOPO, CREME, false, 1.0, LIMPO.position.x - 108.0)
 		var cor := AGUA.lerp(Manchas.PERIGO, ferido)
 		if pouco:
 			cor = ALERTA.lerp(CREME, brilho * 0.6)
 		_barra(FRASCO, solvente, cor)
 	_barra(LIMPO, limpo, OURO, limpo_antes)
-	_texto("%d%%" % porcento, LIMPO.end.x + 18, TOPO, CREME)
+	_texto("%d%%" % porcento, LIMPO.end.x + 18, TOPO, CREME, false, 1.0, FRASCO.position.x - LIMPO.end.x - 18.0)
 	_moeda(ICONE, OURO)
 	var x := _texto(Progresso.numero(roundf(ganho)), ICONE.x - 24, TOPO, OURO, true, 1.0 + 0.14 * pulo)
 	if anil > 0:
@@ -56,12 +57,13 @@ func _draw() -> void:
 		_barra(NO, no, Manchas.ANIL)
 
 ## Escreve na faixa que começa em y e devolve a ponta livre. À direita, x é onde o texto termina.
-func _texto(t: String, x: float, y: float, cor: Color, direita := false, escala := 1.0) -> float:
-	var l := _fonte.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, TAM).x
+func _texto(t: String, x: float, y: float, cor: Color, direita := false, escala := 1.0, larg := 460.0) -> float:
+	var tam := Letra.linha(_fonte, t, TAM, larg, TAM_GRANDE)
+	var l := _fonte.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
 	draw_set_transform(Vector2(x, y + 15.0), 0.0, Vector2.ONE * escala)
-	var p := Vector2(-l if direita else 0.0, 13.0)
-	draw_string_outline(_fonte, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, TAM, 10, VAZIO)
-	draw_string(_fonte, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, TAM, cor)
+	var p := Vector2(-l if direita else 0.0, tam * 0.31)
+	draw_string_outline(_fonte, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, 10, VAZIO)
+	draw_string(_fonte, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, cor)
 	draw_set_transform(Vector2.ZERO)
 	return x - l if direita else x + l
 

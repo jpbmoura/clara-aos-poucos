@@ -7,6 +7,8 @@ enum { QUADRO, CARTA, NOME }
 
 const T_SILENCIO := 4.0        ## segundos só com o quadro, a única hora em que a música para
 const T_NOME := 6.5
+const FOLHA := Rect2(400, 200, 1120, 680)
+const FOLHA_GRANDE := Rect2(210, 60, 1500, 885)    ## com o texto grande
 
 var continua := false          ## vem direto da run: a pintura já está na tela, no mesmo lugar, e não pode piscar
 var automatico := false        ## testes e vídeos: a carta se guarda sozinha
@@ -45,7 +47,7 @@ func passo(dt: float) -> void:
 				_ir(CARTA)
 				musica.modo = Musica.MENU      # a música volta com a carta, só no piano
 				var d: Dictionary = (load("res://dados/final.json") as JSON).data
-				papel.entrar(Rect2(400, 200, 1120, 680), tr("CARTA_TITULO"), Idioma.parte("final", d.carta), tr("ASSINATURA"), 0.2, 50)
+				papel.entrar(FOLHA_GRANDE if Opcoes.texto_grande else FOLHA, tr("CARTA_TITULO"), Idioma.parte("final", d.carta), tr("ASSINATURA"), 0.2, 50)
 		CARTA:
 			if automatico and papel.pronto() and _t > papel.escrita.fim + 4.0:
 				adiantar()

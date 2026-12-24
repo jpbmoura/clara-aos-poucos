@@ -280,7 +280,7 @@ func _pote(u: Dictionary) -> void:
 			if s == "pode":
 				cor = ANIL if u.moeda == "anil" else OURO
 	if txt != "":
-		var tam := 30 if _z > 0.62 else 24
+		var tam := Letra.linha(_fonte, txt, 30 if _z > 0.62 else 24, CEL * _z + 8.0)
 		var y := c.y + m + tam * 0.62
 		draw_string_outline(_fonte, Vector2(c.x - 90, y), txt, HORIZONTAL_ALIGNMENT_CENTER, 180, tam, 10, BREU)
 		draw_string(_fonte, Vector2(c.x - 90, y), txt, HORIZONTAL_ALIGNMENT_CENTER, 180, tam, cor)

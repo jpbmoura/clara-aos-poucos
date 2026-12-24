@@ -88,7 +88,7 @@ func _abrir_parte(i: int) -> void:
 
 ## A letra diminui até os textos caberem na página. Devolve o tamanho usado.
 func _escrever() -> int:
-	_letra = LETRA
+	_letra = Letra.alvo(LETRA)
 	while _dispor(textos(paginas[pagina])) > TEXTO.size.y and _letra > 20:
 		_letra -= 1
 	return _letra
@@ -254,5 +254,5 @@ func _pistas() -> void:
 		for n in prog.quadros[i].pistas.size():
 			var tem: bool = n in prog.fichas[i].pistas
 			draw_rect(Rect2(LUGAR.position.x, y - 22, 20, 20), Color("2f9c90") if tem else Color(TONS.dobra))
-			txt(prog.quadros[i].pistas[n].nome if tem else tr("BANCADA_PISTA"), LUGAR.position.x + 38, y, 36, TINTA if tem else Color(TONS.apagada))
+			txt(prog.quadros[i].pistas[n].nome if tem else tr("BANCADA_PISTA"), LUGAR.position.x + 38, y, 36, TINTA if tem else Color(TONS.apagada), LUGAR.size.x - 38.0)
 			y += 44.0

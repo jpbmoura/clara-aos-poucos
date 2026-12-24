@@ -15,6 +15,8 @@ const PARADO := 60.0          ## abaixo desta velocidade, o pêndulo está na po
 const ESCURO := Color(0.02, 0.02, 0.03)
 
 var quadro := 1                ## escolhe o desenho do nó
+var claroes := 1.0             ## 0 a 1: a opção "Clarões"
+var contraste := false
 var _folhas := {}
 
 func desenhar(em: CanvasItem, m: Mancha) -> void:
@@ -37,7 +39,7 @@ func desenhar(em: CanvasItem, m: Mancha) -> void:
 		_carimbar(em, folha, _linha_da_vida(m), coluna, m.p, 0.72 + 0.2 * m.get("calma"), Color(0.62, 0.62, 0.78, 0.9))
 		return
 	if m.fechada:                     # atrás do vidro ou dentro do abrigo: só o vulto
-		_carimbar(em, folha, VIDAS - 1, coluna, m.p, 0.8, Color(0.6, 0.6, 0.75, 0.4))
+		_carimbar(em, folha, VIDAS - 1, coluna, m.p, 0.8, Color(0.6, 0.6, 0.75, 0.75 if contraste else 0.4))
 		return
 	if m.mira != Vector2.ZERO:
 		_mirar(em, m)
@@ -45,10 +47,12 @@ func desenhar(em: CanvasItem, m: Mancha) -> void:
 		# encalhada: contorno claro que se fecha enquanto dura
 		_carimbar(em, folha, CONTORNO, coluna, m.p, 1.12 + 0.08 * m.encalhe, Color(1.4, 1.4, 1.4, 0.75))
 	var tamanho := (1.0 - 0.16 * m.clarao) * m.escala
+	if contraste:
+		_contornar(em, folha, coluna, m.p, tamanho)
 	_carimbar(em, folha, _linha_da_vida(m), coluna, m.p, tamanho)
 	if m.clarao > 0.2:
 		# o nó apanha sem parar: clarão fraco, para o desenho dele não sumir
-		_carimbar(em, folha, CLARAO, coluna, m.p, tamanho, Color(1, 1, 1, m.clarao * m.clarao * (0.4 if m.firme else 0.8)))
+		_carimbar(em, folha, CLARAO, coluna, m.p, tamanho, Color(1, 1, 1, m.clarao * m.clarao * (0.4 if m.firme else 0.8) * claroes))
 	if m.anel or m.ouro:
 		_orbitar(em, m)
 
@@ -155,6 +159,12 @@ func _carimbar(em: CanvasItem, folha: Texture2D, linha: int, coluna: int, p: Vec
 	var lado := folha.get_height() / float(LINHAS)
 	var t := lado * PIXEL * tamanho
 	em.draw_texture_rect_region(folha, Rect2(p - Vector2(t, t) * 0.5, Vector2(t, t)), Rect2(coluna * lado, linha * lado, lado, lado), cor)
+
+## Contraste alto: um contorno branco e outro, preto, por fora. A linha do clarão é a silhueta cheia, e a borda escura da mancha cobre o primeiro pixel em volta.
+func _contornar(em: CanvasItem, folha: Texture2D, coluna: int, p: Vector2, tamanho: float) -> void:
+	for volta: Array in [[3.0, Color.BLACK], [2.0, Color.WHITE]]:
+		for d: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1), Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+			_carimbar(em, folha, CLARAO, coluna, p + d * PIXEL * volta[0], tamanho, volta[1])
 
 ## A linha de uma investida anunciada.
 func _mirar(em: CanvasItem, m: Mancha) -> void:

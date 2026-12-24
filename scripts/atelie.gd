@@ -20,6 +20,7 @@ const FUNDO := Color(0.035, 0.035, 0.043)
 const FICHA := 1300.0          ## onde termina a bancada e começa a ficha do pote
 const XF := FICHA + 34.0       ## margem do texto da ficha
 const LF := 552.0              ## largura da ficha
+const CRESCE_BILHETE := 48.0   ## quanto o bilhete sobe com o texto grande
 
 var tela := NADA
 var prog: Progresso
@@ -122,7 +123,9 @@ func abrir(t: int) -> void:
 	_papel.visible = t == LOJA and (carta != "" or prog.acabou())
 	_papel.queue_redraw()
 	if t == LOJA:
-		bancada.margem_baixo = 216.0 if _papel.visible else 0.0
+		bancada.margem_baixo = 0.0
+		if _papel.visible:
+			bancada.margem_baixo = 216.0 + (CRESCE_BILHETE if Opcoes.texto_grande and not prog.acabou() else 0.0)
 		_escolher()
 		bancada.abrir()
 	queue_redraw()
@@ -271,7 +274,7 @@ func _escolher() -> void:
 # ---------- desenho ----------
 
 func _txt(s: String, x: float, y: float, tam: int, cor := CREME, larg := -1.0, al := HORIZONTAL_ALIGNMENT_LEFT) -> void:
-	draw_string(_fonte, Vector2(x, y), s, al, larg, tam, cor)
+	draw_string(_fonte, Vector2(x, y), s, al, larg, Letra.linha(_fonte, s, tam, larg if larg > 0.0 else 1920.0 - x), cor)
 
 ## A letra diminui, até um limite, para a frase caber na linha.
 func _letra_que_cabe(s: String, tam: int, larg: float) -> int:
@@ -288,7 +291,7 @@ func _botao(r: Rect2, s: String, cor := OURO) -> void:
 	draw_rect(r, cor if em else cor.darkened(0.12))
 	draw_rect(Rect2(r.position, Vector2(r.size.x, 4)), cor.lightened(0.45))
 	draw_rect(Rect2(r.position + Vector2(0, r.size.y - 6), Vector2(r.size.x, 6)), cor.darkened(0.35))
-	_txt(s, r.position.x, r.position.y + r.size.y * 0.5 + 15, _letra_que_cabe(s, 44, r.size.x - 20.0), FUNDO, r.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+	draw_string(_fonte, r.position + Vector2(0, r.size.y * 0.5 + 15), s, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, _letra_que_cabe(s, 44, r.size.x - 20.0), FUNDO)      # já é grande: não cresce com o texto grande
 
 func _draw() -> void:
 	match tela:
@@ -330,14 +333,19 @@ func _loja() -> void:
 	draw_rect(Rect2(XF, 404, LF * novo, 12), OURO)
 	draw_rect(Rect2(XF, 404, LF * fracao_antes, 12), CREME.darkened(0.25))
 	var dif := floori(f.limpo * 100.0) - floori(fracao_antes * 100.0)
-	_txt(tr("BANCADA_LIMPO") % floori(f.limpo * 100.0) + ("  (+%d)" % dif if dif > 0 else ""), XF, 446, 30)
-	_txt(tr("BANCADA_RUN") % [f.runs, f.onda] if f.runs > 0 else "", XF, 446, 30, Bancada.AREIA, LF, HORIZONTAL_ALIGNMENT_RIGHT)
+	var limpo := tr("BANCADA_LIMPO") % floori(f.limpo * 100.0) + ("  (+%d)" % dif if dif > 0 else "")
+	var rodada := tr("BANCADA_RUN") % [f.runs, f.onda] if f.runs > 0 else ""
+	var tam := Letra.linha(_fonte, limpo + "  " + rodada, 30, LF)      # as duas dividem a linha
+	draw_string(_fonte, Vector2(XF, 446), limpo, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, CREME)
+	draw_string(_fonte, Vector2(XF, 446), rodada, HORIZONTAL_ALIGNMENT_RIGHT, LF, tam, Bancada.AREIA)
 	var frase := resumo if not f.no or prog.acabou() else tr("BANCADA_NO")
 	_txt(frase, XF, 482, _letra_que_cabe(frase, 28, LF), OURO if not f.no else Bancada.ANIL, LF)
+	var y0 := 520.0 if not Opcoes.texto_grande else 522.0
+	var passo := 30.0 if not Opcoes.texto_grande else 35.0
 	for i in q.pistas.size():
 		var achou: bool = i in f.pistas
-		draw_rect(Rect2(XF, 502 + i * 30, 18, 18), AGUA if achou else Bancada.TABUA)
-		_txt(q.pistas[i].nome if achou else tr("BANCADA_PISTA"), XF + 30, 520 + i * 30, 26, (AGUA if i in pistas_novas else CREME) if achou else Bancada.AREIA)
+		draw_rect(Rect2(XF, y0 + i * passo - 18, 18, 18), AGUA if achou else Bancada.TABUA)
+		_txt(q.pistas[i].nome if achou else tr("BANCADA_PISTA"), XF + 30, y0 + i * passo, 26, (AGUA if i in pistas_novas else CREME) if achou else Bancada.AREIA, LF - 30.0)
 	_ficha()
 	var comeca := tr("BOTAO_CONTINUAR") if f.runs > 0 else (tr("BOTAO_COMECAR_TELA") if q.tela[1] > 1 else tr("BOTAO_COMECAR_QUADRO"))
 	if prog.acabou():
@@ -354,9 +362,17 @@ func _bilhete() -> void:
 	if prog.acabou():
 		_convite()
 		return
-	_papel.draw_texture_rect(_folha, Rect2(Vector2(68, 884), _folha.get_size() * 4.0), false)
-	_papel.draw_string(_fonte, Vector2(100, 926), tr("BILHETE_TITULO"), HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color("9c4323"))
-	_papel.draw_multiline_string(_fonte, Vector2(100, 966), carta, HORIZONTAL_ALIGNMENT_LEFT, 1100, 34, -1, Color("3a2430"))
+	var sobe := CRESCE_BILHETE if Opcoes.texto_grande else 0.0
+	var f := _folha.get_size()
+	if sobe > 0.0:                         # a folha estica pelo meio: a borda de cima sobe e uma faixa lisa se repete
+		var corte := 20.0
+		_papel.draw_texture_rect_region(_folha, Rect2(68, 884 - sobe, f.x * 4.0, corte * 4.0), Rect2(0, 0, f.x, corte))
+		var de := corte - sobe / 4.0
+		_papel.draw_texture_rect_region(_folha, Rect2(68, 884 + de * 4.0, f.x * 4.0, (f.y - de) * 4.0), Rect2(0, de, f.x, f.y - de))
+	else:
+		_papel.draw_texture_rect(_folha, Rect2(Vector2(68, 884), f * 4.0), false)
+	_papel.draw_string(_fonte, Vector2(100, 926 - sobe), tr("BILHETE_TITULO"), HORIZONTAL_ALIGNMENT_LEFT, -1, Letra.alvo(28), Color("9c4323"))
+	_papel.draw_multiline_string(_fonte, Vector2(100, 966 - sobe * 0.8), carta, HORIZONTAL_ALIGNMENT_LEFT, 1100, Letra.bloco(_fonte, carta, 34, Vector2(1100, 112 + sobe * 0.8)), -1, Color("3a2430"))
 
 ## No fim da demo, o lugar do bilhete diz onde a história e o pote que acabou de acender continuam.
 func _convite() -> void:
@@ -371,7 +387,7 @@ func _ficha() -> void:
 	var pai: String = prog.u(u.pai).nome if u.pai != "" else ""
 	if s == "sombra":
 		_txt(tr("POTE_SOMBRA"), XF, 654, 44, Bancada.AREIA)
-		_txt(tr("POTE_DESCOBRIR") % pai, XF, 696, 30)
+		_txt(tr("POTE_DESCOBRIR") % pai, XF, 696, 30, CREME, LF)
 		return
 	var cor := OURO
 	var ramo: String = tr("POTE_RAMO") % u.ramo
@@ -380,13 +396,34 @@ func _ficha() -> void:
 	elif u.moeda == "tinta":
 		cor = Color(prog.cor_tinta(u).cor).lightened(0.15)
 		ramo = tr("POTE_TINTA_DE") % [prog.cor_tinta(u).nome, prog.cor_tinta(u).quadro]
-	_txt(u.nome, XF, 654, 48, cor)
+	_txt(u.nome, XF, 654, 48, cor, LF)
+	var medida := prog.descreve(u.id, maxi(1, n)) if u.max == 1 or prog.no_teto(u) else "%s > %s" % [prog.descreve(u.id, n), prog.descreve(u.id, n + 1)]
+	if Opcoes.texto_grande:
+		_meio_grande(u, n, ramo, medida)
+	else:
+		_meio_da_ficha(u, n, ramo, medida, cor)
+	_compra(u, pai, cor)
+
+func _meio_da_ficha(u: Dictionary, n: int, ramo: String, medida: String, cor: Color) -> void:
 	_txt(ramo, XF, 686, 26, Bancada.AREIA)
 	var alto := Idioma.atual == "zh"      # a linha chinesa é mais alta: a letra encolhe e os níveis descem um pouco
 	_paragrafo(u.texto, XF, 718 if alto else 722, LF, 28 if alto else 30)
 	for i in int(u.max):
 		draw_rect(Rect2(XF + i * 20, 779 if alto else 772, 15, 15), cor if i < n else Bancada.TABUA)
-	_txt(prog.descreve(u.id, maxi(1, n)) if u.max == 1 or prog.no_teto(u) else "%s > %s" % [prog.descreve(u.id, n), prog.descreve(u.id, n + 1)], XF, 822, 32, CREME)
+	_txt(medida, XF, 822, 32, CREME)
+
+## Com o texto grande, a explicação ganha o lugar dos quadradinhos e os níveis viram número.
+func _meio_grande(u: Dictionary, n: int, ramo: String, medida: String) -> void:
+	var niveis := "%d/%d" % [n, u.max]
+	var cabe := LF - Letra.largura(_fonte, niveis, 34) - 20.0
+	_txt(ramo, XF, 688, 26, Bancada.AREIA, cabe)
+	draw_string(_fonte, Vector2(XF, 688), niveis, HORIZONTAL_ALIGNMENT_RIGHT, LF, 34, Bancada.AREIA)
+	var tam := Letra.bloco(_fonte, u.texto, 28, Vector2(LF, 104))
+	_paragrafo(u.texto, XF, 694 + _fonte.get_ascent(tam), LF, tam)
+	_txt(medida, XF, 828, 32, CREME, 590.0)
+
+## O botão de comprar, ou o motivo de ele não estar ali.
+func _compra(u: Dictionary, pai: String, cor: Color) -> void:
 	var b := _bt_comprar()
 	if prog.pode(u):
 		var compra := tr("POTE_COMPRAR") % _preco(u)

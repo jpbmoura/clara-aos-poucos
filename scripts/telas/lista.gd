@@ -1,7 +1,8 @@
 class_name Lista
 extends Control
 ## Opções de um menu em coluna. Mouse, setas ou controle. O item escolhido ganha uma pincelada de tinta.
-## Item: { id, texto, tipo } com tipo "acao", "barra" (0 a 10) ou "chave" (valores com nome em `nomes`).
+## Item: { id, texto, tipo } com tipo "acao", "barra" (0 a 10), "chave" (valores com nome em `nomes`)
+## ou "passo" (de `min` a `max`, com um sinal de menos e um de mais; `nome` escreve o valor). `dica`, opcional, explica o item em uma frase.
 
 signal escolheu(id: String)
 signal mudou(id: String, valor: int)
@@ -47,6 +48,10 @@ func _faixa(i: int) -> Rect2:
 func _barra(i: int) -> Rect2:
 	return Rect2(coluna, i * passo + passo * 0.5 - 17, 330, 34)
 
+## A explicação do item escolhido, ou nada.
+func dica() -> String:
+	return itens[foco].get("dica", "") if foco < itens.size() else ""
+
 func sob(p: Vector2) -> int:
 	for i in itens.size():
 		if _faixa(i).has_point(p):
@@ -63,6 +68,9 @@ func clicar(p: Vector2) -> bool:
 		if _barra(i).grow(16).has_point(p):
 			_arrasta = true
 			_por_barra(i, p)
+	elif itens[i].tipo == "passo":
+		if _barra(i).grow(16).has_point(p):
+			_valer(i, itens[i].valor + (1 if p.x > _barra(i).get_center().x else -1))
 	else:
 		_ativar(i)
 	return true
@@ -84,9 +92,9 @@ func tecla(ev: InputEvent) -> bool:
 	elif ev.is_action_pressed("ui_up", true):
 		_focar(posmod(foco - 1, itens.size()))
 	elif ev.is_action_pressed("ui_accept"):
-		if itens[foco].tipo != "barra" and pronta():
+		if itens[foco].tipo in ["acao", "chave"] and pronta():
 			_ativar(foco)
-	elif itens[foco].tipo == "barra" and (ev.is_action_pressed("ui_left", true) or ev.is_action_pressed("ui_right", true)):
+	elif itens[foco].tipo in ["barra", "passo"] and (ev.is_action_pressed("ui_left", true) or ev.is_action_pressed("ui_right", true)):
 		_valer(foco, itens[foco].valor + (1 if ev.is_action_pressed("ui_right", true) else -1))
 	elif itens[foco].tipo == "chave" and (ev.is_action_pressed("ui_left") or ev.is_action_pressed("ui_right")):
 		_ativar(foco)
@@ -110,7 +118,7 @@ func _por_barra(i: int, p: Vector2) -> void:
 	_valer(i, roundi((p.x - b.position.x) / b.size.x * 10.0))
 
 func _valer(i: int, v: int) -> void:
-	v = clampi(v, 0, 10)
+	v = clampi(v, itens[i].get("min", 0), itens[i].get("max", 10))
 	if v != itens[i].valor:
 		itens[i].valor = v
 		mudou.emit(itens[i].id, v)
@@ -146,6 +154,11 @@ func _draw() -> void:
 				draw_rect(Rect2(b.position + Vector2(n * 33.0 + dx, 0), Vector2(27, 34)), Color(Tela.OURO if cheio else Bancada.TABUA, k))
 				if cheio:
 					draw_rect(Rect2(b.position + Vector2(n * 33.0 + dx, 0), Vector2(27, 6)), Color(Tela.CREME, k * 0.7))
+		elif x.tipo == "passo":
+			var b := _barra(i)
+			for sinal: Array in [["-", HORIZONTAL_ALIGNMENT_LEFT, x.min], ["+", HORIZONTAL_ALIGNMENT_RIGHT, x.max]]:
+				draw_string(Tela.fonte, Vector2(b.position.x + dx, base), sinal[0], sinal[1], b.size.x, tam, Color(Tela.OURO, k * (0.35 if x.valor == sinal[2] else 1.0)))
+			draw_string(Tela.fonte, Vector2(b.position.x + dx, base), x.nome.call(x.valor), HORIZONTAL_ALIGNMENT_CENTER, b.size.x, tam, Color(Tela.OURO, k))
 		elif x.tipo == "chave":
 			draw_string(Tela.fonte, Vector2(coluna + dx, base), x.nomes[x.valor], HORIZONTAL_ALIGNMENT_LEFT, -1, tam, Color(Tela.OURO, k))
 

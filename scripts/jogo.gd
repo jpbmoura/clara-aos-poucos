@@ -8,6 +8,7 @@ const MEIA_BASE := 4.5          ## meio lado do quadrado sem upgrades, em blocos
 const FECHO := 0.92            ## quanto precisa estar limpo para o nó acordar
 const BONUS_PISTA := 60
 const EM_MOVIMENTO := 250.0    ## pixels por segundo a partir dos quais o Impulso vale
+const RECUO_CONTRASTE := 1.4   ## quanto a pintura escurece a mais com o contraste alto
 const T_PAUSA := 2.0           ## a pintura acende e fica sozinha na tela depois da run
 
 enum { MENU, RUN, SECANDO, FECHANDO, NO, VENCEU, PASSANDO }
@@ -57,6 +58,8 @@ var _recuo := 0.0
 var _mostrado := 0.0
 var _passo := -1
 var _brilho := 0.0
+var _claroes := 1.0            ## 0 a 1: a opção "Clarões"
+var _estende := 1.0            ## a opção "Solvente": quanto o frasco cresce
 var _tremor := 0.0
 var _pos := Vector2(960, 540)
 var _raio := 0.0
@@ -125,6 +128,9 @@ func _ready() -> void:
 	Opcoes.escolher_idioma()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--idioma="): Opcoes.idioma = a.trim_prefix("--idioma=")
+		if a.begins_with("--conforto=") and not Opcoes.grava:      # --conforto=contraste:1,letra:1 liga opções de conforto, para conferir a tela
+			for par in a.trim_prefix("--conforto=").split(","):
+				Ajustes.mudar(par.get_slice(":", 0), par.get_slice(":", 1).to_int())
 	_falar()
 	Direcional.ligar_botoes()
 	mundo = Node2D.new()
@@ -264,6 +270,7 @@ func _montar_interface() -> void:
 
 func _avisar(texto: String, cor := Color(1, 0.95, 0.84)) -> void:
 	_aviso.text = texto
+	_aviso.add_theme_font_size_override("font_size", Letra.linha(_aviso.get_theme_font("font"), texto, 60, 1800.0, 76))
 	_aviso.add_theme_color_override("font_color", cor)
 	_t_aviso = 2.0
 	_aviso.position.y = 190.0
@@ -301,7 +308,7 @@ func _atalho(qual: Key) -> void:
 				licoes.soltar()
 				solvente = 0.0
 		KEY_S:
-			Opcoes.suave = not Opcoes.suave
+			Opcoes.mudar_suave(not Opcoes.suave)
 			_guardar_opcoes()
 			_avisar(tr("AVISO_SUAVE_LIGADO") if suave else tr("AVISO_SUAVE_DESLIGADO"))
 		KEY_M:
@@ -349,12 +356,32 @@ func _aplicar_opcoes() -> void:
 		_falar()
 	Opcoes.aplicar()
 	suave = Opcoes.suave
-	parede.param("efeito", 0.45 if suave else 1.0)
+	_claroes = Opcoes.claroes / 10.0
+	parede.param("efeito", _claroes)
+	pincel.claroes = _claroes
+	part.parte = Opcoes.particulas / 10.0
+	manchas.desenho.claroes = _claroes
+	manchas.desenho.contraste = Opcoes.contraste
+	_escurecer()
+	manchas.queue_redraw()                 # na pausa, a mudança já aparece atrás das opções
+	_estender()
 	musica.ajuste = Opcoes.ajuste
 	if musica.golpes != Opcoes.golpes and Opcoes.grava:
 		musica.mudar_golpes(Opcoes.golpes)
 		_calibrar_forca()
 	_passo = floori(musica.tempo / musica.passo * 2.0)
+
+## A pintura recua durante a run, para as manchas aparecerem.
+func _escurecer() -> void:
+	parede.param("recuo", _recuo * (RECUO_CONTRASTE if Opcoes.contraste else 1.0))
+
+## O frasco cresce ou volta na mesma proporção em que está cheio: mudar no meio da run não dá nem tira nada além disso.
+func _estender() -> void:
+	var extras: Array = prog.ondas.solvente_estendido
+	var novo: float = extras[mini(Opcoes.solvente, extras.size() - 1)]
+	solvente *= novo / _estende
+	solvente_cheio *= novo / _estende
+	_estende = novo
 
 # ---------- pausa ----------
 
@@ -551,7 +578,7 @@ func _nova_run() -> void:
 	_seguidos = 0
 	_ganho_onda = 0.0
 	pincel.brasa = 0.0
-	solvente_cheio = prog.efeito("frasco") + prog.efeito("garrafao")
+	solvente_cheio = (prog.efeito("frasco") + prog.efeito("garrafao")) * _estende
 	solvente = solvente_cheio
 	_folegos = 1 if prog.niveis.folego > 0 else 0
 	ganho = 0.0
@@ -651,7 +678,7 @@ func _process(dt: float) -> void:
 				_bater(passo / 2, cel)
 			elif pincel.meio and fase == RUN:
 				_golpe(cel, _forca * prog.efeito("contratempo"), false)
-				_brilho = maxf(_brilho, 0.4)
+				_brilho = maxf(_brilho, 0.4 * _claroes)
 	if fase == RUN:
 		_mover_luzes(dt)
 		_farejar()
@@ -677,7 +704,7 @@ func _process(dt: float) -> void:
 			_aberto = minf(1.0, _aberto + dt * 0.8)
 			parede.param("aberto", _aberto)
 	_recuo = move_toward(_recuo, 1.0 if fase == RUN else 0.0, dt * 1.6)
-	parede.param("recuo", _recuo)
+	_escurecer()
 
 	pincel.brilho = _brilho
 	pincel.luzes = _luzes
@@ -687,8 +714,8 @@ func _process(dt: float) -> void:
 	parede.param("pulso", _brilho)
 	parede.atualizar(t_total)
 	mundo.position = Moldura.ESPESSURA
-	if not suave:
-		mundo.position += Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _tremor
+	if Opcoes.tremor > 0:
+		mundo.position += Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _tremor * Opcoes.tremor / 10.0
 	_atualizar_interface(dt)
 	_poupar(dt)
 	if _foto != "":
@@ -724,9 +751,7 @@ func _correr_mare(dt: float) -> void:
 
 func _bater(passo: int, cel: Vector2) -> void:
 	var forte := posmod(passo, 4) == 0
-	_brilho = 1.0 if forte else 0.75
-	if suave:
-		_brilho *= 0.5
+	_brilho = (1.0 if forte else 0.75) * _claroes
 	if fase != RUN:
 		return
 	_comecou = true
@@ -1097,7 +1122,7 @@ func _concluir() -> void:
 func _faiscas(p: Vector2, cor: Color, n: int, moedas: int) -> void:
 	if simula:
 		return
-	for k in (n / 2 if suave else n):
+	for k in n:
 		part.soltar(p, Vector2.from_angle(randf() * TAU) * randf_range(120, 760), cor if k % 3 else cor.lightened(0.5), randf_range(5, 14), randf_range(0.35, 0.9), false)
 	for k in moedas:
 		part.soltar(p, Vector2.from_angle(randf() * TAU) * randf_range(200, 600), Color("ffd05c"), randf_range(9, 14), 1.0, true)
@@ -1107,8 +1132,6 @@ func _estourar(lista: PackedInt32Array, centro: Vector2, forca: float) -> void:
 		return
 	# muitos blocos de uma vez: menos partículas por bloco, para o total ficar parecido
 	var por_bloco := 2 if lista.size() < 60 else 1
-	if suave:
-		por_bloco = maxi(1, por_bloco / 2)
 	for i in lista:
 		var c := Vector2(i % Parede.LARG + 0.5, i / Parede.LARG + 0.5)
 		var fora := (c - centro)

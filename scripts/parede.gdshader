@@ -16,7 +16,7 @@ uniform vec3 choque = vec3(0.0, 0.0, -10.0);   // x, y, hora
 uniform float choque_forca = 1.0;
 uniform vec3 onda = vec3(0.0, 0.0, -100.0);     // x, y, raio
 uniform float aberto = 0.0;                     // 1 = mural pronto, sem frestas
-uniform float efeito = 1.0;                     // menor no modo suave
+uniform float efeito = 1.0;                     // a opção "Clarões": 0 a 1
 const vec2 GRADE = vec2(96.0, 54.0);
 
 float acaso(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -101,7 +101,7 @@ void fragment() {
 		cor = cor * (0.62 + 0.14 * trama) + vec3(0.0, 0.012, 0.03) + vec3(0.05, 0.09, 0.14) * b_golpe;
 	}
 	if (camada > 0) cor = mix(cor, vec3(dot(cor, vec3(0.3, 0.59, 0.11))), 0.25 * recuo) * (1.0 - recuo * (0.62 - 0.30 * L));
-	cor = mix(cor, vec3(1.0), clarao * mix(0.5, 1.0, efeito));
+	cor = mix(cor, vec3(1.0), clarao * mix(0.1, 1.0, efeito));
 
 	// o que está por baixo aparece, fraco, quando o bloco encolhe
 	vec3 fundo = vec3(0.030, 0.030, 0.037);

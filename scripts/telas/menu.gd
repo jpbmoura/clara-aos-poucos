@@ -42,7 +42,7 @@ func _ready() -> void:
 		Ajustes.mudar(id, v)
 		musica.passar()
 		opcao_mudou.emit()
-		if id == "idioma":
+		if id in Ajustes.REFAZ:
 			_nomear()
 			lista.trocar(_opcoes()))
 	acaso.seed = 3
@@ -105,7 +105,7 @@ func _abrir_pagina(p: String, espera := 0.0) -> void:
 				r.append(acao.call("sair", tr("MENU_SAIR")))
 			lista.passo = minf(78.0, 500.0 / r.size())
 			lista.mostrar(r, espera)
-		"opcoes":
+		"opcoes", "conforto":
 			var itens := _opcoes()
 			lista.passo = minf(64.0, 480.0 / itens.size())
 			lista.tam = mini(46, int(lista.passo * 0.88))
@@ -120,7 +120,9 @@ func _abrir_pagina(p: String, espera := 0.0) -> void:
 
 ## As opções da pausa e, só aqui, a porta para as licenças.
 func _opcoes() -> Array:
-	var r := Ajustes.itens(self)
+	var r := Ajustes.pagina(self, _pagina)
+	if _pagina == "conforto":
+		return r
 	r.insert(r.size() - 1, { "id": "licencas", "texto": tr("MENU_LICENCAS"), "tipo": "acao" })
 	return r
 
@@ -156,7 +158,7 @@ func tecla(ev: InputEvent) -> bool:
 			abrir_opcoes()
 		return true
 	if ev.is_action_pressed("ui_cancel") and _pagina != "inicio":
-		_abrir_pagina("inicio")
+		_abrir_pagina("opcoes" if _pagina == "conforto" else "inicio")
 		return true
 	if ev.is_action_pressed("ui_accept") and adiantar():
 		return true
@@ -201,7 +203,9 @@ func _draw() -> void:
 		draw_multiline_string(fonte, Vector2(112, 532), _aviso, HORIZONTAL_ALIGNMENT_LEFT, 740, 42, -1, CREME)
 	if Demo.ativa:
 		txt(tr("DEMO_SELO"), 112, 500, 44, Color(AREIA, l * trecho(1.7, 2.1)))
-	if _pagina == "opcoes":
+	if lista.dica() != "":
+		txt(lista.dica(), 112, 1040, 34, Color(AREIA, 0.8))
+	elif _pagina == "opcoes":
 		txt(tr("MENU_CONTROLE") if Direcional.no_controle else tr("MENU_TECLAS"), 112, 1040, 34, Color(AREIA, 0.8))
 	elif OS.is_debug_build() and prog.grava:
 		txt(tr("MENU_TESTE"), 112, 1040, 34, Color(AREIA, 0.5))
