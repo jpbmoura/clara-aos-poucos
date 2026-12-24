@@ -7,7 +7,7 @@ extends Node
 const NOME := "diario-do-teste.txt"
 const LENTO := 1000.0 / 50.0       ## milissegundos: acima disto, quem joga a 60 quadros por segundo sente a engasgada
 const MEDICAO := 90.0
-const TELAS := { Atelie.INICIO: "menu", Atelie.CARTA: "carta ou chegada", Atelie.LOJA: "bancada", Atelie.VITORIA: "quadro pronto e carta", Atelie.FIM: "fim", Atelie.FINAL: "final" }
+const TELAS := { Atelie.INICIO: "menu", Atelie.CARTA: "carta ou chegada", Atelie.LOJA: "bancada", Atelie.VITORIA: "quadro pronto e carta", Atelie.FIM: "fim", Atelie.FINAL: "final", Atelie.CADERNO: "caderno" }
 
 var jogo: Node2D
 var caminho := ""
