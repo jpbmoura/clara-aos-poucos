@@ -303,5 +303,19 @@
   "manta": {"nome": "Manta", "texto": "Estallar manchas sobre pintura limpia rinde más.", "unidade": "{}% sobre lo limpio"},
   "obra": {"nome": "La obra entera", "texto": "Luz, ola, vela, péndulo, tiza, pareja, tren y canción golpean todos juntos.", "unidade": "{} vez cada 4 compases"},
   "poucos": {"nome": "Poco a poco", "texto": "Todo mejora un poco más, hasta el último cuadro.", "unidade": "{}% en todo"}
+ },
+ "conquista_quadro": "Restaura el cuadro «{}».",
+ "conquistas": {
+  "PRIMEIRO_POTE": {"nome": "Primer tarro", "texto": "Compra un tarro."},
+  "POTE_CHEIO": {"nome": "Tarro lleno", "texto": "Lleva un tarro de diez niveles al máximo."},
+  "CAIXA_COMPLETA": {"nome": "Caja completa", "texto": "Consigue las nueve herramientas que cuestan pintura."},
+  "MAO_LEVE": {"nome": "Mano ligera", "texto": "Supera tres oleadas seguidas sin tocar nada."},
+  "UM_PUXA_O_OUTRO": {"nome": "Una lleva a la otra", "texto": "Revienta diez manchas de una sola pincelada."},
+  "CASA_ARRUMADA": {"nome": "Casa en orden", "texto": "Limpia cinco oleadas seguidas, cada una antes de que llegue la siguiente."},
+  "ACHADO": {"nome": "Hallazgo", "texto": "Revienta una mancha dorada."},
+  "DE_UM_FOLEGO_SO": {"nome": "De un tirón", "texto": "Vence una costra en la misma partida en que despertó."},
+  "OLHO_ATENTO": {"nome": "Buen ojo", "texto": "Encuentra la primera pista."},
+  "QUEM_PROCURA": {"nome": "Quien busca", "texto": "Encuentra 15 pistas."},
+  "NADA_ESCAPA": {"nome": "Nada se escapa", "texto": "Encuentra las 30 pistas."}
  }
 }

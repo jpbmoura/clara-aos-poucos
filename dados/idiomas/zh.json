@@ -303,5 +303,19 @@
   "manta": {"nome": "毯子", "texto": "在干净的画面上打破污渍，收获更多。", "unidade": "干净处 {}%"},
   "obra": {"nome": "全作", "texto": "光、浪、蜡烛、摆锤、粉笔、舞伴、火车与歌，一齐敲响。", "unidade": "每 4 小节 {} 次"},
   "poucos": {"nome": "一点一点", "texto": "一切都再好一点，直到最后一幅画。", "unidade": "全部 {}%"}
+ },
+ "conquista_quadro": "修复画作《{}》。",
+ "conquistas": {
+  "PRIMEIRO_POTE": {"nome": "第一罐颜料", "texto": "买下一个颜料罐。"},
+  "POTE_CHEIO": {"nome": "满满一罐", "texto": "把一个十级的颜料罐升到满级。"},
+  "CAIXA_COMPLETA": {"nome": "工具齐全", "texto": "集齐九件用颜料换来的工具。"},
+  "MAO_LEVE": {"nome": "手法轻巧", "texto": "连续三波不碰到任何东西。"},
+  "UM_PUXA_O_OUTRO": {"nome": "一个接一个", "texto": "一笔清掉十块污渍。"},
+  "CASA_ARRUMADA": {"nome": "收拾干净", "texto": "连续五波都在下一波到来前清完。"},
+  "ACHADO": {"nome": "意外之喜", "texto": "清掉一块金色污渍。"},
+  "DE_UM_FOLEGO_SO": {"nome": "一口气", "texto": "在硬壳醒来的同一局里打败它。"},
+  "OLHO_ATENTO": {"nome": "好眼力", "texto": "找到第一条线索。"},
+  "QUEM_PROCURA": {"nome": "有心人", "texto": "找到15条线索。"},
+  "NADA_ESCAPA": {"nome": "一处不漏", "texto": "找齐30条线索。"}
  }
 }
