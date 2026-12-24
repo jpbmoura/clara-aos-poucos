@@ -814,10 +814,10 @@
 			"nome": "A Estação",
 			"ano": "1941",
 			"sujeira": "14171a",
-			"adere": 178.0,
+			"adere": 200.0,
 			"ritmo_ref": 80,
 			"dureza": 3000.0,
-			"valor": 8.0,
+			"valor": 12.0,
 			"demaos": 4,
 			"alcance": 1.4,
 			"tela": [
@@ -851,7 +851,8 @@
 					"desde": 1,
 					"ate": 0.08
 				}
-			]
+			],
+			"esponja": 0.87
 		},
 		{
 			"id": "estacao2",
@@ -860,10 +861,10 @@
 			"nome": "A Estação",
 			"ano": "1941",
 			"sujeira": "14171a",
-			"adere": 249.0,
+			"adere": 290.0,
 			"ritmo_ref": 80,
 			"dureza": 4000.0,
-			"valor": 8.0,
+			"valor": 12.0,
 			"demaos": 4,
 			"alcance": 1.4,
 			"tela": [
@@ -903,7 +904,8 @@
 					"desde": 2,
 					"ate": 0.25
 				}
-			]
+			],
+			"esponja": 0.87
 		},
 		{
 			"id": "estacao3",
@@ -912,10 +914,10 @@
 			"nome": "A Estação",
 			"ano": "1941",
 			"sujeira": "14171a",
-			"adere": 220.0,
+			"adere": 250.0,
 			"ritmo_ref": 80,
 			"dureza": 4700.0,
-			"valor": 8.0,
+			"valor": 12.0,
 			"demaos": 4,
 			"alcance": 1.4,
 			"tela": [
@@ -955,7 +957,8 @@
 					"desde": 2,
 					"ate": 0.35
 				}
-			]
+			],
+			"esponja": 0.87
 		},
 		{
 			"id": "estacao4",
@@ -964,10 +967,10 @@
 			"nome": "A Estação",
 			"ano": "1941",
 			"sujeira": "14171a",
-			"adere": 252.0,
+			"adere": 290.0,
 			"ritmo_ref": 80,
 			"dureza": 5600.0,
-			"valor": 8.0,
+			"valor": 12.0,
 			"demaos": 4,
 			"alcance": 1.4,
 			"tela": [
@@ -1004,7 +1007,8 @@
 				17,
 				22
 			],
-			"chefe": "no_janela"
+			"chefe": "no_janela",
+			"esponja": 0.87
 		},
 		{
 			"id": "colo1",
@@ -1013,10 +1017,10 @@
 			"nome": "O Colo",
 			"ano": "1945",
 			"sujeira": "15131c",
-			"adere": 260.0,
+			"adere": 380.0,
 			"ritmo_ref": 80,
 			"dureza": 8000.0,
-			"valor": 10.0,
+			"valor": 20.0,
 			"demaos": 5,
 			"alcance": 1.4,
 			"tela": [
@@ -1051,7 +1055,7 @@
 					"ate": 0.1
 				}
 			],
-			"esponja": 0.25
+			"esponja": 0.172
 		},
 		{
 			"id": "colo2",
@@ -1060,10 +1064,10 @@
 			"nome": "O Colo",
 			"ano": "1945",
 			"sujeira": "15131c",
-			"adere": 300.0,
+			"adere": 440.0,
 			"ritmo_ref": 80,
 			"dureza": 10500.0,
-			"valor": 10.0,
+			"valor": 20.0,
 			"demaos": 5,
 			"alcance": 1.4,
 			"tela": [
@@ -1104,7 +1108,7 @@
 					"ate": 0.26
 				}
 			],
-			"esponja": 0.25
+			"esponja": 0.172
 		},
 		{
 			"id": "colo3",
@@ -1113,10 +1117,10 @@
 			"nome": "O Colo",
 			"ano": "1945",
 			"sujeira": "15131c",
-			"adere": 280.0,
+			"adere": 410.0,
 			"ritmo_ref": 80,
 			"dureza": 13000.0,
-			"valor": 10.0,
+			"valor": 20.0,
 			"demaos": 5,
 			"alcance": 1.4,
 			"tela": [
@@ -1164,7 +1168,7 @@
 				48
 			],
 			"chefe": "no_colo",
-			"esponja": 0.25
+			"esponja": 0.172
 		},
 		{
 			"id": "atelie1",
@@ -1173,10 +1177,10 @@
 			"nome": "O Ateliê",
 			"ano": "1945",
 			"sujeira": "15131c",
-			"adere": 430.0,
+			"adere": 990.0,
 			"ritmo_ref": 80,
 			"dureza": 16500.0,
-			"valor": 12.5,
+			"valor": 30.0,
 			"demaos": 5,
 			"alcance": 1.4,
 			"tela": [
@@ -1250,7 +1254,7 @@
 					"ate": 0.55
 				}
 			],
-			"esponja": 0.13,
+			"esponja": 0.057,
 			"pano": true
 		},
 		{
@@ -1260,10 +1264,10 @@
 			"nome": "O Ateliê",
 			"ano": "1945",
 			"sujeira": "15131c",
-			"adere": 500.0,
+			"adere": 1150.0,
 			"ritmo_ref": 80,
 			"dureza": 21000.0,
-			"valor": 12.5,
+			"valor": 30.0,
 			"demaos": 5,
 			"alcance": 1.4,
 			"tela": [
@@ -1316,7 +1320,7 @@
 					"ate": 0.4
 				}
 			],
-			"esponja": 0.13,
+			"esponja": 0.057,
 			"pano": true
 		},
 		{
@@ -1326,10 +1330,10 @@
 			"nome": "O Ateliê",
 			"ano": "1945",
 			"sujeira": "15131c",
-			"adere": 530.0,
+			"adere": 1220.0,
 			"ritmo_ref": 80,
 			"dureza": 26000.0,
-			"valor": 12.5,
+			"valor": 30.0,
 			"demaos": 5,
 			"alcance": 1.4,
 			"tela": [
@@ -1338,7 +1342,7 @@
 			],
 			"verdadeira": "res://arte/atelie3_verdadeira.png",
 			"falsa": "res://arte/atelie3_falsa.png",
-			"vida_no": 900000000.0,
+			"vida_no": 350000000.0,
 			"antes": "",
 			"regra": "",
 			"carta": "",
@@ -1409,7 +1413,7 @@
 				47
 			],
 			"chefe": "no_atelie",
-			"esponja": 0.13,
+			"esponja": 0.057,
 			"pano": true
 		}
 	],
@@ -1640,8 +1644,8 @@
 			}
 		},
 		"8": {
-			"pixels": 3204606,
-			"anil": 70,
+			"pixels": 1852145,
+			"anil": 101,
 			"tinta": 1,
 			"niveis": {
 				"forca": 10,
@@ -1653,13 +1657,13 @@
 				"acorde": 1,
 				"certeiro": 8,
 				"dourado": 4,
-				"demao1": 6,
-				"demao2": 3,
+				"demao1": 5,
+				"demao2": 2,
 				"braco": 3,
-				"bisturi": 8,
+				"bisturi": 7,
 				"contratempo": 3,
 				"frasco": 10,
-				"garrafao": 4,
+				"garrafao": 3,
 				"luva": 5,
 				"reflexo": 1,
 				"folego": 2,
@@ -1667,7 +1671,7 @@
 				"gotas": 6,
 				"contagotas": 5,
 				"tampa": 3,
-				"reaproveitar": 2,
+				"reaproveitar": 1,
 				"peneira": 10,
 				"fina": 3,
 				"premio": 6,
@@ -1675,16 +1679,92 @@
 				"chamariz": 1,
 				"enxame": 4,
 				"pepita": 5,
-				"dobra": 4,
+				"dobra": 3,
 				"lupa": 1,
 				"respingo": 10,
 				"poca": 5,
 				"esponja": 5,
+				"enxague": 2,
 				"corrente": 4,
 				"elo": 4,
 				"espirro": 1,
 				"pingos": 4,
-				"pingo2": 3,
+				"pingo2": 2,
+				"luz": 1,
+				"luzforte": 6,
+				"luzligeira": 5,
+				"luz3": 2,
+				"mare": 1,
+				"cheia": 6,
+				"ressaca": 2,
+				"sal": 5,
+				"rede": 5,
+				"vela": 1,
+				"pavio": 5,
+				"chama": 6,
+				"procissao": 3,
+				"benta": 4,
+				"pendulo": 1,
+				"peso": 4,
+				"corda": 4,
+				"dois": 1,
+				"impulso": 3,
+				"giz": 1,
+				"gizgrosso": 2,
+				"traco": 2,
+				"recreio": 1,
+				"par": 1
+			}
+		},
+		"9": {
+			"pixels": 15785503,
+			"anil": 168,
+			"tinta": 1,
+			"niveis": {
+				"forca": 10,
+				"pulso": 8,
+				"mestre": 4,
+				"largura": 8,
+				"trincha": 1,
+				"forte": 6,
+				"acorde": 1,
+				"certeiro": 8,
+				"dourado": 6,
+				"demao1": 6,
+				"demao2": 5,
+				"braco": 4,
+				"corpo": 1,
+				"bisturi": 8,
+				"contratempo": 3,
+				"frasco": 10,
+				"garrafao": 6,
+				"luva": 5,
+				"reflexo": 1,
+				"folego": 2,
+				"embalo": 3,
+				"gotas": 6,
+				"contagotas": 5,
+				"tampa": 6,
+				"reaproveitar": 3,
+				"peneira": 10,
+				"fina": 5,
+				"premio": 6,
+				"veio": 2,
+				"chamariz": 1,
+				"enxame": 4,
+				"nuvem": 2,
+				"pepita": 5,
+				"dobra": 5,
+				"lupa": 1,
+				"respingo": 10,
+				"poca": 7,
+				"esponja": 5,
+				"enxague": 3,
+				"corrente": 4,
+				"elo": 4,
+				"espirro": 1,
+				"pingos": 4,
+				"pingo2": 5,
 				"luz": 1,
 				"luzforte": 6,
 				"luzligeira": 5,
@@ -1700,26 +1780,29 @@
 				"procissao": 3,
 				"benta": 5,
 				"pendulo": 1,
-				"peso": 5,
+				"peso": 7,
 				"corda": 5,
 				"dois": 1,
-				"impulso": 4,
+				"impulso": 5,
 				"giz": 1,
-				"gizgrosso": 3,
-				"traco": 3,
-				"recreio": 2,
+				"gizgrosso": 5,
+				"traco": 5,
+				"recreio": 3,
 				"par": 1,
-				"passo": 1
+				"passo": 3,
+				"salao": 2,
+				"trilho": 1,
+				"locomotiva": 1
 			}
 		},
-		"9": {
-			"pixels": 1453521,
-			"anil": 46,
+		"10": {
+			"pixels": 40843472,
+			"anil": 159,
 			"tinta": 1,
 			"niveis": {
 				"forca": 10,
 				"pulso": 8,
-				"mestre": 5,
+				"mestre": 6,
 				"largura": 8,
 				"trincha": 1,
 				"forte": 6,
@@ -1729,7 +1812,7 @@
 				"demao1": 6,
 				"demao2": 6,
 				"braco": 4,
-				"corpo": 2,
+				"corpo": 3,
 				"bisturi": 8,
 				"contratempo": 3,
 				"frasco": 10,
@@ -1741,7 +1824,7 @@
 				"gotas": 6,
 				"contagotas": 5,
 				"tampa": 6,
-				"reaproveitar": 2,
+				"reaproveitar": 3,
 				"peneira": 10,
 				"fina": 6,
 				"premio": 6,
@@ -1755,6 +1838,8 @@
 				"respingo": 10,
 				"poca": 9,
 				"esponja": 5,
+				"enxague": 4,
+				"enxurrada": 1,
 				"corrente": 4,
 				"elo": 4,
 				"espirro": 1,
@@ -1785,96 +1870,13 @@
 				"fila": 1,
 				"recreio": 3,
 				"par": 1,
-				"passo": 4,
+				"passo": 5,
 				"salao": 3,
 				"trilho": 1,
 				"locomotiva": 2,
-				"apito": 2
-			}
-		},
-		"10": {
-			"pixels": 34840293,
-			"anil": 146,
-			"tinta": 1,
-			"niveis": {
-				"forca": 10,
-				"pulso": 8,
-				"mestre": 7,
-				"largura": 8,
-				"trincha": 1,
-				"forte": 6,
-				"acorde": 1,
-				"certeiro": 8,
-				"dourado": 6,
-				"demao1": 6,
-				"demao2": 6,
-				"braco": 4,
-				"corpo": 3,
-				"bisturi": 8,
-				"contratempo": 3,
-				"frasco": 10,
-				"garrafao": 6,
-				"luva": 5,
-				"reflexo": 1,
-				"folego": 2,
-				"embalo": 3,
-				"gotas": 6,
-				"contagotas": 5,
-				"tampa": 6,
-				"reaproveitar": 3,
-				"peneira": 10,
-				"fina": 8,
-				"premio": 6,
-				"veio": 2,
-				"chamariz": 1,
-				"enxame": 4,
-				"nuvem": 4,
-				"pepita": 5,
-				"dobra": 5,
-				"lupa": 1,
-				"respingo": 10,
-				"poca": 10,
-				"esponja": 5,
-				"corrente": 4,
-				"elo": 4,
-				"espirro": 1,
-				"pingos": 4,
-				"pingo2": 6,
-				"luz": 1,
-				"luzforte": 6,
-				"luzligeira": 5,
-				"luz3": 2,
-				"mare": 1,
-				"cheia": 6,
-				"ressaca": 2,
-				"sal": 5,
-				"rede": 5,
-				"vela": 1,
-				"pavio": 5,
-				"chama": 6,
-				"procissao": 3,
-				"benta": 5,
-				"pendulo": 1,
-				"peso": 8,
-				"corda": 5,
-				"dois": 1,
-				"impulso": 5,
-				"giz": 1,
-				"gizgrosso": 8,
-				"traco": 5,
-				"fila": 1,
-				"recreio": 3,
-				"par": 1,
-				"passo": 6,
-				"giro": 1,
-				"salao": 4,
-				"trilho": 1,
-				"locomotiva": 4,
-				"apito": 2,
+				"apito": 1,
 				"cantiga": 1,
-				"voz": 3,
-				"colo": 1,
-				"manta": 2
+				"voz": 1
 			}
 		}
 	}

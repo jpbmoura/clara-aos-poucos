@@ -257,7 +257,7 @@ func _botao(r: Rect2, s: String, cor := OURO) -> void:
 	draw_rect(r, cor if em else cor.darkened(0.12))
 	draw_rect(Rect2(r.position, Vector2(r.size.x, 4)), cor.lightened(0.45))
 	draw_rect(Rect2(r.position + Vector2(0, r.size.y - 6), Vector2(r.size.x, 6)), cor.darkened(0.35))
-	_txt(s, r.position.x, r.position.y + r.size.y * 0.5 + 15, 44, FUNDO, r.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+	_txt(s, r.position.x, r.position.y + r.size.y * 0.5 + 15, _letra_que_cabe(s, 44, r.size.x - 20.0), FUNDO, r.size.x, HORIZONTAL_ALIGNMENT_CENTER)
 
 func _draw() -> void:
 	match tela:

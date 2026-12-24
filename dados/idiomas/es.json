@@ -258,6 +258,8 @@
   "respingo": {"nome": "Salpicadura", "texto": "Cada mancha que estalla limpia más del cuadro.", "unidade": "{} bloques"},
   "poca": {"nome": "Charco", "texto": "La salpicadura se extiende antes de secarse.", "unidade": "{} bloques más"},
   "esponja": {"nome": "Esponja", "texto": "Con solo pasar, el pincel ya va limpiando la suciedad.", "unidade": "{} bloques por pulso"},
+  "enxague": {"nome": "Enjuague", "texto": "Salpicadura, Charco y Esponja limpian más. Cada nivel rinde más que el anterior.", "unidade": "{}% de limpieza"},
+  "enxurrada": {"nome": "Torrente", "texto": "El agua se lo lleva todo de una vez. Cada nivel arrastra más suciedad que el anterior.", "unidade": "{}% de limpieza"},
   "corrente": {"nome": "Cadena", "texto": "El estallido salta a las manchas vecinas.", "unidade": "{} salto|{} saltos"},
   "elo": {"nome": "Eslabón", "texto": "El salto pierde menos fuerza en el camino.", "unidade": "{}% de la fuerza"},
   "espirro": {"nome": "Rociada", "texto": "Cada mancha que estalla lanza gotitas que hieren a las demás.", "unidade": "{} gotitas"},
