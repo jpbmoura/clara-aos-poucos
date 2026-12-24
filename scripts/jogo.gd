@@ -232,6 +232,10 @@ func _ready() -> void:
 				atelie.resumo = "Onda 6, 48 manchas, +1.342 pixels, +2 de anil"
 			atelie.final.automatico = true
 			atelie.abrir(_ver)
+	if Diario.ligado():
+		var diario := Diario.new()
+		diario.jogo = self
+		add_child(diario)
 
 # ---------- interface ----------
 

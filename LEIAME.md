@@ -49,6 +49,7 @@ Jogo incremental em Godot 4.8. Os dez quadros e o final estão no jogo. Regras d
 - `audio/` é provisório.
 - `painel.gd`: barras e números da run, encaixados nas faixas da moldura. A moldura sai de `arte-fonte/moldura.py`, com o buraco da pintura em (96, 54) e 1728x972.
 - Simular: `ferramentas/simular.sh <godot> <pasta> [opções]`. Outras opções depois de `--`: `--demo`, `--forte`, `--limpo`, `--praia`, `--tela2`, `--quadro=1`, `--hab=1.6`, `--foto=<pasta>`.
+- Versão para quem testa: `sh ferramentas/montar_teste.sh <godot> <número>` deixa um `.zip` em `saida/`, com o jogo para Windows, o `LEIA-ME.txt` (de `ferramentas/teste/`) e a medição de desempenho. Só nela (característica `teste` da exportação) `scripts/diario.gd` anota em `diario-do-teste.txt`, ao lado do jogo, rodadas, compras, telas e fluidez. Nada é enviado. `-- --demo --medir` joga sozinho por um minuto e meio, com todos os potes, e anota a fluidez.
 - Página: exporte Web e rode `python3 ferramentas/preparar_pagina.py <pasta>`.
 - Fontes: Jersey 15 (`fontes/OFL.txt`) e Kalam, na assinatura de Helena (`fontes/OFL-Kalam.txt`). Em chinês, Fusion Pixel 12 (`fontes/OFL-FusionPixel.txt`) e, na assinatura, Long Cang (`fontes/OFL-LongCang.txt`). Todas são OFL.
 - Arte: `arte-fonte/` guarda os `.aseprite` e os scripts que os geram; o Godot ignora essa pasta.
