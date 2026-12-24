@@ -9,6 +9,8 @@ const FECHO := 0.92            ## quanto precisa estar limpo para o nó acordar
 const BONUS_PISTA := 60
 const EM_MOVIMENTO := 250.0    ## pixels por segundo a partir dos quais o Impulso vale
 const RECUO_CONTRASTE := 1.4   ## quanto a pintura escurece a mais com o contraste alto
+const SONO := 3.0             ## segundos sem desenhar nada a partir dos quais a run pausa sozinha
+const ONDAS_GUARDA := 5       ## de quantas em quantas ondas a run é gravada
 const T_PAUSA := 2.0           ## a pintura acende e fica sozinha na tela depois da run
 
 enum { MENU, RUN, SECANDO, FECHANDO, NO, VENCEU, PASSANDO }
@@ -67,6 +69,7 @@ var _centro_onda := Vector2.ZERO
 var _aberto := 0.0
 var _t_fase := 0.0
 var _t_run := 0.0
+var _relogio := Time.get_unix_time_from_system()      ## hora do último quadro desenhado
 var _pulo := 0.0
 var _limpo_antes := 0.0
 var _pistas_novas: Array = []
@@ -388,6 +391,14 @@ func _estender() -> void:
 func _notification(o_que: int) -> void:
 	if o_que == NOTIFICATION_APPLICATION_FOCUS_OUT and fase == RUN and not _demo:
 		_pausar()
+	elif o_que == NOTIFICATION_WM_CLOSE_REQUEST:
+		_guardar_run()
+
+## O computador dormiu, ou o jogo ficou travado: o tempo que passou não pode gastar o solvente.
+func _dormiu(dt: float) -> bool:
+	var antes := _relogio
+	_relogio = Time.get_unix_time_from_system()
+	return fase == RUN and not _demo and maxf(dt, _relogio - antes) > SONO
 
 func _pausar() -> void:
 	if pausa.visible:
@@ -395,6 +406,7 @@ func _pausar() -> void:
 	pausa.parou_em = musica.tempo / musica.batida
 	musica.modo = Musica.LOJA
 	pausa.abrir()
+	_guardar_run()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_tree().paused = true
 
@@ -636,6 +648,9 @@ func _nova_run() -> void:
 		_acordar_no()
 
 func _process(dt: float) -> void:
+	if _dormiu(dt):
+		_pausar()
+		return
 	t_total += dt
 	_t_fase += dt
 	_t_sim += dt
@@ -883,6 +898,8 @@ func _tocou(m: Mancha) -> void:
 func _onda_nova(n: int) -> void:
 	conquistas.onda_nova(n)
 	_ganho_onda = ganho
+	if n % ONDAS_GUARDA == 0:
+		_guardar_run()
 	if manchas.chefe == null:
 		_avisar(tr("RUN_ONDA") % n)
 
@@ -1005,6 +1022,25 @@ func _encerrar() -> float:
 	prog.total += roundf(ganho)
 	prog.anil += ganho_anil
 	return p
+
+## Grava como se a run acabasse agora, sem acabar com ela: quem fecha o jogo no meio volta para a bancada com o que já fez.
+func _guardar_run() -> void:
+	if not prog.grava or not fase in [RUN, FECHANDO, NO]:
+		return
+	if licoes.segura(ganho) or (ganho < 1.0 and manchas.chefe == null):      # a primeira run ensina de novo, e a que nem começou não conta
+		return
+	var f := prog.ficha()
+	var ficha_antes := f.duplicate()
+	var antes := [prog.pixels, prog.total, prog.anil, ganho]
+	_encerrar()
+	if fase != RUN and f.no:
+		f.no_vida = 0.0            # ele já caiu: na volta basta um golpe, e a pessoa vê a vitória inteira
+	prog.salvar()
+	f.merge(ficha_antes, true)
+	prog.pixels = antes[0]
+	prog.total = antes[1]
+	prog.anil = antes[2]
+	ganho = antes[3]
 
 func _secou() -> void:
 	solvente = 0.0
