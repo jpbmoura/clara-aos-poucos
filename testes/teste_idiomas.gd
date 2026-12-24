@@ -155,5 +155,11 @@ func _telas() -> void:
 	_cabe(tr("CARTA_VER_UPGRADES"), 42, 720.0, "convite da chegada")
 	for s: String in [tr("LICAO_GOLPE"), tr("LICAO_CENTRO"), tr("LICAO_SOLVENTE"), tr("LICAO_GOTA"), tr("LICAO_ANIL"), tr("LICAO_PISTA"), tr("LICAO_NO")]:
 		_cabe(s, 56, 1800.0, "frase da run")
-	_cabe(tr("FIM_CONVITE"), 50, 1800.0, "convite do fim")
+	_cabe(tr("FIM_CONVITE"), 60, Atelie.FICHA - 60.0, "convite do fim da demo")
+	_cabe(tr("FIM_BANCADA"), 44, 500.0, "botão do fim da demo")
+	_cabe(tr("FIM_PAGINA"), 44, Atelie.LF - 20.0, "botão da página")
+	for s: String in [tr("DEMO_CONTINUAR"), tr("DEMO_DO_ZERO")]:
+		_cabe(s, 58, 760.0, "menu")
+	for q: Dictionary in Demo.cortar(prog.quadros):
+		_cabe_em(tr("DEMO_PERGUNTA") % q.nome, 42, 740.0, 3, "pergunta da demo")
 	_cabe(tr("TITULO"), 170, 1800.0, "nome do jogo")
