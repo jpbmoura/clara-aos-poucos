@@ -24,6 +24,7 @@ var porcento := 0
 var onda := 1
 var com_solvente := true      ## falso nos primeiros passos, quando o tempo ainda não corre
 var solvente := 1.0
+var evapora := 1.0            ## quantas vezes mais depressa o solvente some
 var pouco := false            ## últimos segundos
 var ferido := 0.0
 var brilho := 0.0             ## pulso da batida
@@ -45,6 +46,7 @@ func _draw() -> void:
 		if pouco:
 			cor = ALERTA.lerp(CREME, brilho * 0.6)
 		_barra(FRASCO, solvente, cor)
+		_bolhas(FRASCO, solvente, cor)
 	_barra(LIMPO, limpo, OURO, limpo_antes)
 	_texto("%d%%" % porcento, LIMPO.end.x + 18, TOPO, CREME, false, 1.0, FRASCO.position.x - LIMPO.end.x - 18.0)
 	_moeda(ICONE, OURO)
@@ -77,6 +79,15 @@ func _moeda(c: Vector2, cor: Color) -> void:
 func _faixa(r: Rect2, x: float, y: int, l: float, alt: int, cor: Color) -> void:
 	if l > 0.0:
 		draw_rect(Rect2(r.position.x + x, r.position.y + y * PX, l, alt * PX), cor)
+
+## O solvente que ferve: quanto mais depressa ele some, mais bolhas sobem na canaleta.
+func _bolhas(r: Rect2, k: float, cor: Color) -> void:
+	var l := (r.size.x - 24.0) * k
+	for i in mini(ceili((evapora - 1.0) * 4.0), 16):
+		var t := Time.get_ticks_msec() * 0.002 + i * 0.37
+		var x := snappedf(fposmod((i * 7 + floorf(t) * 3) * 37.0, r.size.x - 30.0), PX)
+		if x < l - PX:
+			_faixa(r, 12 + x, 3 - int(fposmod(t, 1.0) * 3.0), PX, 1, cor.lerp(CREME, 0.8))
 
 ## Canaleta aberta na madeira e cheia de tinta, com ponteiras de latão. A marca é um risco que atravessa.
 func _barra(r: Rect2, k: float, cor: Color, marca := -1.0) -> void:

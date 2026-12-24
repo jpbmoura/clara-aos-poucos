@@ -259,10 +259,18 @@ func _ferir_de_vez_em_quando(m: Mancha, quem: String, intervalo: float, parte: f
 func _quadrado(p: Vector2, m: float, c: Color) -> void:
 	draw_rect(Rect2(p - Vector2(m, m), Vector2(m, m) * 2.0), c)
 
-func _draw() -> void:
+## Pó solto em vez de faixa cheia: marca onde o risco fere e deixa ver a pintura.
+func _po_de_giz(c: Vector2, vida: float) -> void:
 	var g := _meio_giz() * 0.8
+	var lugar := Vector2i(c)
+	for k in 5:
+		var h := hash(Vector3i(lugar.x, lugar.y, k))
+		var p := c + Vector2((h % 200) / 100.0 - 1.0, ((h >> 9) % 200) / 100.0 - 1.0) * g
+		_quadrado(p.snappedf(6.0), 3.0, Color(0.96, 0.94, 0.89, 0.42 * vida))
+
+func _draw() -> void:
 	for q in _risco:
-		_quadrado(q[0], g, Color(0.96, 0.94, 0.89, clampf(q[1] - _t, 0.0, 0.75)))
+		_po_de_giz(q[0], clampf(q[1] - _t, 0.0, 1.0))
 	for v in _velas:
 		_vela(v[0], minf(1.0, v[1]))
 	for t in _trens:

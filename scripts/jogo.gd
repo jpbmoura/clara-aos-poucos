@@ -69,6 +69,7 @@ var _centro_onda := Vector2.ZERO
 var _aberto := 0.0
 var _t_fase := 0.0
 var _t_run := 0.0
+var _t_seca := 0.0              ## o mesmo relógio, mas zera quando a crosta acorda: é o que apressa o solvente
 var _relogio := Time.get_unix_time_from_system()      ## hora do último quadro desenhado
 var _pulo := 0.0
 var _limpo_antes := 0.0
@@ -378,6 +379,13 @@ func _aplicar_opcoes() -> void:
 func _escurecer() -> void:
 	parede.param("recuo", _recuo * (RECUO_CONTRASTE if Opcoes.contraste else 1.0))
 
+## Depois de um tempo de rodada, o solvente some cada vez mais depressa. Nos quadros altos, gotas e manchas escuras
+## devolvem quase tudo o que se gasta: sem isto a rodada não acabava, e o jogador quase não voltava à bancada.
+## A crosta, quando acorda, zera a conta: a luta tem o tempo dela.
+func _evapora() -> float:
+	var e: Dictionary = prog.ondas.evapora
+	return 1.0 + maxf(0.0, _t_seca / _estende - float(e.comeca)) / float(e.dobra)
+
 ## O frasco cresce ou volta na mesma proporção em que está cheio: mudar no meio da run não dá nem tira nada além disso.
 func _estender() -> void:
 	var extras: Array = prog.ondas.solvente_estendido
@@ -599,6 +607,7 @@ func _nova_run() -> void:
 	_mostrado = 0.0
 	_comecou = false
 	_t_run = 0.0
+	_t_seca = 0.0
 	_aperto = -1
 	_limpo_antes = parede.progresso()
 	_pistas_novas = []
@@ -677,7 +686,8 @@ func _process(dt: float) -> void:
 	licoes.passo(dt if fase == RUN else 9.0)
 	if fase == RUN and _comecou and licoes.castiga():
 		_t_run += dt
-		solvente -= dt * _verbo.tampa
+		_t_seca += dt
+		solvente -= dt * _verbo.tampa * _evapora()
 		pincel.brasa = clampf(_verbo.embalo * _t_run * 1.6, 0.0, 1.0)
 		_apertar()
 		if solvente <= 0.0:
@@ -818,6 +828,7 @@ func _golpe(cel: Vector2, dano: float, forte: bool) -> int:
 			return acertou
 		prog.ficha().no = true
 		solvente = maxf(solvente, solvente_cheio * 0.8)
+		_t_seca = 0.0
 		conquistas.no_acordou()
 		_acordar_no()
 	return acertou
@@ -955,10 +966,13 @@ func _farejar() -> void:
 
 ## Últimos segundos: a borda escurece, o baixo recua e um toque seco marca cada segundo.
 func _apertar() -> void:
-	var s := clampf(1.0 - solvente / 6.0, 0.0, 1.0)
+	var resta := solvente / _evapora()
+	if _evapora() > 1.0 and licoes.modulate.a <= 0.0:
+		licoes.dizer("evapora")
+	var s := clampf(1.0 - resta / 6.0, 0.0, 1.0)
 	parede.param("seco", s)
 	musica.secando = s
-	var seg := ceili(solvente)
+	var seg := ceili(resta)
 	if seg != _aperto and seg <= 5 and seg > 0:
 		_aperto = seg
 		musica._som("moeda", -12.0, 0.42)
@@ -998,7 +1012,7 @@ func _acabou_solvente() -> void:
 		return
 	if _folegos > 0:
 		_folegos -= 1
-		solvente = prog.efeito("folego")
+		solvente = minf(prog.efeito("folego") * _evapora(), solvente_cheio)      # os segundos do pote valem inteiros
 		_aperto = -1
 		manchas.texto(_pos, tr("RUN_FOLEGO"), Manchas.AGUA)
 		_faiscas(_pos, Manchas.AGUA, 40, 0)
@@ -1195,7 +1209,8 @@ func _atualizar_interface(dt: float) -> void:
 	_painel.onda = maxi(1, manchas.onda)
 	_painel.com_solvente = licoes.castiga()
 	_painel.solvente = solvente / solvente_cheio
-	_painel.pouco = solvente <= 6.0
+	_painel.pouco = solvente / _evapora() <= 6.0
+	_painel.evapora = _evapora()
 	_painel.ferido = pincel.ferido
 	_painel.brilho = _brilho
 	_mostrado = lerpf(_mostrado, ganho, minf(1.0, dt * 6.0))
