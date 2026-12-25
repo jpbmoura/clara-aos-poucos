@@ -108,6 +108,9 @@ func _mostrar(t: Tela) -> void:
 	if _aberta:
 		_aberta.abrir()
 
+func aberta() -> Tela:
+	return _aberta
+
 func _primeira() -> Tela:
 	return abertura if Opcoes.apresentadas else boas_vindas
 
@@ -322,9 +325,11 @@ func _loja() -> void:
 		draw_circle(Vector2(x + 17, 42), 17, cor)
 		_quantia((tr("MOEDA_TINTA_1") if prog.tinta == 1 else tr("MOEDA_TINTA_N")) % prog.tinta, x + 51, cor.lightened(0.15))
 	# direita, no alto: o quadro como está agora
-	_txt(tr("NOME_ANO") % [q.nome, q.ano], XF, 56, 48)
+	var nome: String = tr("NOME_ANO") % [q.nome, q.ano]
+	_txt(nome, XF, 56, 48)
 	if q.tela[1] > 1:
-		_txt(tr("BANCADA_TELA") % [q.tela[0], q.tela[1]], XF, 54, 30, Bancada.AREIA, LF, HORIZONTAL_ALIGNMENT_RIGHT)
+		var usado := Letra.largura(_fonte, nome, 48)
+		_txt(tr("BANCADA_TELA") % [q.tela[0], q.tela[1]], XF + usado, 54, 30, Bancada.AREIA, LF - usado, HORIZONTAL_ALIGNMENT_RIGHT)
 	var r := Rect2(XF, 74, LF, 310.5)
 	draw_texture_rect(parede.retrato, r, false)
 	# barra: o que já estava limpo e, em dourado, o que esta run limpou

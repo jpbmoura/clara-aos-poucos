@@ -33,6 +33,10 @@ func abrir() -> void:
 func fechar() -> void:
 	visible = false
 
+## Uma opção mudou por um atalho, com a tela aberta.
+func refletir() -> void:
+	pass
+
 ## Termina de uma vez a animação em curso. Devolve false quando já não há o que adiantar.
 func adiantar() -> bool:
 	return false
