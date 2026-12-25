@@ -67,6 +67,7 @@ func _frase(id: String) -> String:
 		"anil": return tr("LICAO_ANIL")
 		"pista": return tr("LICAO_PISTA")
 		"no_colo": return tr("LICAO_NO_COLO")
+		"mao": return tr("LICAO_MAO")
 		"evapora": return tr("LICAO_EVAPORA")
 		"pano": return tr("LICAO_PANO")
 	return tr("LICAO_NO")

@@ -1177,7 +1177,7 @@
 			"nome": "O Ateliê",
 			"ano": "1945",
 			"sujeira": "15131c",
-			"adere": 990.0,
+			"adere": 1650.0,
 			"ritmo_ref": 80,
 			"dureza": 16500.0,
 			"valor": 30.0,
@@ -1254,7 +1254,7 @@
 					"ate": 0.55
 				}
 			],
-			"esponja": 0.057,
+			"esponja": 0.034,
 			"pano": true
 		},
 		{
@@ -1264,7 +1264,7 @@
 			"nome": "O Ateliê",
 			"ano": "1945",
 			"sujeira": "15131c",
-			"adere": 1150.0,
+			"adere": 3100.0,
 			"ritmo_ref": 80,
 			"dureza": 21000.0,
 			"valor": 30.0,
@@ -1320,7 +1320,7 @@
 					"ate": 0.4
 				}
 			],
-			"esponja": 0.057,
+			"esponja": 0.02,
 			"pano": true
 		},
 		{
@@ -1330,7 +1330,7 @@
 			"nome": "O Ateliê",
 			"ano": "1945",
 			"sujeira": "15131c",
-			"adere": 1220.0,
+			"adere": 7500.0,
 			"ritmo_ref": 80,
 			"dureza": 26000.0,
 			"valor": 30.0,
@@ -1342,11 +1342,12 @@
 			],
 			"verdadeira": "res://arte/atelie3_verdadeira.png",
 			"falsa": "res://arte/atelie3_falsa.png",
-			"vida_no": 350000000.0,
+			"vida_no": 1300000000.0,
 			"antes": "",
 			"regra": "",
 			"carta": "",
 			"carta_metade": "Um dos cartórios respondeu. O envelope está em cima da geladeira. Ainda não abri.",
+			"bilhete_na_chegada": true,
 			"pistas": [],
 			"manchas": [
 				"borrao",
@@ -1413,7 +1414,7 @@
 				47
 			],
 			"chefe": "no_atelie",
-			"esponja": 0.057,
+			"esponja": 0.0105,
 			"pano": true
 		}
 	],

@@ -21,6 +21,15 @@
 		"parte": 25.0,
 		"luta": 0.001
 	},
+	"mao": {
+		"quadro": 7,
+		"parado": 0.35,
+		"cheio": 1.1,
+		"longe": 90,
+		"atraso": 1.5,
+		"esquenta": 1.0,
+		"esfria": 4.0
+	},
 	"recreio": {
 		"manchas": 1.25,
 		"vida": 0.4,

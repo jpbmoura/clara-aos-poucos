@@ -15,6 +15,7 @@ var ferido := 0.0        ## 1 logo após encostar numa mancha
 var ouro := 0.0          ## 1 no golpe dourado ou no acorde
 var claroes := 1.0       ## 0..1: a opção "Clarões"
 var brasa := 0.0         ## Embalo: 0..1, o quadrado vai acendendo
+var calor := 1.0         ## 1 com a mão em movimento; parado, o quadrado se apaga
 var _rastro: Array[Vector2] = []
 var _luz: Sprite2D
 
@@ -61,7 +62,7 @@ func _draw() -> void:
 	if brasa > 0.05:
 		draw_rect(ret.grow(10.0 + 6.0 * brilho), Color(1.0, 0.5, 0.18, brasa * 0.5), false, 5.0)
 	draw_rect(ret, Color(tom, 0.02 + 0.10 * brilho + 0.22 * ouro * claroes))
-	draw_rect(ret, Color(tom, 0.92), false, 4.0 + 4.0 * brilho + 6.0 * ouro)
+	draw_rect(ret, Color(tom.darkened(0.35 * (1.0 - calor)), lerpf(0.75, 0.92, calor)), false, 4.0 + 4.0 * brilho + 6.0 * ouro)
 	# o ponto frágil: é ele que não pode encostar nas manchas
 	var n := Manchas.NUCLEO * (1.0 + ferido * 1.5)
 	draw_rect(Rect2(-n - 4, -n - 4, n * 2 + 8, n * 2 + 8), Color(0.03, 0.03, 0.04, 0.9))
