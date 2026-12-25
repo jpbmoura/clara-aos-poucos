@@ -202,6 +202,7 @@ func _atalhos() -> void:
 	m.lista.foco = 0
 	await _digitar(KEY_LEFT)
 	_confere("no menu, a seta não mexe no ajuste da pincelada", Opcoes.ajuste == 0.0)
+	Opcoes.tela_cheia = false
 	await _digitar(KEY_ENTER, true)
 	_confere("Alt+Enter muda a tela cheia sem escolher o item do menu", m.visible and Opcoes.tela_cheia)
 	Opcoes.tela_cheia = false

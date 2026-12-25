@@ -63,13 +63,13 @@ func _opcoes() -> void:
 
 ## Cada opção, com um valor diferente do de fábrica, volta igual depois de fechar o jogo.
 func _todas_as_opcoes() -> void:
-	var mudadas := { idioma = "es", musica = 3, efeitos = 0, ajuste = -0.05, tela_cheia = true, suave = false, tremor = 2, claroes = 4, particulas = 6, contraste = true,
+	var mudadas := { idioma = "es", musica = 3, efeitos = 0, ajuste = -0.05, tela_cheia = false, suave = false, tremor = 2, claroes = 4, particulas = 6, contraste = true,
 		texto_grande = true, solvente = 1, texto_na_hora = true, golpes = 2, apresentadas = true, velocidade = 9, vibracao = false }
 	var classe: GDScript = load("res://scripts/telas/opcoes.gd")
 	for nome: String in mudadas:
 		classe.set(nome, mudadas[nome])
 	Opcoes.salvar()
-	var outras := { idioma = "", musica = 8, efeitos = 8, ajuste = 0.0, tela_cheia = false, suave = true, tremor = 10, claroes = 10, particulas = 10, contraste = false,
+	var outras := { idioma = "", musica = 8, efeitos = 8, ajuste = 0.0, tela_cheia = true, suave = true, tremor = 10, claroes = 10, particulas = 10, contraste = false,
 		texto_grande = false, solvente = 0, texto_na_hora = false, golpes = 1, apresentadas = false, velocidade = 5, vibracao = true }
 	for nome: String in outras:
 		classe.set(nome, outras[nome])
@@ -78,6 +78,7 @@ func _todas_as_opcoes() -> void:
 		_confere("a opção %s é guardada" % nome, classe.get(nome) == mudadas[nome])
 
 func _init() -> void:
+	_confere("na primeira vez, o jogo abre em tela cheia", Opcoes.tela_cheia)
 	_limpa()
 	_confere("sem arquivo, começa do zero", not Progresso.new().carregar())
 	_novo(1234.0).salvar()
