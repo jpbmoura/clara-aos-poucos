@@ -8,7 +8,7 @@ const SUAVE := { "tremor": 0, "claroes": 5, "particulas": 5 }      ## o que o mo
 static var idioma := ""                ## um de Idioma.TODOS; vazio até o jogo escolher ou o jogador mudar
 static var musica := 8                 ## 0 a 10
 static var efeitos := 8                ## 0 a 10
-static var tela_cheia := false
+static var tela_cheia := not OS.has_feature("web")      ## o navegador só deixa entrar em tela cheia depois de um clique
 static var suave := false              ## o atalho que baixa os três de baixo e apaga os enfeites que piscam
 static var tremor := 10                ## 0 a 10, como os dois seguintes; 10 é o efeito inteiro
 static var claroes := 10
@@ -22,6 +22,7 @@ static var ajuste := 0.0               ## segundos de correção entre a batida 
 static var velocidade := 5             ## do pincel no controle: 0 a 10, com 5 no ritmo normal
 static var vibracao := true
 static var apresentadas := false       ## o jogador já passou pela tela de boas-vindas
+static var _antes := DisplayServer.WINDOW_MODE_WINDOWED      ## como a janela estava antes da tela cheia
 static var grava := true               ## desligado nos testes e no modo automático
 
 static func carregar() -> void:
@@ -83,14 +84,22 @@ static func salvar() -> void:
 	c.set_value("controle", "vibracao", vibracao)
 	c.save(ARQUIVO)
 
-## Volume e janela. O que muda a run (conforto, golpes) é aplicado por jogo.gd.
+## Volume. O que muda a run (conforto, golpes) é aplicado por jogo.gd.
 static func aplicar() -> void:
 	for par: Array in [["Musica", musica], ["Efeitos", efeitos]]:
 		var i := AudioServer.get_bus_index(par[0])
 		if i >= 0:
 			AudioServer.set_bus_volume_db(i, linear_to_db(maxf(0.0001, pow(par[1] / 8.0, 1.6))))
 			AudioServer.set_bus_mute(i, par[1] == 0)
-	if DisplayServer.get_name() != "headless":
-		var cheia := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
-		if cheia != tela_cheia and grava:
-			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if tela_cheia else DisplayServer.WINDOW_MODE_WINDOWED)
+
+static func em_tela_cheia() -> bool:
+	return DisplayServer.window_get_mode() in [DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]
+
+## Ao sair da tela cheia, a janela volta como estava: solta ou maximizada.
+static func mudar_tela(cheia: bool) -> void:
+	tela_cheia = cheia
+	if DisplayServer.get_name() == "headless" or not grava or em_tela_cheia() == cheia:
+		return
+	if cheia:
+		_antes = DisplayServer.window_get_mode()
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if cheia else _antes)

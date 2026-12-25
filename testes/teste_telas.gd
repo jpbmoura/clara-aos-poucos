@@ -49,7 +49,7 @@ func _init() -> void:
 	j.prog.zerar()
 	j._por_quadro()
 	j._menu()
-	for parte: Array in [["menu", _menu], ["conforto", _conforto], ["abertura", _abertura], ["pausa", _pausa], ["guardar", _guardar], ["carta", _carta], ["bancada", _bancada], ["parede", _parede], ["caderno", _caderno], ["fim", _fim], ["final", _final]]:
+	for parte: Array in [["menu", _menu], ["conforto", _conforto], ["abertura", _abertura], ["atalhos", _atalhos], ["pausa", _pausa], ["guardar", _guardar], ["carta", _carta], ["bancada", _bancada], ["parede", _parede], ["caderno", _caderno], ["fim", _fim], ["final", _final]]:
 		if so == "" or so == parte[0]:
 			await parte[1].call()
 	quit(1 if _falhas > 0 else 0)
@@ -185,6 +185,49 @@ func _chegar() -> void:
 	else:
 		await _clique()
 	await _clique()
+
+func _digitar(qual: Key, com_alt := false) -> void:
+	var ev := InputEventKey.new()
+	ev.keycode = qual
+	ev.alt_pressed = com_alt
+	ev.pressed = true
+	(j.pausa if j.pausa.visible else j)._unhandled_input(ev)
+	await process_frame
+
+## Os atalhos do teclado nos menus e na pausa.
+func _atalhos() -> void:
+	j._menu()
+	var m: Menu = j.atelie.menu_inicial
+	await _ate(m.lista.pronta)
+	m.lista.foco = 0
+	await _digitar(KEY_LEFT)
+	_confere("no menu, a seta não mexe no ajuste da pincelada", Opcoes.ajuste == 0.0)
+	Opcoes.tela_cheia = false
+	await _digitar(KEY_ENTER, true)
+	_confere("Alt+Enter muda a tela cheia sem escolher o item do menu", m.visible and Opcoes.tela_cheia)
+	Opcoes.tela_cheia = false
+	m.abrir_opcoes()
+	await _ate(m.lista.pronta)
+	await _digitar(KEY_G)
+	_confere("a lista mostra o que o atalho mudou", m.lista.itens.filter(func(x: Dictionary) -> bool: return x.id == "golpes")[0].valor == 1)
+	await _digitar(KEY_G)
+	await _digitar(KEY_M)
+	_confere("M desliga o som", AudioServer.is_bus_mute(0))
+	m.lista._valer(1, Opcoes.musica - 1)
+	_confere("mexer no volume liga o som de novo", not AudioServer.is_bus_mute(0))
+	m.lista._valer(1, Opcoes.musica + 1)
+	j._nova_run()
+	await _espere(1.0)
+	j._pausar()
+	await _digitar(KEY_M)
+	_confere("M também vale na pausa", AudioServer.is_bus_mute(0))
+	await _digitar(KEY_M)
+	j.pausa._contar()
+	j._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	await _espere(4.0)
+	_confere("perder a janela na contagem mantém a pausa", paused and j.pausa.visible)
+	j.pausa._contar()
+	await _ate(func() -> bool: return not paused, 5.0)
 
 func _pausa() -> void:
 	if j.fase != j.RUN:

@@ -9,6 +9,7 @@ const FECHO := 0.92            ## quanto precisa estar limpo para o nó acordar
 const BONUS_PISTA := 60
 const EM_MOVIMENTO := 250.0    ## pixels por segundo a partir dos quais o Impulso vale
 const RECUO_CONTRASTE := 1.4   ## quanto a pintura escurece a mais com o contraste alto
+const JANELA_MINIMA := Vector2i(640, 360)      ## menor que isto, não dá para ler nada
 const SONO := 3.0             ## segundos sem desenhar nada a partir dos quais a run pausa sozinha
 const ONDAS_GUARDA := 5       ## de quantas em quantas ondas a run é gravada
 const T_PAUSA := 2.0           ## a pintura acende e fica sozinha na tela depois da run
@@ -182,6 +183,8 @@ func _ready() -> void:
 	musica.abrir_tema("choro")
 	musica.ajuste = Opcoes.ajuste
 	Opcoes.aplicar()
+	Opcoes.mudar_tela(Opcoes.tela_cheia)
+	get_window().min_size = JANELA_MINIMA
 	if Opcoes.golpes == 2:
 		musica.mudar_golpes(2)
 	for arg in OS.get_cmdline_user_args():
@@ -214,6 +217,7 @@ func _ready() -> void:
 		_folegos = 0
 		_comecou = true)
 	pausa.opcao_mudou.connect(_aplicar_opcoes)
+	pausa.atalho.connect(_atalho)
 	Input.joy_connection_changed.connect(func(_qual: int, ligado: bool) -> void:
 		if not ligado and Direcional.no_controle and fase == RUN and not _demo:
 			_pausar())
@@ -273,6 +277,8 @@ func _montar_interface() -> void:
 	_aviso = _rotulo(Vector2(0, 190), 1920, 60, HORIZONTAL_ALIGNMENT_CENTER)
 
 func _avisar(texto: String, cor := Color(1, 0.95, 0.84)) -> void:
+	if pausa.visible:                      # ficaria guardado até a run voltar
+		return
 	_aviso.text = texto
 	_aviso.add_theme_font_size_override("font_size", Letra.linha(_aviso.get_theme_font("font"), texto, 60, 1800.0, 76))
 	_aviso.add_theme_color_override("font_color", cor)
@@ -283,6 +289,10 @@ func _avisar(texto: String, cor := Color(1, 0.95, 0.84)) -> void:
 
 func _unhandled_input(ev: InputEvent) -> void:
 	Direcional.anotar(ev)
+	if ev.is_action("ui_toggle_fullscreen"):      # Alt+Enter também é Enter: não pode escolher o item do menu
+		if ev.is_action_pressed("ui_toggle_fullscreen"):
+			_atalho(KEY_F)
+		return
 	if (ev is InputEventMouseMotion or ev is InputEventMouseButton) and not _demo:
 		_pos = Moldura.para_mundo(ev.position).clamp(Vector2.ZERO, parede.size)
 	if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT and atelie.tela != Atelie.NADA:
@@ -319,14 +329,16 @@ func _atalho(qual: Key) -> void:
 			var mudo := not AudioServer.is_bus_mute(0)
 			AudioServer.set_bus_mute(0, mudo)
 			_avisar(tr("AVISO_SOM_DESLIGADO") if mudo else tr("AVISO_SOM_LIGADO"))
-		KEY_F:
-			Opcoes.tela_cheia = DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_FULLSCREEN
+		KEY_F, KEY_F11:
+			Opcoes.mudar_tela(not Opcoes.em_tela_cheia())
 			_guardar_opcoes()
+			if fase == RUN and not pausa.visible:
+				_esconder_mouse()
 		KEY_G:
 			Opcoes.golpes = 3 - musica.golpes
 			_guardar_opcoes()
 			_avisar((tr("AVISO_GOLPE_1") if musica.golpes == 1 else tr("AVISO_GOLPE_2")))
-		KEY_LEFT, KEY_RIGHT:
+		KEY_LEFT, KEY_RIGHT when fase == RUN:      # nos menus as setas são da lista
 			Opcoes.ajuste = clampf(Opcoes.ajuste + (0.01 if qual == KEY_RIGHT else -0.01), -0.25, 0.25)
 			_guardar_opcoes()
 			_avisar(tr("AVISO_AJUSTE") % roundi(musica.ajuste * 1000.0))
@@ -349,10 +361,14 @@ func _atalho(qual: Key) -> void:
 func _guardar_opcoes() -> void:
 	Opcoes.salvar()
 	_aplicar_opcoes()
+	pausa.refletir()
+	if atelie.aberta():
+		atelie.aberta().refletir()
 
 func _falar() -> void:
 	Idioma.usar(Opcoes.idioma)
 	prog.traduzir()
+	get_window().title = tr("TITULO")
 
 ## Leva para o jogo o que foi escolhido nas opções ou por um atalho.
 func _aplicar_opcoes() -> void:
@@ -410,6 +426,7 @@ func _dormiu(dt: float) -> bool:
 
 func _pausar() -> void:
 	if pausa.visible:
+		pausa.parar_contagem()
 		return
 	pausa.parou_em = musica.tempo / musica.batida
 	musica.modo = Musica.LOJA
@@ -418,9 +435,13 @@ func _pausar() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_tree().paused = true
 
+## Na tela cheia, o mouse não escapa para outro monitor no meio da run.
+func _esconder_mouse() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_CONFINED_HIDDEN if Opcoes.em_tela_cheia() else Input.MOUSE_MODE_HIDDEN
+
 func _voltar_da_pausa() -> void:
 	get_tree().paused = false
-	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+	_esconder_mouse()
 	_batida0 += pausa.batidas_paradas()
 	if not Direcional.no_controle:         # no controle, o pincel volta de onde parou
 		_pos = Moldura.para_mundo(get_viewport().get_mouse_position()).clamp(Vector2.ZERO, parede.size)
@@ -651,7 +672,7 @@ func _nova_run() -> void:
 	pincel.visible = true
 	_painel.visible = true
 	_direcional.parar()
-	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+	_esconder_mouse()
 	fase = RUN
 	if prog.ficha().no:
 		_acordar_no()

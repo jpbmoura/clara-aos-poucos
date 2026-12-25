@@ -57,6 +57,10 @@ func abrir() -> void:
 	_retratar()
 	_abrir_pagina("demo" if prog.parou_na_demo() != "" else "inicio", 1.7)
 
+func refletir() -> void:
+	if _pagina in ["opcoes", "conforto"]:
+		lista.trocar(_opcoes())
+
 ## O nome do jogo ocupa duas linhas, cortado na vírgula.
 func _nomear() -> void:
 	var nome := tr("TITULO")

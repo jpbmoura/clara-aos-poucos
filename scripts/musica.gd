@@ -61,6 +61,8 @@ func _ready() -> void:
 		if AudioServer.get_bus_index(b) < 0:
 			AudioServer.add_bus()
 			AudioServer.set_bus_name(AudioServer.bus_count - 1, b)
+	if AudioServer.get_bus_effect_count(0) == 0:      # muitas manchas estourando juntas passavam do teto e chiavam
+		AudioServer.add_bus_effect(0, AudioEffectHardLimiter.new())
 	if OS.has_feature("web"):
 		_janela = JavaScriptBridge.get_interface("window")
 	for i in 12:

@@ -35,6 +35,9 @@ func _itens() -> Array:
 		{ "id": "suave", "texto": tr("OPCAO_SUAVE"), "tipo": "chave", "valor": int(Opcoes.suave), "nomes": [tr("OPCAO_NAO"), tr("OPCAO_SIM")] },
 		{ "id": "seguir", "texto": tr("BOAS_SEGUIR"), "tipo": "acao" }]
 
+func refletir() -> void:
+	lista.trocar(_itens())
+
 ## O volume daqui vale para a música e os efeitos; as opções separam os dois.
 func _mudou(id: String, v: int) -> void:
 	if id == "volume":

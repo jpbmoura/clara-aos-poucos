@@ -43,11 +43,13 @@ static func linha_idioma(quem: Object) -> Dictionary:
 	return { "id": "idioma", "texto": quem.tr("OPCAO_IDIOMA"), "tipo": "chave", "valor": Idioma.TODOS.find(Idioma.atual), "nomes": Idioma.NOMES }
 
 static func mudar(id: String, v: int) -> void:
+	if id in ["musica", "efeitos"]:        # quem mexe no volume quer ouvir, mesmo depois de desligar o som com M
+		AudioServer.set_bus_mute(0, false)
 	match id:
 		"idioma": Opcoes.idioma = Idioma.TODOS[v]
 		"musica": Opcoes.musica = v
 		"efeitos": Opcoes.efeitos = v
-		"cheia": Opcoes.tela_cheia = v == 1
+		"cheia": Opcoes.mudar_tela(v == 1)
 		"ajuste": Opcoes.ajuste = v * MS / 1000.0
 		"suave": Opcoes.mudar_suave(v == 1)
 		"tremor": Opcoes.tremor = v

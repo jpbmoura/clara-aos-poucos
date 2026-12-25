@@ -5,6 +5,9 @@ extends Tela
 signal voltou                  ## a contagem acabou
 signal encerrar
 signal opcao_mudou
+signal atalho(qual: Key)
+
+const ATALHOS := [KEY_F, KEY_F11, KEY_G, KEY_M, KEY_S]      ## os que também valem com a run parada
 
 var parou_em := 0.0            ## batida em que a música estava quando a run parou
 var lista := Lista.new()
@@ -72,6 +75,16 @@ func _contar() -> void:
 	lista.visible = false
 	musica.modo = Musica.RUN
 
+## O jogo perdeu a janela durante a contagem: a run não pode voltar sem ninguém olhando.
+func parar_contagem() -> void:
+	if _compassos > 0.0:
+		musica.modo = Musica.LOJA
+		abrir()
+
+func refletir() -> void:
+	if _pagina in ["opcoes", "conforto"]:
+		lista.trocar(Ajustes.pagina(self, _pagina))
+
 func passo(dt: float) -> void:
 	var repetido := _direcional.repetir(dt)
 	if repetido and _compassos == 0.0:
@@ -85,7 +98,13 @@ func batidas_paradas() -> float:
 
 func _unhandled_input(ev: InputEvent) -> void:
 	Direcional.anotar(ev)
-	if not visible or _compassos > 0.0:
+	if not visible:
+		return
+	if ev.is_action("ui_toggle_fullscreen"):      # Alt+Enter também é Enter: não pode escolher o item da lista
+		if ev.is_action_pressed("ui_toggle_fullscreen"):
+			atalho.emit(KEY_F)
+		return
+	if _compassos > 0.0:
 		return
 	if ev is InputEventMouseMotion:
 		lista.mover(ev.position - lista.position, ev.button_mask & MOUSE_BUTTON_MASK_LEFT)
@@ -98,6 +117,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 			_abrir_pagina("opcoes" if _pagina == "conforto" else "inicio")
 	elif ev is InputEventJoypadButton and ev.pressed and ev.button_index == JOY_BUTTON_START:
 		_contar()
+	elif ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode in ATALHOS:
+		atalho.emit(ev.keycode)
 	else:
 		var lido := _direcional.ler(ev)
 		if lido:
