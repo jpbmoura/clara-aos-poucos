@@ -64,6 +64,10 @@ func _menu() -> void:
 	await _tecla("ui_accept")
 	await _ate(m.lista.pronta)
 	_trocar_idioma(m)
+	await _setas(m, "opcoes")
+	await _setas(m, "conforto")
+	m.abrir_opcoes()
+	await _ate(m.lista.pronta)
 	await _tecla("ui_down")
 	var antes := Opcoes.musica
 	await _tecla("ui_left")
@@ -140,6 +144,23 @@ func _trocar_idioma(m: Menu) -> void:
 		vistos[m._titulo.texto + m._resto.texto + m.lista.itens[1].texto] = true
 		quadro_ok = quadro_ok and j.prog.quadros[0].nome == Idioma.parte("nomes", ["O Casamento"])[0]
 	_confere("trocar a língua muda o título, as opções e os quadros na hora", vistos.size() == Idioma.TODOS.size() and quadro_ok)
+
+## Em cada opção de escolha, a direita segue a ordem inteira e a esquerda a refaz de trás para a frente.
+func _setas(m: Menu, pagina: String) -> void:
+	m._escolheu(pagina)
+	await _ate(m.lista.pronta)
+	for i in m.lista.itens.size():
+		if m.lista.itens[i].tipo != "chave":
+			continue
+		m.lista.foco = i
+		var n: int = m.lista.itens[i].nomes.size()
+		var ini: int = m.lista.itens[i].valor
+		var ok := true
+		for lado: int in [1, -1]:
+			for k in n:
+				await _tecla("ui_right" if lado == 1 else "ui_left")
+				ok = ok and m.lista.itens[i].valor == posmod(ini + lado * (k + 1), n)
+		_confere("as setas vão e voltam em " + m.lista.itens[i].id, ok)
 
 func _abertura() -> void:
 	j._menu()
