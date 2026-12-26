@@ -99,6 +99,22 @@ func _licencas(m: Menu) -> void:
 	await _tecla("ui_cancel")
 	_confere("as licenças voltam às opções", m.visible and m._pagina == "opcoes")
 
+## O contador só aparece com a opção ligada, e não some na pausa.
+func _fps(m: Menu) -> void:
+	var c: ContadorFps = j.find_children("*", "ContadorFps", true, false)[0]
+	var qual: int = m.lista.itens.map(func(x: Dictionary) -> String: return x.id).find("fps")
+	_confere("o FPS começa escondido", not c.visible)
+	m.lista._ativar(qual)
+	paused = true
+	await process_frame
+	await process_frame
+	_confere("ligado, o FPS aparece também na pausa", c.visible and c._rotulo.text.ends_with(" FPS"))
+	paused = false
+	m.lista._ativar(qual)
+	await process_frame
+	await process_frame
+	_confere("desligado, o FPS some", not c.visible)
+
 ## A página de conforto muda o jogo na hora, e o modo suave leva os três ajustes junto.
 func _conforto() -> void:
 	j._menu()
@@ -110,6 +126,7 @@ func _conforto() -> void:
 	await _tecla("ui_left")
 	_confere("o ajuste da pincelada anda de 10 em 10 ms", is_equal_approx(Opcoes.ajuste, -0.01) and is_equal_approx(j.musica.ajuste, -0.01))
 	await _tecla("ui_right")
+	await _fps(m)
 	m._escolheu("conforto")
 	await _ate(m.lista.pronta)
 	var ids: Array = m.lista.itens.map(func(x: Dictionary) -> String: return x.id)

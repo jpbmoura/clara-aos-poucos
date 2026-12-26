@@ -9,6 +9,7 @@ static var idioma := ""                ## um de Idioma.TODOS; vazio até o jogo 
 static var musica := 8                 ## 0 a 10
 static var efeitos := 8                ## 0 a 10
 static var tela_cheia := not OS.has_feature("web")      ## o navegador só deixa entrar em tela cheia depois de um clique
+static var fps := false                ## quadros por segundo no canto da tela
 static var suave := false              ## o atalho que baixa os três de baixo e apaga os enfeites que piscam
 static var tremor := 10                ## 0 a 10, como os dois seguintes; 10 é o efeito inteiro
 static var claroes := 10
@@ -34,6 +35,7 @@ static func carregar() -> void:
 	efeitos = clampi(int(c.get_value("som", "efeitos", efeitos)), 0, 10)
 	ajuste = clampf(float(c.get_value("som", "ajuste", ajuste)), -0.25, 0.25)
 	tela_cheia = bool(c.get_value("tela", "cheia", tela_cheia))
+	fps = bool(c.get_value("tela", "fps", fps))
 	suave = bool(c.get_value("tela", "suave", suave))
 	if suave:                          # opções gravadas antes de haver os três ajustes
 		mudar_suave(true)
@@ -70,6 +72,7 @@ static func salvar() -> void:
 	c.set_value("som", "ajuste", ajuste)
 	c.set_value("tela", "idioma", idioma)
 	c.set_value("tela", "cheia", tela_cheia)
+	c.set_value("tela", "fps", fps)
 	c.set_value("tela", "suave", suave)
 	c.set_value("tela", "texto_na_hora", texto_na_hora)
 	c.set_value("conforto", "tremor", tremor)
