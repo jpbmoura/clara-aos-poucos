@@ -15,6 +15,7 @@ const AREIA := Color("d3b492")
 const CREME := Color("fff1d6")
 const OURO := Color("ffd05c")
 const ANIL := Color("cbb4ff")
+const PODE := Color("7fe05a")       ## borda e luz dos potes que o saldo já paga
 
 var prog: Progresso
 var sel := "forca"             ## pote descrito na ficha
@@ -205,6 +206,9 @@ func _draw() -> void:
 		_fio(u)
 	if prog.acabou():
 		_acender(prog.u(Demo.dados.pote))
+	for u in prog.upgrades:      # todos antes dos potes, para a luz não cobrir o preço do vizinho
+		if prog.pode(u) and _idade(u.id) > 0.2:
+			_brilho(u)
 	for u in prog.upgrades:
 		_pote(u)
 	for g in _gotas:
@@ -249,6 +253,14 @@ func _fio(u: Dictionary) -> void:
 		var p := (de.lerp(ate, q) + Vector2(0, barriga * sin(PI * q))).snappedf(4.0)
 		draw_rect(Rect2(p - Vector2(4, 4), Vector2(8, 8)), cor)
 
+## A luz verde atrás do pote que o saldo já paga.
+func _brilho(u: Dictionary) -> void:
+	var c := _lugar(u).snappedf(4.0)
+	var m := LADO_POTE * _escala() * 0.5
+	var pulsa := 0.5 if Opcoes.suave else 0.5 + 0.5 * sin(tempo * 4.0)
+	_disco_de_luz(c, m + 10.0, Color(PODE, 0.16 + 0.14 * pulsa))
+	_disco_de_luz(c, m + 2.0, Color(PODE, 0.3 + 0.15 * pulsa))
+
 func _pote(u: Dictionary) -> void:
 	var s := prog.estado(u)
 	if s == "":
@@ -263,18 +275,18 @@ func _pote(u: Dictionary) -> void:
 	if sel == u.id and _nega > 0.05:
 		c.x += sin(tempo * 70.0) * 7.0 * _nega
 	var m := LADO_POTE * esc * 0.5
-	if s == "pode":
-		_anel(c, m + 5.0, 3.0, Color(Color("ffe9a8"), 0.45 + 0.4 * sin(tempo * 5.0)))
 	draw_texture_rect(_figura(u, s), Rect2(c - Vector2(m, m), Vector2(m, m) * 2.0), false)
 	if sel == u.id:
 		_anel(c, m + 14.0, 3.0, CREME, 3)
 	var txt := ""
-	var cor := AREIA
+	var cor := AREIA.darkened(0.12)
 	if s != "sombra" and s != "fechado":
 		if prog.no_teto(u):
 			txt = tr("POTE_CHEIO_CURTO") if u.max > 1 else ""
 		elif u.moeda == "tinta":
 			txt = tr("MOEDA_TINTA_1") % 1
+			if s == "pode":
+				cor = CREME
 		else:
 			txt = Progresso.numero(prog.custo(u))
 			if s == "pode":
@@ -298,19 +310,20 @@ func icone(u: Dictionary) -> PackedByteArray:
 	return (u.icone as String).hex_decode()
 
 func _figura(u: Dictionary, s: String) -> Texture2D:
-	var chave: String = u.id + s
+	var espera := s == "tem" and not prog.no_teto(u)      # já comprado, mas falta saldo para o próximo nível
+	var chave: String = u.id + s + ("espera" if espera else "")
 	if _potes.has(chave):
 		return _potes[chave]
 	var im := Image.create_empty(LADO_POTE, LADO_POTE, false, Image.FORMAT_RGBA8)
 	var r := 13.0 if u.moeda == "tinta" else 11.0
-	var cor := _cor(u)
+	var cor := _cor(u).lerp(BREU, 0.36) if espera else _cor(u)
 	var vivo := s == "tem" or s == "pode"
 	var somb := s == "sombra"
 	var fechado := s == "fechado"
 	if r < 13.0:
 		_disco(im, r, BREU, Vector2(1, 2))
-	_disco(im, r, Color("4d2c2e") if somb else Color("8a6652") if fechado else PAPEL)
-	_disco(im, r - 2.0, Color("3a2027") if somb else Color("5e4038") if fechado else Color("a98f72"))
+	_disco(im, r, Color("4d2c2e") if somb else Color("8a6652") if fechado else PODE if s == "pode" else PAPEL)
+	_disco(im, r - 2.0, Color("3a2027") if somb else Color("5e4038") if fechado else PODE.darkened(0.45) if s == "pode" else Color("a98f72"))
 	_disco(im, r - 3.0, cor if vivo else Color("33191f") if somb else Color("452a2c"))
 	if not somb:
 		_luz_na_borda(im, r)
@@ -319,7 +332,7 @@ func _figura(u: Dictionary, s: String) -> Texture2D:
 			im.fill_rect(Rect2i(q[0], q[1], q[2], 1), q[3])
 	var tom := Color("cdb08c")
 	if vivo:
-		tom = MESA if cor.v > 0.85 else Color("fff6e0")
+		tom = MESA if cor.v > 0.85 else PAPEL.darkened(0.15) if espera else Color("fff6e0")
 	elif fechado:
 		tom = Color("a98f72")
 	if somb:
