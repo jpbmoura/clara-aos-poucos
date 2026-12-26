@@ -24,6 +24,7 @@ const OURO := Color("ffd05c")
 const TIROS := 110             ## teto de pingos no ar
 const NUCLEO := 9.0            ## meio lado do ponto frágil no centro do cursor
 const AO_ALCANCE := 200.0
+const RESPIRO := 0.7
 const PERTO := 420.0           ## alcance do Colo em volta do cursor
 const TELA := Rect2(30, 120, 1860, 930)
 
@@ -69,6 +70,7 @@ var _t_onda := 0.0
 var _fila: Array = []          ## [hora, tipo]
 var _raios: Array = []         ## [de, para, vida]
 var _textos: Array = []        ## [pos, texto, cor, vida]
+var respiro := RESPIRO        ## segundos em que nenhuma mancha tira solvente depois de um toque
 var _protegido := 0.0
 var _moldes := {}              ## tipo -> script
 var _fonte: Font = load("res://fontes/Jersey15-Regular.ttf")
@@ -391,7 +393,7 @@ func _encostar(m: Mancha) -> void:
 		return
 	var d := (alvo - m.p).abs()
 	if maxf(d.x, d.y) < m.meia * 0.85 + NUCLEO:
-		_protegido = 0.7
+		_protegido = respiro
 		m.ao_tocar()
 		m.mira = Vector2.ZERO
 		tocou.emit(m)

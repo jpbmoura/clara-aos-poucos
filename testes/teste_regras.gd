@@ -35,6 +35,7 @@ func _init() -> void:
 	_vale()
 	_bordas()
 	_gotas()
+	_respiro()
 	_lados_da_mare()
 	_balanco()
 	_licoes()
@@ -526,3 +527,20 @@ func _gotas() -> void:
 	g.nasce = 0.0
 	campo._encostar(g)
 	_confere("com o frasco cheio, não passa do cheio", g.morta and j.solvente == j.solvente_cheio)
+
+## Em O Casamento, quem acabou de ser tocado tem três segundos para sair; dali em diante, menos de um.
+func _respiro() -> void:
+	for caso: Array in [["casamento", 1], ["berco", 4]]:
+		_abrir(caso[0])
+		var campo: Manchas = j.manchas
+		campo.alvo = Vector2(960, 540)
+		var m := campo.criar("comum", campo.alvo)
+		m.nasce = 0.0
+		var toques := [0]
+		var conta := func(_m: Mancha) -> void: toques[0] += 1
+		campo.tocou.connect(conta)
+		for k in 168:                      # 2,8 segundos em cima do pincel
+			campo._protegido -= DT
+			campo._encostar(m)
+		campo.tocou.disconnect(conta)
+		_confere("toques em 2,8 s em %s" % caso[0], toques[0] == caso[1], str(toques[0]))

@@ -733,6 +733,7 @@ func _nova_run() -> void:
 	musica.secando = 0.0
 	_passo = floori(musica.tempo / musica.passo * 2.0)
 	manchas.dureza = prog.atual().dureza
+	manchas.respiro = prog.atual().get("respiro", Manchas.RESPIRO)      # O Casamento perdoa mais: lá, dois toques seguidos já acabavam com a rodada
 	manchas.desenho.quadro = int(prog.atual().quadro)
 	manchas.tipos = prog.atual().manchas
 	manchas.sorteio = prog.atual().get("sorteio", prog.ondas.sorteio)
