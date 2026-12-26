@@ -331,5 +331,7 @@ func _obra() -> void:
 	_run()
 	var f: float = j._forca
 	var r: float = j._rende()
+	var meia: float = j._meia
 	_run({ poucos = 20 })
 	_confere("poucos", _perto(j._forca / f, pow(1.1, 20)) and _perto(j._rende() / r, pow(1.1, 20)), "força e pixels, x%.1f no nível 20" % (j._forca / f))
+	_confere("poucos, área do pincel", _perto(pow(j._meia / meia, 2.0), pow(1.03, 20)), "x%.2f no nível 20" % pow(j._meia / meia, 2.0))

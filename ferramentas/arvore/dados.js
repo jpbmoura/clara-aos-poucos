@@ -129,7 +129,7 @@ var ARVORE = [];
   no('pigmento', 'manta', 'Manta', 6, 0, 'recreio', P, 0.6, 1.67, 8, 9, ['g', 1.09], ['+', 0, 20, '+{}% de pigmento'], 'FFAAD5AAD5AAFFAA', 'Aumenta o pigmento das manchas estouradas sobre a pintura limpa.');
 
   no('ferramentas', 'obra', 'Obra inteira', 6, 3.25, 'trilho', T, 1, 1, 1, 10, ['d', 1.6], ['+', 0, 1, '{} vez a cada 4 compassos'], 'FF81BDA5A5BD81FF', 'Faz todas as suas ferramentas baterem ao mesmo tempo.');
-  no('ferramentas', 'poucos', 'Aos poucos', 6, 4.25, 'obra', P, 0.35, 1.21, 20, 10, ['d', 1.1], ['x', 100, 1.1, '+{}% nos dois'], '03030F0F3F3FFFFF', 'Aumenta a força da pincelada e o pigmento que você ganha.');
+  no('ferramentas', 'poucos', 'Aos poucos', 6, 4.25, 'obra', P, 0.35, 1.21, 20, 10, ['d', 1.1], ['x', 100, 1.1, '+{}% nos dois'], '03030F0F3F3FFFFF', 'Aumenta a força da pincelada e o pigmento que você ganha. Cada nível também aumenta a área do pincel em 3%.');
 })();
 var POR_ID = {};
 ARVORE.forEach(function (u) { POR_ID[u.id] = u; });

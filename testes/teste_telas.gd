@@ -334,6 +334,14 @@ func _cartao() -> void:
 	j.licoes.soltar()
 	j._secou()
 	await _espere(3.0)
+	j._nova_run()
+	await _espere(0.5)
+	j._pausar()
+	OS.delay_msec(3200)
+	j.pausa._escolheu("encerrar")
+	await _espere(0.3)
+	_confere("encerrar depois de uma pausa longa não volta à pausa", not paused and not j.pausa.visible)
+	await _ate(func() -> bool: return j.atelie.tela == Atelie.LOJA, 5.0)
 
 func _digitar_na_pausa() -> void:
 	var ev := InputEventMouseButton.new()

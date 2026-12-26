@@ -22,10 +22,10 @@ MARE_DA_ESQUERDA,A maré vem da esquerda,The tide is coming from the left,La mar
 MARE_RECUA,A água recua,The water pulls back,El agua se retira,潮水退去
 RUN_VAZANDO,vazando,leaking,se escapa,正在流失
 RUN_ACORDE,Acorde,Chord,Acorde,和弦
-RUN_REDE,Rede  +%d,Net  +%d,Red  +%d,渔网  +%d
+RUN_REDE,Rede  +%s,Net  +%s,Red  +%s,渔网  +%s
 RUN_ANIL,+%d anil,+%d indigo,+%d de añil,+%d 靛蓝
 RUN_ONDA_LIMPA,Onda limpa,Clean wave,Oleada limpia,本波清空
-RUN_ONDA_LIMPA_MAIS,Onda limpa  +%d,Clean wave  +%d,Oleada limpia  +%d,本波清空  +%d
+RUN_ONDA_LIMPA_MAIS,Onda limpa  +%s,Clean wave  +%s,Oleada limpia  +%s,本波清空  +%s
 RUN_MAIS_SEGUNDOS,+%s s,+%s s,+%s s,+%s 秒
 RUN_MENOS_SEGUNDOS,-%s s,-%s s,-%s s,-%s 秒
 RUN_FOLEGO,Último fôlego,Second wind,Último aliento,最后一口气
