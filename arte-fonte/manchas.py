@@ -19,7 +19,7 @@ T=dict(comum=(5.6,3,AZUL),borrao=(9.8,2,AZUL),farpa=(6.4,16,("#24304a","#7f9fc8"
  roda=(7.4,5,("#3a1526","#a3466c","#e88fa8","#ffe0e8")),
  trem=(7.4,3,("#3a2010","#9a5a2c","#d9a066","#ffe2b8")),
  peca=(7.0,1,("#3a3118","#b59a55","#eadfae","#fffbe8")),poca=(17,2,("#0c3540","#17616b","#2f9a9c","#8fe6dc")),folha=(4.6,2,("#0f2a1c","#3f8a4c","#8fd070","#eaffd8")),
- borra=(6.4,2,("#2b2a2e","#77715f","#bdb59a","#fffbe8")),laco=(3.4,1,("#5a2a20","#e08a62","#ffcfae","#fff1e4")),passageira=(5.4,2,("#3a2010","#b06a34","#e8b478","#ffe9cc")),
+ borra=(7.0,2,("#3a4a78","#c9d8f2","#ffffff","#5f86d8")),laco=(3.4,1,("#5a2a20","#e08a62","#ffcfae","#fff1e4")),passageira=(5.4,2,("#3a2010","#b06a34","#e8b478","#ffe9cc")),
  no_1=(23,1,NOITE),no_2=(23,1,NOITE),no_3=(23,1,NOITE),no_4=(17.4,2,NOITE),no_5=(21.5,3,NOITE),no_6=(20.6,1,NOITE),no_7=(21.5,3,NOITE),no_8=(21,1,NOITE),
  abrigo=(9.8,1,("#3a1a1e","#a85a4c","#eda07c","#ffe6d2")),no_9=(21,2,NOITE),no_10=(22,1,NOITE))
 VEIO=dict(no_1="#e3ad3c",no_2="#e6dcc4",no_3="#3fc4b8",no_4="#e2958f",no_5="#8fc46a",no_6="#dba45a",no_7="#d0608a",no_8="#b4bcd4",no_9="#e58f3f",no_10="#fff6e0",trem="#3a2010",abrigo="#f6c6a4",roda="#ffe0e8",mestre="#c4a4ff",borrao="#4a7cc0")      # nos nós, a cor da tinta do quadro
