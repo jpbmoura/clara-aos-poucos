@@ -116,6 +116,7 @@ OPCAO_IDIOMA,Idioma,Language,Idioma,语言
 OPCAO_MUSICA,Música,Music,Música,音乐
 OPCAO_EFEITOS,Efeitos,Effects,Efectos,音效
 OPCAO_TELA_CHEIA,Tela cheia,Full screen,Pantalla completa,全屏
+OPCAO_FPS,Mostrar FPS,Show FPS,Mostrar FPS,显示帧率
 OPCAO_SUAVE,Modo suave,Gentle mode,Modo suave,柔和模式
 OPCAO_GOLPES,Pinceladas por batida,Strokes per beat,Pinceladas por pulso,每拍笔数
 OPCAO_TEXTO,Texto das cartas,Letters appear,Texto de las cartas,信件文字

@@ -316,8 +316,9 @@ func _loja() -> void:
 	var q := prog.atual()
 	var f := prog.ficha()
 	# em cima: as três moedas; quantia comprida empurra a seguinte
-	draw_rect(Rect2(34, 26, 32, 32), OURO)
-	var x := maxf(474.0, _quantia(tr("MOEDA_PIXELS") % Progresso.numero(_pixels), 82, OURO))
+	var x := 34.0 + (ContadorFps.LARGURA if Opcoes.fps else 0.0)
+	draw_rect(Rect2(x, 26, 32, 32), OURO)
+	x = maxf(474.0, _quantia(tr("MOEDA_PIXELS") % Progresso.numero(_pixels), x + 48, OURO))
 	draw_rect(Rect2(x, 26, 32, 32), Color("9a78ec"))
 	x = maxf(829.0, _quantia(tr("MOEDA_ANIL") % prog.anil, x + 48, Bancada.ANIL))
 	if prog.quadro_num() > 1:
