@@ -187,12 +187,14 @@ func descreve(id: String, n: int, seguinte := false) -> String:
 ## O que parte de 100% aparece como a diferença: 120% é "+20%".
 func _numero_da_medida(id: String, n: int) -> String:
 	var v := valor(id, n)
-	if u(id).base == 100 and _em_porcento(id):
+	if u(id).has("cem"):
+		v = roundf((v - u(id).base) * 100.0 / u(id).cem)
+	elif u(id).base == 100 and _em_porcento(id):
 		v = roundf(absf(v - 100.0))
 	return str(roundi(v)) if absf(v - roundf(v)) < 0.05 or v > 40.0 else Idioma.decimal(v)
 
 func _em_porcento(id: String) -> bool:
-	return (u(id).unidade as String).contains("%")
+	return (u(id).unidade as String).contains("%") and not u(id).has("cem")
 
 # ---------- a árvore ----------
 
