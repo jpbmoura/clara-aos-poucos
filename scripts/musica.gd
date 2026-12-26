@@ -171,7 +171,7 @@ func _process(dt: float) -> void:
 
 	energia = maxf(0.0, energia - dt * 0.22)
 	_fusao = maxf(0.0, _fusao - dt)
-	var lento := T_TEMA if _fusao > 0.0 and modo != SILENCIO else T_TROCA
+	var lento := T_TEMA if _fusao > 0.0 and modo not in [RUN, SILENCIO] else T_TROCA
 	var alvo: Dictionary = MISTURA[SITUACAO[modo]]
 	for c: String in _camadas:
 		var v: float = alvo.get(c, 0.0)

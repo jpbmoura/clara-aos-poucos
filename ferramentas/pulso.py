@@ -22,19 +22,19 @@ dict(id='circuito', nome='Circuito', pulso="x...x...x...x...", corte=(200, 700),
      mel="A4:3 C5:1 | E5:4 | D5:3 C5:1 | B4:4 | A4:3 C5:1 | F5:4 | E5:2 D5:2 | E5:4 | C5:3 D5:1 | E5:4 | F5:3 E5:1 | D5:4 | C5:2 B4:2 | A4:4 | Bb4:2 A4:2 | G#4:4"),
 dict(id='choro-escuro', nome='Choro no escuro', pulso="xooxooxoxooxoox8", corte=(240, 1100), bumbo=(0, 1, 2, 3), caixa=(1, 3), lead='voz', tique=.5, oitava=-12,
      ac="Am Am F E Dm G C E Dm C Bm7b5 E Am Dm Am,E Am", mel=A.CHORO),
-# as que alternam com a Pulso escuro nas rodadas
+# Fundo do rio e Passos no corredor alternam com a Pulso escuro nas rodadas: a mesma batida e o mesmo sino, só mudam a melodia e os acordes
 dict(id='vigilia', nome='Vigília', pulso="x.oox.oox.oox.oo", corte=(280, 1100), onda='quadrada', bumbo=(0, 1, 2, 3), caixa=(1, 3), lead='corda', tique=.5,
      ac="Am Am F F Dm Dm E E Am Am F C Dm Bb E E",
      mel="A4:.5 C5:.5 E5:1 D5:.5 C5:.5 B4:1 | A4:3 r:1 | A4:.5 C5:.5 F5:1 E5:.5 D5:.5 C5:1 | A4:3 r:1 | F4:.5 A4:.5 D5:1 C5:.5 A4:.5 F4:1 | D5:3 r:1 | E4:.5 G#4:.5 B4:1 D5:.5 C5:.5 B4:1 | G#4:3 r:1 | "
          "A4:.5 C5:.5 E5:1 G5:.5 E5:.5 D5:1 | E5:3 r:1 | F5:1.5 E5:.5 C5:1 A4:1 | G4:1 C5:1 E5:2 | F5:1 E5:.5 D5:.5 A4:2 | Bb4:1 D5:1 F5:2 | E5:1.5 D5:.5 B4:2 | G#4:3 r:1"),
-dict(id='fundo', nome='Fundo do rio', pulso="x..o..x...x.o...", corte=(180, 650), onda='triangulo', bumbo=(0, 2), caixa=(2,), lead='sino', tique=.5,
+dict(id='fundo', nome='Fundo do rio', pulso="xoooxoooxoooxoo8", corte=(260, 1300), bumbo=(0, 1, 2, 3), caixa=(1, 3), lead='sino', tique=.5,
      ac="Am Am Em Em F F Dm E Am Am C G F Dm E E",
      mel="E5:1.5 A4:1.5 C5:1 | B4:1 A4:2 r:1 | E5:1.5 G4:1.5 B4:1 | A4:1 G4:2 r:1 | C5:1.5 F4:1.5 A4:1 | G4:1 F4:2 r:1 | D5:1.5 A4:1.5 F4:1 | E4:2 G#4:2 | "
          "E5:1.5 A4:1.5 C5:1 | C5:1 D5:1 E5:2 | G5:1.5 E5:1.5 C5:1 | D5:1 B4:3 | C5:1.5 A4:1.5 F4:1 | A4:1 D5:3 | B4:1.5 G#4:1.5 E4:1 | r:4"),
 dict(id='fio', nome='Fio de cobre', pulso="xoxoxoxoxoxoxoxo", corte=(300, 1800), bumbo=(0, 1, 2, 3), caixa=(3,), lead='voz', tique=.25, sequencia=True, oitava=-12,
      ac="Am Bb Am Bb Am Bb C E Dm Dm Am Am Bb Bb E E",
      mel="E5:4 | F5:2 D5:2 | E5:4 | D5:2 Bb4:2 | C5:2 A4:2 | D5:2 F5:2 | E5:2 G5:2 | G#4:4 | A4:2 D5:2 | F5:4 | E5:2 C5:2 | A4:4 | Bb4:2 D5:2 | F5:4 | E5:2 B4:2 | G#4:4"),
-dict(id='passos', nome='Passos no corredor', pulso="x.8.x.8.x.8.x.88", corte=(240, 1000), bumbo=(0, 1, 2, 3), caixa=(1, 3), lead='metal', tique=.5, golpe=(.5, 1.5, 2.5, 3.5),
+dict(id='passos', nome='Passos no corredor', pulso="xoooxoooxoooxoo8", corte=(260, 1300), bumbo=(0, 1, 2, 3), caixa=(1, 3), lead='sino', tique=.5,
      ac="Am G F E Am G F E Dm C Bb Am Dm F E E",
      mel="A4:.75 A4:.75 C5:.5 B4:1 A4:1 | G4:.75 G4:.75 B4:.5 A4:1 G4:1 | F4:.75 F4:.75 A4:.5 G4:1 F4:1 | E4:2 G#4:1 B4:1 | C5:.75 C5:.75 E5:.5 D5:1 C5:1 | B4:.75 B4:.75 D5:.5 C5:1 B4:1 | A4:.75 A4:.75 C5:.5 B4:1 A4:1 | G#4:3 r:1 | "
          "D5:.75 D5:.75 F5:.5 E5:1 D5:1 | C5:.75 C5:.75 E5:.5 D5:1 C5:1 | Bb4:.75 Bb4:.75 D5:.5 C5:1 Bb4:1 | A4:3 r:1 | D5:2 F5:2 | A5:2 F5:2 | E5:2 D5:2 | B4:2 G#4:2"),

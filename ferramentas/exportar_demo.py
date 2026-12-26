@@ -56,7 +56,7 @@ def cortar(p):
     for s in SEGREDOS:
         shutil.copyfile(p / "arte/mesa.png", p / s)
     musica = ler(p / "dados/musica.json")
-    temas = {x["tema"] for x in ficam} | {"choro"}
+    temas = {t for x in ficam for t in x["temas"]} | {"choro"}
     usadas = {c for t in temas for c in musica[t]["camadas"].values()}
     for t in set(musica) - temas:
         for c in musica.pop(t)["camadas"].values():
