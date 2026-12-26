@@ -203,14 +203,14 @@ func _draw() -> void:
 	draw_texture_rect_region(_fundo, Rect2(Vector2.ZERO, size), Rect2(position / 4.0, size / 4.0))
 	for u in prog.upgrades:
 		_fio(u)
-	if prog.acabou():
+	if prog.sem_rodada():
 		_acender(prog.u(Demo.dados.pote))
 	for u in prog.upgrades:      # todos antes dos potes, para a luz não cobrir o preço do vizinho
 		if prog.pode(u) and _idade(u.id) > 0.2:
 			_brilho(u)
 	for u in prog.upgrades:
 		_pote(u)
-	if not prog.acabou():
+	if not prog.sem_rodada():
 		_legenda()
 	for g in _gotas:
 		var m: float = 5.0 + 5.0 * g[2]

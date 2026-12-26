@@ -49,7 +49,7 @@ func _init() -> void:
 	j.prog.zerar()
 	j._por_quadro()
 	j._menu()
-	for parte: Array in [["menu", _menu], ["conforto", _conforto], ["abertura", _abertura], ["atalhos", _atalhos], ["pausa", _pausa], ["guardar", _guardar], ["mao", _mao], ["bilhete", _bilhete], ["carta", _carta], ["bancada", _bancada], ["parede", _parede], ["caderno", _caderno], ["fim", _fim], ["final", _final]]:
+	for parte: Array in [["menu", _menu], ["conforto", _conforto], ["abertura", _abertura], ["atalhos", _atalhos], ["pausa", _pausa], ["guardar", _guardar], ["mao", _mao], ["bilhete", _bilhete], ["carta", _carta], ["bancada", _bancada], ["parede", _parede], ["caderno", _caderno], ["escolha", _escolha], ["fim", _fim], ["final", _final]]:
 		if so == "" or so == parte[0]:
 			await parte[1].call()
 	quit(1 if _falhas > 0 else 0)
@@ -542,7 +542,7 @@ func _caderno() -> void:
 	await _tecla("ui_cancel")
 	_confere("Esc volta à bancada", j.atelie.tela == Atelie.LOJA and j.atelie.bancada.visible and not c.visible)
 	j.prog.ficha().metade = true
-	j.atelie._abrir_caderno()
+	j.atelie._abrir_por_cima(c)
 	_confere("o bilhete entra antes da carta, sem comparação", c.paginas == [0, 1] and c.textos(1).size() == 1 and not c.comparando())
 	c.seguir.emit()
 	j.prog.ir_para(3, j.prog.atalho)
@@ -573,6 +573,63 @@ func _caderno() -> void:
 	var tudo := str(range(11).map(c.textos))
 	_confere("antes do último nó, a carta final não está no caderno", not tudo.contains(Idioma.parte("final", (load("res://dados/final.json") as JSON).data.carta)[0]))
 
+## Voltar a um quadro pronto cobre a tinta só durante a rodada: rende pigmento e não mexe na história nem no que está guardado.
+func _escolha() -> void:
+	j.prog.zerar()
+	j._por_quadro()
+	j._abrir_loja("")
+	await _espere(0.5)
+	await _clique(j.atelie.botao_escolher().get_center())
+	_confere("no primeiro quadro não há o que escolher", j.atelie.tela == Atelie.LOJA)
+	j.prog.ir_para(3, j.prog.atalho)
+	j.prog.quadro += 1                   # O Casamento, O Berço e a primeira parte de A Praia prontos
+	for i in 3:
+		j.prog.fichas[i].camadas.fill(2)
+		j.prog.fichas[i].limpo = 1.0
+		j.prog.fichas[i].no = true
+	j.prog.ficha().limpo = 0.3
+	j._por_quadro()
+	j._abrir_loja("")
+	await _espere(0.5)
+	var e: Escolha = j.atelie.escolha
+	await _clique(j.atelie.botao_escolher().get_center())
+	_confere("o retrato na bancada abre a escolha, no quadro em curso", e.visible and j.atelie.tela == Atelie.ESCOLHA and e.foco == 3)
+	await _tecla("ui_cancel")
+	_confere("Esc volta à bancada sem trocar", j.atelie.tela == Atelie.LOJA and j.atelie.bancada.visible and not j.prog.revendo())
+	j.atelie._abrir_por_cima(e)
+	await _clique(e.lugar(5).get_center())
+	_confere("quadro que ainda não chegou não se escolhe", e.visible)
+	await _tecla("ui_left")
+	_confere("a seta anda pelas partes", e.foco == 2)
+	await _clique(e.lugar(1).get_center())
+	_confere("O Berço volta a ser o quadro da bancada", j.atelie.tela == Atelie.LOJA and j.prog.atual().id == "berco" and j.prog.quadro == 3 and j.prog.quadro_num() == 3)
+	await _espere(0.5)
+	var antes := [j.prog.pixels, j.prog.fichas[1].runs, j.prog.tinta]
+	j._seguir()
+	_confere("a rodada começa com tudo coberto", j.fase == j.RUN and j.parede.progresso() == 0.0 and j.manchas.chefe == null and j.manchas.dureza == j.prog.quadros[1].dureza)
+	j.parede.respingar(Vector2(20, 20), 400, j.mare)
+	j.ganho = 500.0
+	j.prog.grava = true
+	j._guardar_run()
+	var p := Progresso.new()
+	_confere("fechar no meio guarda o pigmento e deixa o quadro pronto", p.carregar() and p.quadro == 3 and p.pixels >= antes[0] + 500.0 and p.fichas[1].limpo == 1.0 and p.fichas[1].runs == antes[1] + 1 and j.prog.fichas[1].runs == antes[1])
+	j.prog.grava = false
+	j._secou()
+	await _ate(func() -> bool: return j.atelie.tela == Atelie.LOJA, 5.0)
+	var f: Dictionary = j.prog.fichas[1]
+	_confere("na volta, o pigmento ficou e o quadro continua pronto", j.prog.pixels >= antes[0] + 500.0 and f.runs == antes[1] + 1 and f.limpo == 1.0 and f.camadas.count(2) == Parede.TOTAL and j.parede.camadas().count(2) == Parede.TOTAL)
+	_confere("e a escolha vale para a rodada seguinte", j.prog.revendo() and j.prog.atual().id == "berco")
+	j._seguir()
+	j._venceu_no(j._pos)
+	await _ate(func() -> bool: return j.atelie.tela != Atelie.NADA, 20.0)
+	_confere("limpar tudo de novo volta à bancada, sem carta nem tinta", j.atelie.tela == Atelie.LOJA and j.prog.quadro == 3 and j.prog.tinta == antes[2] and f.limpo == 1.0)
+	j.atelie._abrir_por_cima(e)
+	await _clique(e.aba(2, 1).get_center())
+	_confere("a aba da parte em curso retoma a história", not j.prog.revendo() and j.prog.atual().id == "praia2" and is_equal_approx(j.prog.ficha().limpo, 0.3))
+	j._escolher_quadro(0)
+	j._menu()
+	_confere("o menu também retoma a história", not j.prog.revendo() and j.prog.atual().id == "praia2")
+
 ## O último nó cai e o final abre sozinho, sem placa nem carta de quadro antes; depois, o menu guarda o final.
 func _fim() -> void:
 	j.prog.quadro = j.prog.quadros.size() - 1
@@ -587,6 +644,13 @@ func _fim() -> void:
 	var m: Menu = j.atelie.menu_inicial
 	_confere("os créditos voltam ao menu", m.visible)
 	_confere("terminado o jogo, o menu troca Continuar por Rever o final", m.lista.itens[0].id == "final" and m.lista.itens.any(func(x: Dictionary) -> bool: return x.id == "parede"))
+	m._escolheu("escolher")
+	_confere("terminada a história, o menu deixa escolher um quadro", j.atelie.escolha.visible)
+	await _clique(j.atelie.escolha.lugar(9).get_center())
+	await _espere(0.5)
+	_confere("e a bancada dele abre", j.atelie.tela == Atelie.LOJA and j.prog.revendo() and not j.atelie._papel.visible)
+	j._menu()
+	await _ate(m.lista.pronta)
 	m._escolheu("caderno")
 	var c: Caderno = j.atelie.caderno
 	_confere("e o caderno se abre dali, com a carta final na última página", c.visible and c.paginas.size() == 11 and c.pagina == 0 and c.textos(10).size() == 2)

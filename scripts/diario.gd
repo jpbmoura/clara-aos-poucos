@@ -7,7 +7,7 @@ extends Node
 const NOME := "diario-do-teste.txt"
 const LENTO := 1000.0 / 50.0       ## milissegundos: acima disto, quem joga a 60 quadros por segundo sente a engasgada
 const MEDICAO := 90.0
-const TELAS := { Atelie.INICIO: "menu", Atelie.CARTA: "carta ou chegada", Atelie.LOJA: "bancada", Atelie.VITORIA: "quadro pronto e carta", Atelie.FIM: "fim", Atelie.FINAL: "final", Atelie.CADERNO: "caderno" }
+const TELAS := { Atelie.INICIO: "menu", Atelie.CARTA: "carta ou chegada", Atelie.LOJA: "bancada", Atelie.VITORIA: "quadro pronto e carta", Atelie.FIM: "fim", Atelie.FINAL: "final", Atelie.CADERNO: "caderno", Atelie.ESCOLHA: "escolha do quadro" }
 
 var jogo: Node2D
 var caminho := ""
@@ -140,8 +140,9 @@ func _comecou_rodada() -> void:
 
 func _acabou_rodada() -> void:
 	_na_run = false
-	var f: Dictionary = jogo.prog.fichas[_quadro]
-	var s := "Rodada %d de %s: %s" % [f.runs, _nome(_quadro), _duracao(_t - _desde - _pausado)]
+	var de_novo: bool = jogo.prog.revendo()
+	var f: Dictionary = jogo.prog.ficha() if de_novo else jogo.prog.fichas[_quadro]
+	var s := "Rodada %d de %s: %s" % [f.runs, _nome(jogo.prog.qual() if de_novo else _quadro) + (" (de novo)" if de_novo else ""), _duracao(_t - _desde - _pausado)]
 	s += ", onda %d, %d%% limpo, crosta %s, %s, até %d manchas" % [jogo.manchas.onda, floori(f.limpo * 100.0), "acordada" if f.no else "dormindo", _fluidez(), _mais_manchas]
 	s += ", com controle" if _com_controle > (_t - _desde) * 0.5 else ""
 	s += ", %d pausa(s), %s" % [_pausas, _duracao(_pausado)] if _pausas > 0 else ""

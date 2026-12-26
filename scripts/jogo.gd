@@ -232,6 +232,7 @@ func _ready() -> void:
 	atelie.menu.connect(_menu)
 	atelie.parede_casa.achou.connect(conquistas.conferir)
 	atelie.da_demo.connect(_trazer_da_demo)
+	atelie.escolheu.connect(_escolher_quadro)
 	prog.carregar()
 	conquistas.comecar(prog)
 	_por_quadro()
@@ -504,6 +505,9 @@ func _comprou(_u: Dictionary) -> void:
 	prog.salvar()
 
 func _menu() -> void:
+	if prog.revendo():             # o menu mostra o quadro da história, e Continuar volta a ele
+		prog.escolher(-1)
+		_por_quadro()
 	musica.modo = Musica.MENU
 	fase = MENU
 	atelie.tem_salvo = prog.comecou()
@@ -531,7 +535,7 @@ func _seguir() -> void:
 			else:
 				_abrir_loja(tr("BANCADA_QUADRO_NOVO"))
 		Atelie.LOJA:
-			if not prog.acabou():
+			if not prog.sem_rodada():
 				_nova_run()
 			elif Demo.tem_pagina():
 				Demo.abrir_pagina()
@@ -552,6 +556,13 @@ func _seguir() -> void:
 				_abrir_loja("")                 # a espera da chegada mudaria a hora dos sorteios das partidas de referência
 			else:
 				atelie.abrir(Atelie.CARTA)      # e dali para a bancada: há pixels da vitória para gastar
+
+## Uma tela já pronta, para juntar pigmento, ou a volta para a que está em curso.
+func _escolher_quadro(i: int) -> void:
+	prog.escolher(i)
+	_por_quadro()
+	fase = MENU
+	_abrir_loja(tr("BANCADA_DE_NOVO") if prog.revendo() else tr("BANCADA_VOLTA"), atelie.carta)
 
 ## A última bancada da demo: a tinta de A Praia acende o pote que só trabalha no quadro seguinte.
 func _fim_da_demo() -> void:
@@ -639,6 +650,9 @@ func _calibrar_forca() -> void:
 	_forca = prog.efeito("forca") * prog.efeito("pulso") * prog.efeito("mestre") * prog.efeito("braco") * prog.efeito("corpo") * prog.efeito("poucos") * musica.passo * float(prog.atual().ritmo_ref) / 60.0
 
 func _nova_run() -> void:
+	if prog.revendo():
+		prog.cobrir()
+		parede.sujar(prog.ficha().camadas)
 	part.limpar()
 	_calibrar_forca()
 	_limpeza = prog.efeito("enxague") * prog.efeito("enxurrada")
@@ -680,7 +694,7 @@ func _nova_run() -> void:
 	musica.secando = 0.0
 	_passo = floori(musica.tempo / musica.passo * 2.0)
 	manchas.dureza = prog.atual().dureza
-	manchas.desenho.quadro = prog.quadro_num()
+	manchas.desenho.quadro = int(prog.atual().quadro)
 	manchas.tipos = prog.atual().manchas
 	manchas.sorteio = prog.atual().get("sorteio", prog.ondas.sorteio)
 	manchas.sal = 1.0 + prog.efeito("sal")
@@ -1104,6 +1118,7 @@ func _encerrar() -> float:
 	f.onda = maxi(f.onda, manchas.onda)
 	f.limpo = p
 	f.camadas = parede.camadas()
+	prog.contar_rodada()
 	if manchas.chefe:                  # o que saiu do nó não volta
 		f.no_vida = manchas.chefe.hp / manchas.chefe.cheio
 	prog.pixels += roundf(ganho)
@@ -1121,10 +1136,11 @@ func _guardar_run() -> void:
 	var ficha_antes := f.duplicate()
 	var antes := [prog.pixels, prog.total, prog.anil, ganho]
 	_encerrar()
-	if fase != RUN and f.no:
+	if fase != RUN and f.no and not prog.revendo():
 		f.no_vida = 0.0            # ele já caiu: na volta basta um golpe, e a pessoa vê a vitória inteira
 	prog.salvar()
 	f.merge(ficha_antes, true)
+	prog.contar_rodada()
 	prog.pixels = antes[0]
 	prog.total = antes[1]
 	prog.anil = antes[2]
@@ -1134,28 +1150,33 @@ func _secou() -> void:
 	solvente = 0.0
 	var antes: int = prog.ficha().onda
 	var p := _encerrar()
-	atelie.fracao_antes = _limpo_antes
-	atelie.pistas_novas = _pistas_novas
-	atelie.carta = ""
+	_resumir(antes)
 	if p >= 0.5 and not prog.ficha().metade and prog.atual().carta_metade != "":
 		prog.ficha().metade = true
 		atelie.carta = prog.atual().carta_metade
+	prog.salvar()
+	musica.secou()
+	musica.modo = Musica.LOJA
+	parede.param("seco", 0.0)
+	if not prog.revendo():
+		parede.retratar()
+	_t_fase = 0.0
+	fase = SECANDO
+	_soltar_manchas()
+	if simula:
+		print("RUN tela=%d run=%d limpo=%.3f onda=%d dur=%.0f ganho=%.0f anil=%d no=%.2f compras=%d min=%.1f sujo=%s niveis=%s" % [prog.quadro + 1, prog.ficha().runs, p, manchas.onda, _t_run, ganho, prog.anil, manchas.chefe.hp / manchas.chefe.cheio if manchas.chefe else -1.0, _compras, _t_sim / 60.0, _faixas(), _arvore()])
+
+## O que a bancada conta da rodada que acabou.
+func _resumir(antes: int) -> void:
+	atelie.fracao_antes = _limpo_antes if not prog.revendo() else 1.0
+	atelie.pistas_novas = _pistas_novas
+	atelie.carta = ""
 	var s := (tr("RESUMO_RECORDE") if manchas.onda > antes and antes > 0 else tr("RESUMO")) % [manchas.onda, _estouros, Progresso.numero(roundf(ganho))]
 	if ganho_anil > 0:
 		s += tr("RESUMO_ANIL") % ganho_anil
 	if _bagagem > 0.0:
 		s += tr("RESUMO_BAGAGEM") % Progresso.numero(_bagagem)
 	atelie.resumo = s if prog.quadro > 0 or prog.ficha().runs > 1 else tr("LICAO_LIMPO")
-	prog.salvar()
-	musica.secou()
-	musica.modo = Musica.LOJA
-	parede.param("seco", 0.0)
-	parede.retratar()
-	_t_fase = 0.0
-	fase = SECANDO
-	_soltar_manchas()
-	if simula:
-		print("RUN tela=%d run=%d limpo=%.3f onda=%d dur=%.0f ganho=%.0f anil=%d no=%.2f compras=%d min=%.1f sujo=%s niveis=%s" % [prog.quadro + 1, prog.ficha().runs, p, manchas.onda, _t_run, ganho, prog.anil, manchas.chefe.hp / manchas.chefe.cheio if manchas.chefe else -1.0, _compras, _t_sim / 60.0, _faixas(), _arvore()])
 
 func _soltar_manchas() -> void:
 	manchas.parar()
@@ -1173,7 +1194,16 @@ func _parando() -> void:
 	if _t_fase > T_PAUSA:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		fase = MENU
+		if prog.revendo():
+			_restaurar()
 		atelie.abrir(Atelie.LOJA)
+
+## Fim da rodada num quadro pronto: a tinta sai de cena e a pintura guardada volta.
+func _restaurar() -> void:
+	prog.descobrir()
+	parede.sujar(prog.ficha().camadas)
+	parede.retratar()
+	musica.modo = Musica.LOJA
 
 func _venceu_no(p: Vector2) -> void:
 	fase = FECHANDO
@@ -1227,6 +1257,9 @@ func _concluir() -> void:
 	if simula:
 		print("VENCEU tela=%d runs=%d onda=%d luta=%.1f sobra=%.1f min=%.1f total=%.0f compras=%d saldo=%d,%d,%d arvore=%s" % [prog.quadro + 1, prog.ficha().runs, manchas.onda, _t_luta, solvente, _t_sim / 60.0, prog.total, _compras, prog.pixels, prog.anil, prog.tinta, _arvore()])
 	_t_luta = 0.0
+	if prog.revendo():
+		_limpou_de_novo()
+		return
 	var tela: Array = prog.atual().tela
 	if tela[0] == tela[1]:
 		prog.tinta += 1                # quadro inteiro restaurado: a cor dele abre uma ferramenta
@@ -1242,6 +1275,14 @@ func _concluir() -> void:
 		return
 	atelie.abrir(Atelie.VITORIA)
 	atelie.idade = -1.6            # deixa a pintura sozinha na tela por um instante
+
+## Sem carta, tinta nem quadro seguinte: tudo isso já veio na primeira vez.
+func _limpou_de_novo() -> void:
+	_resumir(prog.ficha().onda)
+	prog.salvar()
+	_painel.visible = false
+	_t_fase = 0.0
+	fase = SECANDO
 
 func _faiscas(p: Vector2, cor: Color, n: int, moedas: int) -> void:
 	if simula:

@@ -79,7 +79,7 @@ func _terminar() -> void:
 
 ## O caderno da demo para em A Praia e devolve a bancada com o convite.
 func _no_caderno() -> void:
-	j.atelie._abrir_caderno()
+	j.atelie._abrir_por_cima(j.atelie.caderno)
 	var c: Caderno = j.atelie.caderno
 	_confere("o caderno da demo vai até A Praia, com a carta dela", c.visible and c.paginas == [0, 1, 2, 3] and c.pagina == 3 and c._telas.size() == 2 and c.textos(3).size() == 2)
 	_confere("e a carta final não está nele", c.textos(10).is_empty())

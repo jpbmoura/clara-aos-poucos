@@ -10,6 +10,7 @@ signal creditos
 signal licencas
 signal parede
 signal caderno
+signal escolher
 signal final
 
 const GRANDE := Rect2(948, 150, 864, 486)
@@ -102,7 +103,8 @@ func _abrir_pagina(p: String, espera := 0.0) -> void:
 				r.insert(1, acao.call("parede", tr("MENU_PAREDE")))
 			if prog.terminou():            # não há o que continuar; quem fechou o jogo no meio do final ainda pode vê-lo
 				r[0] = acao.call("final", tr("MENU_FINAL"))
-				r.insert(2, acao.call("caderno", tr("BOTAO_CADERNO")))      # a bancada, onde ele fica, já não se abre
+				r.insert(1, acao.call("escolher", tr("BOTAO_ESCOLHER")))
+				r.insert(3, acao.call("caderno", tr("BOTAO_CADERNO")))      # a bancada, onde ele fica, já não se abre
 			r.append(acao.call("opcoes", tr("MENU_OPCOES")))
 			r.append(acao.call("creditos", tr("MENU_CREDITOS")))
 			if not OS.has_feature("web"):
@@ -140,6 +142,7 @@ func _escolheu(id: String) -> void:
 		"licencas": licencas.emit()
 		"parede": parede.emit()
 		"caderno": caderno.emit()
+		"escolher": escolher.emit()
 		"final": final.emit()
 		"sair": get_tree().quit()
 		"voltar": _abrir_pagina("inicio")
