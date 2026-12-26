@@ -5,6 +5,7 @@ extends RefCounted
 
 const TODOS: Array[String] = ["pt_BR", "en", "es", "zh"]
 const NOMES: Array[String] = ["Português", "English", "Español", "简体中文"]
+const LETRAS: Array[String] = ["K", "M", "B", "T", "Qa"]      ## mil, milhão, bilhão, trilhão, quatrilhão
 const MILHAR := { "pt_BR": ".", "en": ",", "es": " ", "zh": "," }
 const DECIMAL := { "pt_BR": ",", "en": ".", "es": ",", "zh": "." }
 const NAO_COMECA := "，。！？、；：）》”’…—"      ## sinais que não podem abrir uma linha
@@ -51,6 +52,17 @@ static func inteiro(v: float) -> String:
 		r = MILHAR[atual] + s.right(3) + r
 		s = s.left(-3)
 	return s + r
+
+## Números grandes, abreviados: 1.2K, 37M, 1.2B, 4T. Até 9.999 vai o número inteiro. O ponto é o mesmo em todas as línguas.
+## Arredonda para baixo, para o saldo nunca parecer maior que um preço que ele não paga.
+static func curto(v: float) -> String:
+	if v < 10000.0:
+		return inteiro(v)
+	var i := 0
+	while v >= 1000.0 and i < LETRAS.size():
+		v /= 1000.0
+		i += 1
+	return ("%.1f" % (floorf(v * 10.0 + 0.0001) / 10.0)).trim_suffix(".0") + LETRAS[i - 1]
 
 ## Uma casa depois da vírgula.
 static func decimal(v: float) -> String:

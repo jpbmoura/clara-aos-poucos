@@ -296,7 +296,7 @@
   "refrao": {"nome": "Estribillo", "texto": "Aumenta las veces que golpea cada nota.", "unidade": "{} golpe por nota|{} golpes por nota"},
   "manta": {"nome": "Manta", "texto": "Aumenta el pigmento de las manchas que estallas sobre pintura limpia.", "unidade": "+{}% de pigmento"},
   "obra": {"nome": "La obra entera", "texto": "Hace que todas tus herramientas golpeen al mismo tiempo.", "unidade": "{} vez cada 4 compases"},
-  "poucos": {"nome": "Poco a poco", "texto": "Aumenta la fuerza de la pincelada y el pigmento que ganas.", "unidade": "+{}% en ambos"}
+  "poucos": {"nome": "Poco a poco", "texto": "Aumenta la fuerza de la pincelada y el pigmento que ganas. Cada nivel también amplía un 3% el área del pincel.", "unidade": "+{}% en ambos"}
  },
  "conquista_quadro": "Restaura el cuadro «{}».",
  "conquistas": {

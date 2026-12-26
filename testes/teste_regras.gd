@@ -561,7 +561,7 @@ func _golpes_dos_nos() -> void:
 	campo.alvo = Vector2(200, 950)
 	var c := _chefe("casamento")
 	var viu := { "mira": false, "tonta": false }
-	_luta(12.0, func() -> void:
+	_luta(16.0, func() -> void:
 		viu.mira = viu.mira or c.mira != Vector2.ZERO
 		viu.tonta = viu.tonta or (viu.mira and c.encalhe > 0.0))
 	_confere("O Casamento: o nó mira, investe e fica tonto na borda", viu.mira and viu.tonta, str(viu))

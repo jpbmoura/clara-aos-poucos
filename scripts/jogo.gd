@@ -7,6 +7,7 @@ const LADO := Parede.LADO
 const MEIA_BASE := 4.5          ## meio lado do quadrado sem upgrades, em blocos
 const FECHO := 0.92            ## quanto precisa estar limpo para o nó acordar
 const BONUS_PISTA := 60
+const AREA_POUCOS := 1.03     ## cada nível do Aos poucos aumenta a área do pincel em 3%
 const EM_MOVIMENTO := 250.0    ## pixels por segundo a partir dos quais o Impulso vale
 const RECUO_CONTRASTE := 1.4   ## quanto a pintura escurece a mais com o contraste alto
 const JANELA_MINIMA := Vector2i(640, 360)      ## menor que isto, não dá para ler nada
@@ -445,6 +446,8 @@ func _estender() -> void:
 func _notification(o_que: int) -> void:
 	if o_que == NOTIFICATION_APPLICATION_FOCUS_OUT and fase == RUN and not _demo:
 		_pausar()
+	elif o_que == NOTIFICATION_UNPAUSED:   # a pausa não é sono: sem isto, a run voltaria pausada, e encerrar também não sairia dela
+		_relogio = Time.get_unix_time_from_system()
 	elif o_que == NOTIFICATION_WM_CLOSE_REQUEST:
 		_guardar_run()
 
@@ -498,7 +501,6 @@ func _esconder_mouse() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CONFINED_HIDDEN if Opcoes.em_tela_cheia() else Input.MOUSE_MODE_HIDDEN
 
 func _voltar_da_pausa() -> void:
-	_relogio = Time.get_unix_time_from_system()      # a pausa não é sono: sem isto, a run voltaria pausada
 	get_tree().paused = false
 	_esconder_mouse()
 	_batida0 += pausa.batidas_paradas()
@@ -694,7 +696,7 @@ func _nova_run() -> void:
 	_limpeza = prog.efeito("enxague") * prog.efeito("enxurrada")
 	_calor = 1.0
 	_onde_estava = _pos
-	_meia = MEIA_BASE * prog.efeito("largura") * (1.0 + prog.efeito("trincha"))
+	_meia = MEIA_BASE * prog.efeito("largura") * (1.0 + prog.efeito("trincha")) * pow(AREA_POUCOS, prog.niveis.poucos * 0.5)
 	pincel.meia_px = _meia * LADO
 	pincel.luz_meia = _meia * LADO * 0.55
 	pincel.meio = prog.niveis.contratempo > 0
@@ -930,7 +932,7 @@ func _golpe(cel: Vector2, dano: float, forte: bool) -> int:
 	if _estouros_golpe >= 3 and prog.niveis.rede > 0:
 		var b := _pago_golpe * (prog.efeito("rede") - 1.0)
 		ganho += b
-		manchas.texto(_pos + Vector2(0, -60), tr("RUN_REDE") % roundi(b), Manchas.OURO)
+		manchas.texto(_pos + Vector2(0, -60), tr("RUN_REDE") % Progresso.numero(roundf(b)), Manchas.OURO)
 	conquistas.golpe(_estouros_golpe)
 	_tremor = maxf(_tremor, minf(7.0, _estouros_golpe * 1.6))
 	if fase == RUN and not prog.ficha().no and parede.progresso() >= FECHO:
@@ -967,7 +969,7 @@ func _estourou(m: Mancha) -> void:
 			manchas.texto(m.p, "2x", Manchas.OURO)
 	if m.ouro:
 		conquistas.fez("dourada", 1)
-		manchas.texto(m.p, "+%d" % roundi(pago), Manchas.OURO)
+		manchas.texto(m.p, "+%s" % Progresso.numero(roundf(pago)), Manchas.OURO)
 		_faiscas(m.p, Manchas.OURO, 40, 8)
 		musica.pista()
 	if m.tipo != "gota" and randf() < prog.efeito("contagotas"):
@@ -981,7 +983,8 @@ func _estourou(m: Mancha) -> void:
 		"gota":
 			var s := minf(prog.efeito("gotas"), maxf(solvente_cheio - solvente, 0.0))      # o aviso diz o que coube no frasco
 			solvente += s
-			manchas.texto(m.p, tr("RUN_MAIS_SEGUNDOS") % _virgula(s), Manchas.AGUA)
+			if s >= 0.05:                      # com o frasco cheio não há o que dizer
+				manchas.texto(m.p, tr("RUN_MAIS_SEGUNDOS") % _virgula(s), Manchas.AGUA)
 			if prog.niveis.benta > 0:
 				var b := prog.efeito("benta") * _pago_medio()
 				ganho += b
@@ -1037,7 +1040,7 @@ func _onda_limpa(_n: int) -> void:
 	var b := roundf((ganho - _ganho_onda) * prog.efeito("premio"))
 	ganho += b
 	solvente = minf(solvente + float(prog.ondas.onda_limpa_solvente), maxf(solvente_cheio, solvente))
-	manchas.texto(_pos + Vector2(0, -90), tr("RUN_ONDA_LIMPA") if b < 1.0 else tr("RUN_ONDA_LIMPA_MAIS") % b, Color("ffd05c"))
+	manchas.texto(_pos + Vector2(0, -90), tr("RUN_ONDA_LIMPA") if b < 1.0 else tr("RUN_ONDA_LIMPA_MAIS") % Progresso.numero(b), Color("ffd05c"))
 	musica.pista()
 
 func _acordar_no() -> void:
@@ -1116,7 +1119,7 @@ func _procurar_pistas() -> void:
 			conquistas.conferir()
 			_pistas_novas.append(i)
 			licoes.dizer("pista")
-			_avisar("%s  +%d" % [lista[i].nome, roundi(bonus)], Color("4fcdbf"))
+			_avisar("%s  +%s" % [lista[i].nome, Progresso.numero(roundf(bonus))], Color("4fcdbf"))
 			musica.pista()
 			var c := Vector2(a[0] + a[2] * 0.5, a[1] + a[3] * 0.5) * LADO
 			for k in 26:

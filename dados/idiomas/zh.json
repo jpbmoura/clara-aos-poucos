@@ -296,7 +296,7 @@
   "refrao": {"nome": "副歌", "texto": "增加每个音符命中的次数。", "unidade": "每个音符命中 {} 次"},
   "manta": {"nome": "毯子", "texto": "在干净画面上击破污渍，获得更多色粉。", "unidade": "色粉 +{}%"},
   "obra": {"nome": "全作", "texto": "让你的所有工具同时出击。", "unidade": "每 4 小节 {} 次"},
-  "poucos": {"nome": "一点一点", "texto": "提高笔触力道和获得的色粉。", "unidade": "两者 +{}%"}
+  "poucos": {"nome": "一点一点", "texto": "提高笔触力道和获得的色粉。每级还会使画笔面积增大 3%。", "unidade": "两者 +{}%"}
  },
  "conquista_quadro": "修复画作《{}》。",
  "conquistas": {

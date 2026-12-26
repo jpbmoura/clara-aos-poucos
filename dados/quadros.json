@@ -13,7 +13,7 @@
 			"verdadeira": "res://arte/casamento_verdadeira.png",
 			"falsa": "res://arte/casamento_falsa.png",
 			"dureza": 1.0,
-			"valor": 1.0,
+			"valor": 2.63,
 			"sujeira": "17171a",
 			"carta": "Um pincel! Procurei outra explicação, mas é um pincel mesmo, e no dia do casamento. Minha mãe passava as tardes lá em cima e dizia que ia costurar. Agora que penso nisso, nunca vi descer de lá nem uma barra de saia. Então foi ela quem pintou, e eu com esses quadros há quase cinquenta anos sem saber.",
 			"pistas": [
@@ -75,7 +75,7 @@
 			"verdadeira": "res://arte/berco_verdadeira.png",
 			"falsa": "res://arte/berco_falsa.png",
 			"dureza": 4.0,
-			"valor": 1.8,
+			"valor": 7.36,
 			"sujeira": "1b1714",
 			"carta": "Esse berço eu conheço, dormi nele até não caber mais. Só que a plaquinha diz 1918, e eu sou de 1922. Fiz a conta duas vezes, nos dedos, para não passar vergonha com você. De quem é esse bebê?",
 			"pistas": [
@@ -146,7 +146,7 @@
 			"verdadeira": "res://arte/praia1_verdadeira.png",
 			"falsa": "res://arte/praia1_falsa.png",
 			"dureza": 15.0,
-			"valor": 1.8,
+			"valor": 8.44,
 			"vida_no": 0,
 			"regra": "O mar entra neste quadro, cada vez por um dos quatro lados. As setas avisam qual: vá para o outro. Debaixo da água as manchas ficam protegidas, e o seu solvente vaza se o centro do pincel entrar. Quando ela recua, as manchas ficam encalhadas e sofrem o dobro: é a hora de avançar.",
 			"carta": "",
@@ -204,7 +204,7 @@
 			"verdadeira": "res://arte/praia2_verdadeira.png",
 			"falsa": "res://arte/praia2_falsa.png",
 			"dureza": 21.0,
-			"valor": 1.8,
+			"valor": 13.4,
 			"vida_no": 850.0,
 			"chefe": "no_poca",
 			"regra": "",
@@ -256,7 +256,7 @@
 			"adere": 6.0,
 			"ritmo_ref": 80,
 			"dureza": 30.0,
-			"valor": 1.8,
+			"valor": 13.1,
 			"demaos": 2,
 			"alcance": 1.4,
 			"tela": [
@@ -303,7 +303,7 @@
 			"adere": 5.5,
 			"ritmo_ref": 80,
 			"dureza": 55.0,
-			"valor": 1.8,
+			"valor": 15.6,
 			"demaos": 2,
 			"alcance": 1.4,
 			"tela": [
@@ -349,7 +349,7 @@
 			"adere": 8.0,
 			"ritmo_ref": 80,
 			"dureza": 88.0,
-			"valor": 2.1,
+			"valor": 22.7,
 			"demaos": 2,
 			"alcance": 1.4,
 			"tela": [
@@ -395,7 +395,7 @@
 			"adere": 9.0,
 			"ritmo_ref": 80,
 			"dureza": 155.0,
-			"valor": 2.1,
+			"valor": 25.7,
 			"demaos": 2,
 			"alcance": 1.4,
 			"tela": [
@@ -447,7 +447,7 @@
 			"adere": 10.0,
 			"ritmo_ref": 80,
 			"dureza": 270.0,
-			"valor": 2.1,
+			"valor": 31.8,
 			"demaos": 2,
 			"alcance": 1.4,
 			"tela": [
@@ -506,7 +506,7 @@
 			"adere": 25.0,
 			"ritmo_ref": 80,
 			"dureza": 380.0,
-			"valor": 2.3,
+			"valor": 42.8,
 			"demaos": 3,
 			"alcance": 1.4,
 			"tela": [
@@ -552,7 +552,7 @@
 			"adere": 29.0,
 			"ritmo_ref": 80,
 			"dureza": 520.0,
-			"valor": 2.3,
+			"valor": 53.5,
 			"demaos": 3,
 			"alcance": 1.4,
 			"tela": [
@@ -604,7 +604,7 @@
 			"adere": 28.0,
 			"ritmo_ref": 80,
 			"dureza": 680.0,
-			"valor": 2.3,
+			"valor": 62,
 			"demaos": 3,
 			"alcance": 1.4,
 			"tela": [
@@ -663,7 +663,7 @@
 			"adere": 66.0,
 			"ritmo_ref": 80,
 			"dureza": 1150.0,
-			"valor": 2.7,
+			"valor": 89.7,
 			"demaos": 3,
 			"alcance": 1.4,
 			"tela": [
@@ -709,7 +709,7 @@
 			"adere": 79.0,
 			"ritmo_ref": 80,
 			"dureza": 1600.0,
-			"valor": 2.7,
+			"valor": 105,
 			"demaos": 3,
 			"alcance": 1.4,
 			"tela": [
@@ -761,7 +761,7 @@
 			"adere": 72.0,
 			"ritmo_ref": 80,
 			"dureza": 2000.0,
-			"valor": 2.7,
+			"valor": 124,
 			"demaos": 3,
 			"alcance": 1.4,
 			"tela": [
@@ -820,7 +820,7 @@
 			"adere": 200.0,
 			"ritmo_ref": 80,
 			"dureza": 3000.0,
-			"valor": 4.4,
+			"valor": 245,
 			"demaos": 4,
 			"alcance": 1.4,
 			"tela": [
@@ -867,7 +867,7 @@
 			"adere": 290.0,
 			"ritmo_ref": 80,
 			"dureza": 4000.0,
-			"valor": 4.4,
+			"valor": 322,
 			"demaos": 4,
 			"alcance": 1.4,
 			"tela": [
@@ -920,7 +920,7 @@
 			"adere": 250.0,
 			"ritmo_ref": 80,
 			"dureza": 4700.0,
-			"valor": 4.4,
+			"valor": 372,
 			"demaos": 4,
 			"alcance": 1.4,
 			"tela": [
@@ -973,7 +973,7 @@
 			"adere": 290.0,
 			"ritmo_ref": 80,
 			"dureza": 5600.0,
-			"valor": 4.4,
+			"valor": 463,
 			"demaos": 4,
 			"alcance": 1.4,
 			"tela": [
@@ -1023,7 +1023,7 @@
 			"adere": 380.0,
 			"ritmo_ref": 80,
 			"dureza": 8000.0,
-			"valor": 8,
+			"valor": 1340,
 			"demaos": 5,
 			"alcance": 1.4,
 			"tela": [
@@ -1070,7 +1070,7 @@
 			"adere": 440.0,
 			"ritmo_ref": 80,
 			"dureza": 10500.0,
-			"valor": 8,
+			"valor": 1890,
 			"demaos": 5,
 			"alcance": 1.4,
 			"tela": [
@@ -1123,7 +1123,7 @@
 			"adere": 410.0,
 			"ritmo_ref": 80,
 			"dureza": 13000.0,
-			"valor": 8,
+			"valor": 2380,
 			"demaos": 5,
 			"alcance": 1.4,
 			"tela": [
@@ -1183,7 +1183,7 @@
 			"adere": 1650.0,
 			"ritmo_ref": 80,
 			"dureza": 16500.0,
-			"valor": 10.5,
+			"valor": 2820,
 			"demaos": 5,
 			"alcance": 1.4,
 			"tela": [
@@ -1270,7 +1270,7 @@
 			"adere": 3100.0,
 			"ritmo_ref": 80,
 			"dureza": 21000.0,
-			"valor": 10.5,
+			"valor": 5240,
 			"demaos": 5,
 			"alcance": 1.4,
 			"tela": [
@@ -1336,7 +1336,7 @@
 			"adere": 7500.0,
 			"ritmo_ref": 80,
 			"dureza": 26000.0,
-			"valor": 10.5,
+			"valor": 8810,
 			"demaos": 5,
 			"alcance": 1.4,
 			"tela": [

@@ -3,8 +3,10 @@ extends RefCounted
 ## O que fica entre as runs: quadro atual, o que já foi limpo dele, moedas, árvore e pistas.
 
 const ARQUIVO := "user://arvore.json"
-const VERSAO := 2
+const VERSAO := 3
 const COPIAS: Array[String] = ["user://arvore.copia1.json", "user://arvore.copia2.json"]
+## Quanto os preços cresceram na versão 3, em cada tela: o pigmento de quem já jogava cresce igual.
+const CRESCEU: Array[float] = [2.63, 4.09, 4.69, 7.44, 7.28, 8.67, 10.8, 12.2, 15.1, 18.6, 23.3, 27.0, 33.2, 38.9, 45.9, 55.7, 73.2, 84.5, 105.0, 168.0, 236.0, 298.0, 269.0, 499.0, 839.0]
 const REJEITADO := "user://arvore.rejeitado.json"   ## o que não deu para ler, guardado para não se perder
 const TELAS_V1: Array[String] = ["casamento", "berco", "praia1", "praia2"]   ## a versão 1 guardava as telas só pela ordem
 
@@ -359,11 +361,20 @@ func _converter(d: Dictionary) -> Dictionary:
 		d.telas = telas
 		d.prontas = TELAS_V1.slice(0, int(d.quadro))
 		d.versao = 2.0
-	if int(d.versao) != VERSAO or not (d.get("telas") is Dictionary) or not (d.get("prontas") is Array) or not (d.get("niveis") is Dictionary):
+	if not int(d.versao) in [2, VERSAO] or not (d.get("telas") is Dictionary) or not (d.get("prontas") is Array) or not (d.get("niveis") is Dictionary):
 		return {}
 	for campo: String in ["pixels", "anil", "tinta", "total"]:
 		if not (d.get(campo) is float):
 			return {}
+	if int(d.versao) == 2:
+		var tela := 0
+		for i in quadros.size():
+			if quadros[i].id in d.prontas:
+				tela = i + 1
+		var vezes := CRESCEU[mini(tela, CRESCEU.size() - 1)]
+		d.pixels = roundf(d.pixels * vezes)
+		d.total = roundf(d.total * vezes)
+		d.versao = float(VERSAO)
 	return d
 
 func _aplicar(d: Dictionary) -> void:
@@ -400,4 +411,4 @@ func _aplicar(d: Dictionary) -> void:
 			fichas[i].pistas.append(int(x))
 
 static func numero(v: float) -> String:
-	return Idioma.inteiro(v)
+	return Idioma.curto(v)
