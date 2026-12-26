@@ -862,7 +862,7 @@ func _bater(passo: int, cel: Vector2) -> void:
 	_seguidos = _seguidos + 1 if acertou > 0 or _seguidos < 0 else 0
 	if fase == RUN and prog.niveis.mare > 0 and posmod(passo, roundi(prog.efeito("ressaca"))) == 0:
 		_estouros_golpe = 0
-		manchas.soltar_anel(_pos, _forca * prog.efeito("cheia"), 480.0 + 50.0 * prog.niveis.cheia)
+		manchas.soltar_anel(_pos, _forca * prog.efeito("cheia"), 480.0 + 50.0 * prog.niveis.cheia, Ferramentas.CREME)
 	if fase == RUN:
 		ferramentas.batida(posmod(passo, 4), dano, manchas.no_limpo(_pos))
 		pano.compasso(posmod(passo, 4))
