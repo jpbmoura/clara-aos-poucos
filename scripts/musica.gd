@@ -183,16 +183,21 @@ func _process(dt: float) -> void:
 				v = 1.0 - 0.5 * secando
 		var t := T_BATIDA if c == "batida" and modo == RUN else lento
 		_vol[c] = move_toward(_vol[c], v, dt / t)
-		(_camadas[c] as AudioStreamPlayer).volume_db = linear_to_db(maxf(0.0001, _vol[c]))
+		var alto: float = v * _curva(_vol[c] / v) if _fusao > 0.0 and v > 0.0 else _vol[c]
+		(_camadas[c] as AudioStreamPlayer).volume_db = linear_to_db(maxf(0.0001, alto))
 	for x: Dictionary in _saindo:
 		x.vol = move_toward(x.vol, 0.0, dt / lento)
-		x.som.volume_db = linear_to_db(maxf(0.0001, x.vol))
+		x.som.volume_db = linear_to_db(maxf(0.0001, _curva(x.vol)))
 		if x.vol <= 0.0:
 			x.som.queue_free()
 	_saindo = _saindo.filter(func(x: Dictionary) -> bool: return x.vol > 0.0)
 	_raspa_vol = maxf(0.0, _raspa_vol - dt * 5.0)
 	_raspa.volume_db = linear_to_db(maxf(0.001, maxf(_raspa_vol * 0.16, _mar * 0.22)))
 	_raspa.pitch_scale = 1.0 - 0.5 * _mar
+
+## Sobe depressa e chega devagar: dois temas em fusão somam sempre o mesmo volume, sem buraco no meio.
+func _curva(v: float) -> float:
+	return sin(clampf(v, 0.0, 1.0) * PI * 0.5)
 
 func _posicao() -> float:
 	if _janela:
