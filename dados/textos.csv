@@ -17,6 +17,8 @@ BANCADA_QUADRO_NOVO,Um quadro novo chegou,A new painting has arrived,Llegó un c
 BANCADA_CENA_CONTINUA,A cena continua,The scene goes on,La escena continúa,画面还在延续
 MARE_DE_BAIXO,A maré vem de baixo,The tide is coming from below,La marea viene de abajo,潮水从下方涌来
 MARE_DE_CIMA,A maré vem de cima,The tide is coming from above,La marea viene de arriba,潮水从上方涌来
+MARE_DA_DIREITA,A maré vem da direita,The tide is coming from the right,La marea viene de la derecha,潮水从右侧涌来
+MARE_DA_ESQUERDA,A maré vem da esquerda,The tide is coming from the left,La marea viene de la izquierda,潮水从左侧涌来
 MARE_RECUA,A água recua,The water pulls back,El agua se retira,潮水退去
 RUN_VAZANDO,vazando,leaking,se escapa,正在流失
 RUN_ACORDE,Acorde,Chord,Acorde,和弦

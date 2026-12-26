@@ -57,6 +57,7 @@ var _estouros := 0
 var _estouros_golpe := 0
 var _luzes: Array[Vector2] = []
 var _seguidos := 0             ## batidas seguidas acertando, para o Acorde
+var _pago_comuns := Vector2.ZERO      ## quantas manchas renderam nesta run, e quanto; sem as douradas e as gotas
 var _ganho_onda := 0.0         ## pixels no início da onda, para o prêmio da Onda limpa
 var _verbo := {}               ## efeitos lidos a cada quadro, guardados no início da run
 var _recuo := 0.0
@@ -289,7 +290,7 @@ func _avisar(texto: String, cor := Color(1, 0.95, 0.84)) -> void:
 	_aviso.add_theme_font_size_override("font_size", Letra.linha(_aviso.get_theme_font("font"), texto, 60, 1800.0, 76))
 	_aviso.add_theme_color_override("font_color", cor)
 	_t_aviso = 2.0
-	_aviso.position.y = 190.0
+	_aviso.position = Vector2(0, 190)
 
 # ---------- entrada ----------
 
@@ -670,6 +671,7 @@ func _nova_run() -> void:
 		_verbo[id] = prog.efeito(id)
 	_seguidos = 0
 	_ganho_onda = 0.0
+	_pago_comuns = Vector2.ZERO
 	pincel.brasa = 0.0
 	solvente_cheio = (prog.efeito("frasco") + prog.efeito("garrafao")) * _estende
 	solvente = solvente_cheio
@@ -686,7 +688,7 @@ func _nova_run() -> void:
 	_pistas_novas = []
 	conquistas.nova_run()
 	_painel.limpo_antes = _limpo_antes
-	mare.preparar(prog.atual().get("mare", {}), Mare.BAIXO if posmod(int(prog.ficha().runs), 2) == 0 else Mare.CIMA)
+	mare.preparar(prog.atual().get("mare", {}), posmod(int(prog.ficha().runs), Mare.PARA.size()))
 	_batida0 = floorf(musica.tempo / musica.batida / 4.0) * 4.0
 	_escolher_musica()
 	musica.modo = Musica.RUN
@@ -700,7 +702,7 @@ func _nova_run() -> void:
 	manchas.sal = 1.0 + prog.efeito("sal")
 	manchas.enxame = prog.efeito("enxame") * prog.efeito("nuvem") * prog.efeito("salao")
 	manchas.chamariz = roundi(prog.efeito("chamariz"))
-	manchas.pepita = prog.efeito("pepita")
+	manchas.pepita = roundi(prog.efeito("pepita"))
 	manchas.inteira = 1.0 + prog.efeito("demao1")
 	manchas.metade = 1.0 + prog.efeito("demao2")
 	manchas.contra_no = prog.efeito("bisturi")
@@ -836,8 +838,8 @@ func _correr_mare(dt: float) -> void:
 	if mare.estado != antes:
 		match mare.estado:
 			Mare.AVISO:
-				_avisar(tr("MARE_DE_BAIXO") if mare.lado == Mare.BAIXO else tr("MARE_DE_CIMA"), Manchas.ANIL)
-				_aviso.position.y = 800.0 if mare.lado == Mare.BAIXO else 190.0      # o texto fica do lado de onde ela vem
+				_avisar([tr("MARE_DE_BAIXO"), tr("MARE_DA_DIREITA"), tr("MARE_DE_CIMA"), tr("MARE_DA_ESQUERDA")][mare.lado], Manchas.ANIL)
+				_aviso.position = Vector2(mare.para().x * 480.0, 495.0 + mare.para().y * 305.0)      # o texto fica do lado de onde ela vem
 				_t_aviso = 3.0
 			Mare.DESCE: _avisar(tr("MARE_RECUA"), Color("fff1d6"))
 	musica.mar([0.12, 0.3, 1.0, 0.4, 0.85][mare.estado])
@@ -921,7 +923,7 @@ func _estourou(m: Mancha) -> void:
 	var no_limpo := manchas.no_limpo(m.p)
 	parede.respingar(m.p / LADO, roundi((prog.efeito("respingo") + prog.efeito("poca")) * _limpeza * _vale_a_mao() * m.limpa / float(prog.atual().adere) / parede.parte_da_camada()), mare)
 	_estourar(parede.quebrados, m.p / LADO, 0.8)
-	var pago := (m.valor * (20.0 if m.ouro else 1.0) + parede.camadas_golpe * 0.12 * parede.parte_da_camada()) * _rende()
+	var pago := (m.vale() + parede.camadas_golpe * 0.12 * parede.parte_da_camada()) * _rende()
 	if ferramentas.vel > EM_MOVIMENTO:
 		pago *= 1.0 + prog.efeito("impulso")
 	if no_limpo:
@@ -937,16 +939,18 @@ func _estourou(m: Mancha) -> void:
 		musica.pista()
 	if m.tipo != "gota" and randf() < prog.efeito("contagotas"):
 		manchas.criar("gota", m.p).nasce = 0.3
+	if not m.ouro and m.tipo != "gota":
+		_pago_comuns += Vector2(1.0, pago)
 	ganho += pago
 	_pago_golpe += pago
 	_faiscas(m.p, m.cor, 12, 2)
 	match m.tipo:
 		"gota":
-			var s := prog.efeito("gotas")
-			solvente = minf(solvente + s, maxf(solvente_cheio, solvente))
+			var s := minf(prog.efeito("gotas"), maxf(solvente_cheio - solvente, 0.0))      # o aviso diz o que coube no frasco
+			solvente += s
 			manchas.texto(m.p, tr("RUN_MAIS_SEGUNDOS") % _virgula(s), Manchas.AGUA)
 			if prog.niveis.benta > 0:
-				var b := prog.efeito("benta") * _rende()
+				var b := prog.efeito("benta") * _pago_medio()
 				ganho += b
 				manchas.texto(m.p + Vector2(0, 40), "+%s" % Progresso.numero(roundf(b)), Manchas.OURO)
 			musica.pista()
@@ -962,6 +966,12 @@ func _estourou(m: Mancha) -> void:
 			_tremor = 9.0
 			musica.pista()
 	_procurar_pistas()
+
+## O que uma mancha rendeu, em média, nesta run. A Água benta parte daqui, para valer o mesmo em qualquer quadro.
+func _pago_medio() -> float:
+	if _pago_comuns.x < 1.0:
+		return float(prog.ondas.tipos.comum.valor) * _rende()
+	return _pago_comuns.y / _pago_comuns.x
 
 ## Quanto cada pixel recolhido rende no quadro atual.
 func _rende() -> float:
@@ -1397,9 +1407,10 @@ func _robo(dt: float) -> void:
 	if mare.ativa():                # recua da água, com um atraso de pessoa
 		var foge := (3.5 if mare.estado != Mare.DESCE else 1.0)
 		if _medo and mare.estado != Mare.SECA:
-			foge = maxf(foge, mare.nivel - float(mare.d.alta) + 2.0)
-		var linha := mare.beira(_pos.x / LADO, -foge) * LADO
-		alvo.y = minf(alvo.y, linha) if mare.lado == Mare.BAIXO else maxf(alvo.y, linha)
+			foge = maxf(foge, mare.nivel - mare.alta() + 2.0)
+		var e := mare.eixo()
+		var linha := mare.beira(_pos, -foge)
+		alvo[e] = minf(alvo[e], linha) if mare.para()[e] > 0.0 else maxf(alvo[e], linha)
 	_pos = _pos.lerp(alvo.clamp(Vector2(40, 100), Vector2(1880, 1040)), 1.0 - exp(-4.5 * _hab * dt))
 
 func _arvore() -> String:

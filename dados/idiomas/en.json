@@ -36,7 +36,7 @@
    ]
   },
   "praia1": {
-   "regra": "The sea comes into this painting, once from below and once from above. The arrows warn you which side: go to the other. Underwater, stains are protected, and your solvent leaks if the center of the brush goes in. When the water pulls back, stains are left stranded and take double damage: that's your moment.",
+   "regra": "The sea comes into this painting, each time from a different side. The arrows warn you which one: go to the opposite side. Underwater, stains are protected, and your solvent leaks if the center of the brush goes in. When the water pulls back, stains are left stranded and take double damage: that's your moment.",
    "pistas": [
     "Three pairs of shoes, one small",
     "The letter C on the little bucket"
@@ -244,7 +244,7 @@
   "chamariz": {"nome": "Lure", "texto": "Increases how many dark stains appear at a time.", "unidade": "+{} dark stain"},
   "enxame": {"nome": "Swarm", "texto": "Increases the number of stains per wave.", "unidade": "+{}% stains"},
   "nuvem": {"nome": "Cloud", "texto": "Increases the number of stains per wave.", "unidade": "+{}% stains"},
-  "pepita": {"nome": "Nugget", "texto": "Gives a chance for a golden stain, worth 20 times more.", "unidade": "{}% chance"},
+  "pepita": {"nome": "Nugget", "texto": "Every wave brings golden stains, worth 10 times more.", "unidade": "{} golden stain per wave|{} golden stains per wave"},
   "dobra": {"nome": "Double", "texto": "Gives stains a chance to yield double pigment.", "unidade": "{}% chance"},
   "lupa": {"nome": "Magnifying Glass", "texto": "Makes hidden clues glow when the brush is near.", "unidade": "{} clue at a time"},
   "respingo": {"nome": "Splash", "texto": "Increases the area each stain cleans when it bursts.", "unidade": "+{}% area"},
@@ -270,7 +270,7 @@
   "pavio": {"nome": "Wick", "texto": "Increases how long candles stay lit.", "unidade": "{} s lit"},
   "chama": {"nome": "Flame", "texto": "Increases candle strength and reach.", "unidade": "{}% of stroke strength"},
   "procissao": {"nome": "Procession", "texto": "Increases how many candles can be lit at once.", "unidade": "{} candle|{} candles"},
-  "benta": {"nome": "Holy Water", "texto": "Makes solvent drops give pigment.", "unidade": "+{} pigment per drop"},
+  "benta": {"nome": "Holy Water", "texto": "Each solvent drop gives pigment, as a % of what a stain yields.", "unidade": "{}% of a stain"},
   "pendulo": {"nome": "Pendulum", "texto": "Releases a weight that circles the brush and damages stains.", "unidade": "{} weight"},
   "peso": {"nome": "Weight", "texto": "Increases pendulum strength.", "unidade": "{}% of stroke strength"},
   "corda": {"nome": "Long Rope", "texto": "Increases pendulum reach.", "unidade": "+{}% reach"},

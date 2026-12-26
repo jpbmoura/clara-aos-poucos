@@ -67,7 +67,7 @@ var ARVORE = [];
   no('pigmento', 'chamariz', 'Chamariz', 4, 0, 'veio', A, 16, 2.2, 1, 3, ['m', 1], ['+', 0, 1, '+{} mancha escura'], '183C7EFFFF7E3C18', 'Aumenta as manchas escuras que aparecem de cada vez.');
   no('pigmento', 'enxame', 'Enxame', 2, 1, 'premio', P, 1.5, 2.46, 4, 1, ['n', 1.12], ['+', 100, 15, '+{}% de manchas'], 'C6C600181800C6C6', 'Aumenta a quantidade de manchas por onda.');
   no('pigmento', 'nuvem', 'Nuvem', 3, 1, 'enxame', P, 0.9, 2.46, 5, 7, ['n', 1.14], ['+', 100, 20, '+{}% de manchas'], 'DBDB00DBDB00DBDB', 'Aumenta a quantidade de manchas por onda.', 1);
-  no('pigmento', 'pepita', 'Pepita', 3, 2, 'enxame', P, 1, 2.11, 5, 2, ['g', 1.07], ['+', 0, 1, '{}% de chance'], '003C7EDFBFFF7E3C', 'Dá chance de aparecer uma mancha dourada, que vale 20 vezes mais.');
+  no('pigmento', 'pepita', 'Pepita', 3, 2, 'enxame', P, 1.6, 2.3, 5, 2, ['g', 1.12], ['+', 0, 1, '{} mancha dourada por onda|{} manchas douradas por onda'], '003C7EDFBFFF7E3C', 'Toda onda traz manchas douradas, que valem 10 vezes mais.');
   no('pigmento', 'dobra', 'Dobra', 2, 2, 'enxame', P, 0.9, 2.22, 5, 5, ['g', 1.08], ['+', 0, 8, '{}% de chance'], '00A7A147A4A70000', 'Dá chance de a mancha render o dobro de pigmento.');
   no('pigmento', 'lupa', 'Lupa', 4, 2, 'pepita', A, 3, 1, 1, 2, ['g', 1.03], ['+', 0, 1, '{} pista por vez'], '38448282443C0603', 'Faz as pistas escondidas brilharem quando o pincel passa perto.');
   // ---- Respingo e estouro
@@ -97,7 +97,7 @@ var ARVORE = [];
   no('ferramentas', 'pavio', 'Pavio', 1.5, 4.25, 'vela', P, 0.8, 1.99, 5, 4, ['d', 1.07], ['+', 4, 1, '{} s acesa'], '7E4224181824427E', 'Aumenta o tempo que a vela fica acesa.');
   no('ferramentas', 'chama', 'Chama', 1.5, 5.25, 'pavio', P, 0.8, 1.99, 6, 4, ['d', 1.09], ['+', 50, 15, '{}% da força da pincelada'], '1018383C7E6E663C', 'Aumenta a força e o alcance da vela.');
   no('ferramentas', 'procissao', 'Procissão', 1.5, 6.25, 'chama', A, 27, 1.7, 3, 4, ['d', 1.15], ['+', 1, 1, '{} vela|{} velas'], '44440066666666FF', 'Aumenta a quantidade de velas acesas ao mesmo tempo.');
-  no('pigmento', 'benta', 'Água benta', 5, -1, 'rede', P, 1, 2.11, 5, 4, ['g', 1.07], ['+', 0, 10, '+{} de pigmento por gota'], '10386CC66C6C7C38', 'Faz as gotas de solvente darem pigmento.');
+  no('pigmento', 'benta', 'Água benta', 5, -1, 'rede', P, 1, 2.11, 5, 4, ['g', 1.07], ['+', 0, 200, '{}% de uma mancha'], '10386CC66C6C7C38', 'Cada gota de solvente dá pigmento, em % do que rende uma mancha.');
 
   no('ferramentas', 'pendulo', 'Pêndulo', -3, 3.25, 'mare', T, 1, 1, 1, 5, ['d', 1.45], ['+', 0, 1, '{} peso'], 'FF10100808040E0E', 'Solta um peso que gira em volta do pincel e fere as manchas.');
   no('ferramentas', 'peso', 'Peso', -3, 4.25, 'pendulo', P, 0.8, 1.99, 8, 5, ['d', 1.1], ['+', 60, 15, '{}% da força da pincelada'], '1824187EFFFFFF7E', 'Aumenta a força do pêndulo.');

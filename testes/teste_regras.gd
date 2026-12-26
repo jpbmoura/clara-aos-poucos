@@ -31,6 +31,11 @@ func _init() -> void:
 	_demaos()
 	_pares()
 	_segunda_metade()
+	_douradas()
+	_vale()
+	_bordas()
+	_gotas()
+	_lados_da_mare()
 	_balanco()
 	_licoes()
 	_fila()
@@ -421,3 +426,103 @@ func _no() -> void:
 		j.fase = j.RUN
 		j.manchas.ferir(c.par if c.par else c, c.cheio, 0)
 		_confere("o nó vencido fecha a tela em " + id, j.fase == j.FECHANDO)
+
+## Pepita: toda onda traz tantas douradas quanto o nível do pote, sem mudar o tamanho da onda.
+func _douradas() -> void:
+	_abrir("praia1")
+	var campo: Manchas = j.manchas
+	for nivel in 6:
+		campo.comecar()
+		campo.pepita = nivel
+		var certas := true
+		for k in 6:
+			campo._fila.clear()
+			campo._proxima()
+			certas = certas and campo._fila.filter(func(q: Array) -> bool: return q[2]).size() == nivel
+		_confere("%d douradas em cada onda" % nivel, certas)
+	campo.pepita = 0
+
+## Quem dá mais trabalho rende mais: pelo tipo, pela onda e pela casca.
+func _vale() -> void:
+	_abrir("atelie3")
+	var campo: Manchas = j.manchas
+	var porte := func(tipo: String) -> float: return float(campo.regras.tipos[tipo].valor)
+	var vida := func(tipo: String) -> float: return float(campo.regras.tipos[tipo].vida)
+	var certo := true
+	for a: String in ["comum", "farpa", "fila", "balanco", "verniz", "borrao", "mestre"]:
+		for b: String in ["comum", "farpa", "fila", "balanco", "verniz", "borrao", "mestre"]:
+			certo = certo and (vida.call(a) <= vida.call(b) or porte.call(a) >= porte.call(b))
+	_confere("mais vida, mais pigmento", certo)
+	campo.onda = 1
+	var cedo := campo.criar("comum", Vector2(400, 400))
+	campo.onda = 12
+	var tarde := campo.criar("comum", Vector2(500, 400))
+	_confere("a mesma mancha rende mais numa onda alta", cedo.vale() == cedo.valor and tarde.vale() > cedo.vale() * 1.5)
+	tarde.ouro = true
+	_confere("a dourada vale dez", is_equal_approx(tarde.vale(), 10.0 * tarde.valor * pow(tarde.cheio / tarde.normal, 0.3)))
+
+## Colado na borda ou no canto, o pincel também é alcançado.
+func _bordas() -> void:
+	for lugar: Vector2 in [Vector2(0, 540), Vector2(1920, 540), Vector2(960, 0), Vector2(960, 1080), Vector2.ZERO, Vector2(1920, 0), Vector2(0, 1080), Vector2(1920, 1080)]:
+		_abrir("berco")
+		var campo: Manchas = j.manchas
+		campo.alvo = lugar
+		var m := campo.criar("comum", lugar.lerp(Vector2(960, 540), 0.4))
+		m.nasce = 0.0
+		var tocou := [false]
+		var ouve := func(_m: Mancha) -> void: tocou[0] = true
+		campo.tocou.connect(ouve)
+		for k in 600:
+			campo._mover(m, DT)
+			campo._encostar(m)
+		campo.tocou.disconnect(ouve)
+		_confere("a mancha chega ao pincel em %s" % lugar, tocou[0])
+
+## A maré reveza os quatro lados, e a beira concorda com o que está molhado.
+func _lados_da_mare() -> void:
+	_abrir("praia1")
+	var m: Mare = j.mare
+	var vistos := []
+	m.preparar(m.d, Mare.BAIXO)
+	for ciclo in 4:
+		m.passo(ciclo * float(m.d.ciclo) + float(m.d.seca) + float(m.d.sobe) + 1.0, 1.0)
+		vistos.append(m.lado)
+		var p := Vector2(960, 540)
+		p[m.eixo()] = m.beira(p, 2.0)
+		var q := p
+		q[m.eixo()] = m.beira(p, -2.0)
+		_confere("maré do lado %d: molha para lá da beira, e só para lá" % m.lado, m.molha(p) and not m.molha(q))
+		_confere("maré do lado %d: a borda de onde ela vem está na água" % m.lado, m.molha(Vector2(960, 540) + m.para() * Vector2(940, 530)))
+	_confere("a maré vem dos quatro lados", vistos == [Mare.BAIXO, Mare.DIREITA, Mare.CIMA, Mare.ESQUERDA])
+
+## A gota é de quem encosta: não espera a batida, não resiste e não seca na frente do pincel.
+func _gotas() -> void:
+	_abrir("atelie3")
+	var campo: Manchas = j.manchas
+	campo.onda = 20
+	campo.alvo = Vector2(960, 540)
+	j.solvente = 10.0
+	j.licoes.etapa = Licoes.LIVRE
+	var g := campo.criar("gota", Vector2(975, 540))
+	campo._encostar(g)
+	_confere("ainda nascendo, a gota não é colhida", not g.morta)
+	g.nasce = 0.0
+	campo._encostar(g)
+	_confere("encostar colhe a gota e devolve solvente", g.morta and j.solvente > 10.0)
+	g = campo.criar("gota", Vector2(1080, 540))
+	g.nasce = 0.0
+	campo.golpear(Vector2(1080, 540), 20.0, 1.0)
+	_confere("o golpe mais fraco basta, em qualquer onda", g.morta)
+	g = campo.criar("gota", Vector2(1100, 540))
+	g.nasce = 0.0
+	g.idade = 60.0
+	campo._mover(g, DT)
+	_confere("perto do pincel, ela não seca", not g.morta)
+	g.p = Vector2(1700, 540)
+	campo._mover(g, DT)
+	_confere("longe dele, seca", g.morta)
+	j.solvente = j.solvente_cheio
+	g = campo.criar("gota", campo.alvo)
+	g.nasce = 0.0
+	campo._encostar(g)
+	_confere("com o frasco cheio, não passa do cheio", g.morta and j.solvente == j.solvente_cheio)

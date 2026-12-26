@@ -41,6 +41,9 @@ func desenhar(em: CanvasItem, m: Mancha) -> void:
 	if m.fechada:                     # atrás do vidro ou dentro do abrigo: só o vulto
 		_carimbar(em, folha, VIDAS - 1, coluna, m.p, 0.8, Color(0.6, 0.6, 0.75, 0.75 if contraste else 0.4))
 		return
+	if m.tipo == "gota" and m.idade > m.validade - 3.0 and fmod(m.idade, 0.4) < 0.16:      # vai secar
+		_carimbar(em, folha, CONTORNO, coluna, m.p, m.escala, Color(1, 1, 1, 0.6))
+		return
 	if m.mira != Vector2.ZERO:
 		_mirar(em, m)
 	if m.encalhe > 0.0:

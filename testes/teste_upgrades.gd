@@ -148,9 +148,13 @@ func _vela() -> void:
 	var ganhos := []
 	for n in [0, 5]:
 		_run({ benta = n })
+		for k in 4:
+			j.manchas.ferir(_mancha(CENTRO, "farpa", 1.0), 99.0, 0)
+		var antes: float = j.ganho
 		j.manchas.ferir(_mancha(CENTRO, "gota", 1.0), 99.0, 0)
-		ganhos.append(j.ganho)
-	_confere("benta", ganhos[1] - ganhos[0] >= 49.0, str(ganhos))
+		ganhos.append([antes / 4.0, j.ganho - antes])
+	# no nível 5, a gota rende 1000% do que rendeu cada mancha, qualquer que seja o quadro
+	_confere("benta", ganhos[1][1] - ganhos[0][1] > ganhos[1][0] * 9.0 and ganhos[1][1] - ganhos[0][1] < ganhos[1][0] * 11.0, str(ganhos))
 
 func _pendulo() -> void:
 	_run({ pendulo = 1 })

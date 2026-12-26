@@ -12,7 +12,7 @@ BAY=np.array([[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]])/16-.47
 h=lambda s:tuple(int(s[i:i+2],16) for i in(1,3,5))
 # vazio (a parte já perdida), corpo, brilho, borda
 AZUL=("#0b1220","#24427a","#4a7cc0","#b4d6f6"); NOITE=("#060b16","#1a3468","#3767a8","#9ccbf6")
-T=dict(comum=(5.6,3,AZUL),borrao=(9.8,2,AZUL),farpa=(6.4,16,("#24304a","#7f9fc8","#d6e8f8","#ffffff")),verniz=(7.4,2,("#3a1d12","#a3591d","#eba63c","#ffdf9a")),gota=(4.4,1,("#0c3540","#1f9a98","#6fe8d8","#dcfff8")),
+T=dict(comum=(5.6,3,AZUL),borrao=(9.8,2,AZUL),farpa=(6.4,16,("#24304a","#7f9fc8","#d6e8f8","#ffffff")),verniz=(7.4,2,("#0c140e","#23382a","#64786a","#b4ff5c")),gota=(4.4,1,("#0c3540","#1f9a98","#6fe8d8","#dcfff8")),
  mestre=(11.4,1,("#1b0d33","#512a8c","#9a70e0","#dfcaff")),gemea=(6.2,2,("#2a1030","#7d3a86","#c983cf","#f6d2f4")),ouro=(5.6,2,("#4a2c10","#c98a24","#ffd05c","#fff3c4")),pingo=(2.6,1,("#1c3a68","#6fa8ff","#cfe4ff","#eef6ff")),
  balanco=(7.4,3,("#0f2a1c","#2f7040","#7cc060","#dff5c4")),
  fila=(6.2,4,("#2b2a2e","#8d8672","#d9d1b4","#fffbe8")),
