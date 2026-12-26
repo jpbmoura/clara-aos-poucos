@@ -14,8 +14,9 @@ const MISTURA := {
 	"silencio": {},                                       # só na revelação de O Ateliê
 }
 const SITUACAO := { MENU: "menu", RUN: "run", LOJA: "loja", SEGREDO: "segredo", COMPLETO: "completo", SILENCIO: "silencio" }
-const PRINCIPAL := "choro"      ## tema do menu, das cartas, da vitória e do final; os potes e a run usam o do quadro
+const PRINCIPAL := "choro"      ## tema do menu, da carta final e dos créditos; saindo do menu, vale o do quadro
 const T_TROCA := 0.9         ## segundos para uma camada entrar ou sair
+const T_TEMA := 3.5          ## segundos da fusão entre dois temas, para a troca ao sair do menu ser sutil
 const T_BATIDA := 0.25       ## a batida entra mais rápido, para o primeiro golpe já ter chão
 const EFEITOS := -4.0        ## dB: os efeitos ficam abaixo do tema
 
@@ -35,7 +36,7 @@ var modo := MENU:
 	set(v):
 		modo = v
 		_escolher_tema()
-var tema_do_quadro := "":     ## toca na run e, abafado, na bancada
+var tema_do_quadro := "":     ## toca na run e, abafado, na bancada e nas cartas
 	set(v):
 		tema_do_quadro = v
 		_escolher_tema()
@@ -46,6 +47,7 @@ var erro := 0.0              ## distância entre o relógio e o áudio, para dia
 
 var _camadas := {}            ## nome: AudioStreamPlayer
 var _vol := {}                ## nome: volume atual, de 0 a 1
+var _fusao := 0.0             ## segundos que faltam da fusão entre temas
 var _saindo: Array[Dictionary] = []   ## camadas do tema anterior, sumindo: { som, vol }
 var tema := ""                ## nome do tema aberto
 var _guia: AudioStreamPlayer  ## a primeira camada marca o tempo
@@ -81,7 +83,7 @@ func _ready() -> void:
 
 func _escolher_tema() -> void:
 	if tema_do_quadro != "":
-		abrir_tema(tema_do_quadro if modo in [RUN, LOJA] else PRINCIPAL)
+		abrir_tema(PRINCIPAL if modo in [MENU, SILENCIO] else tema_do_quadro)
 
 ## Carrega um tema de dados/musica.json. Com a música tocando, um tema da mesma duração entra
 ## na mesma posição enquanto o outro some, e o relógio não muda. Os outros começam do início.
@@ -97,6 +99,7 @@ func abrir_tema(nome: String) -> void:
 	_camadas = {}
 	_vol = {}
 	tema = nome
+	_fusao = T_TEMA if continua else 0.0
 	batida = t.batida
 	laco = t.batida * t.batidas
 	compasso = int(t.compasso)
@@ -167,6 +170,8 @@ func _process(dt: float) -> void:
 		a.play()
 
 	energia = maxf(0.0, energia - dt * 0.22)
+	_fusao = maxf(0.0, _fusao - dt)
+	var lento := T_TEMA if _fusao > 0.0 and modo != SILENCIO else T_TROCA
 	var alvo: Dictionary = MISTURA[SITUACAO[modo]]
 	for c: String in _camadas:
 		var v: float = alvo.get(c, 0.0)
@@ -176,11 +181,11 @@ func _process(dt: float) -> void:
 				v = clampf(maxf(lugar.x * 0.35 + lugar.y, energia * 0.7), 0.0, 1.0) * (1.0 - secando)
 			elif c == "harmonia":
 				v = 1.0 - 0.5 * secando
-		var t := T_BATIDA if c == "batida" and modo == RUN else T_TROCA
+		var t := T_BATIDA if c == "batida" and modo == RUN else lento
 		_vol[c] = move_toward(_vol[c], v, dt / t)
 		(_camadas[c] as AudioStreamPlayer).volume_db = linear_to_db(maxf(0.0001, _vol[c]))
 	for x: Dictionary in _saindo:
-		x.vol = move_toward(x.vol, 0.0, dt / T_TROCA)
+		x.vol = move_toward(x.vol, 0.0, dt / lento)
 		x.som.volume_db = linear_to_db(maxf(0.0001, x.vol))
 		if x.vol <= 0.0:
 			x.som.queue_free()

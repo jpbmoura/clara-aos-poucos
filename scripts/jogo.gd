@@ -356,7 +356,7 @@ func _atalho(qual: Key) -> void:
 					var n := 10 if qual == KEY_0 else qual - KEY_0
 					prog.ir_para(n, prog.atalhos[str(n)])
 				_por_quadro()
-				musica.modo = Musica.MENU
+				musica.modo = Musica.LOJA
 				atelie.abrir(Atelie.CARTA)
 		KEY_C:                    # só no editor: o final, com a carta
 			if OS.is_debug_build() and atelie.tela == Atelie.INICIO:
@@ -522,6 +522,7 @@ func _seguir() -> void:
 				musica.modo = Musica.LOJA
 				atelie.abrir(Atelie.LOJA)
 			else:
+				musica.modo = Musica.LOJA
 				atelie.abrir(Atelie.CARTA)
 		Atelie.CARTA:
 			if prog.quadro == 0:
@@ -542,7 +543,7 @@ func _seguir() -> void:
 				_passar_tela()
 				return
 			_por_quadro()
-			musica.modo = Musica.MENU
+			musica.modo = Musica.MENU if prog.acabou() else Musica.LOJA
 			fase = MENU
 			if prog.acabou():
 				atelie.abrir(Atelie.FIM)
@@ -565,7 +566,7 @@ func _trazer_da_demo() -> void:
 	if prog.ficha().runs > 0:
 		_seguir()
 	else:
-		musica.modo = Musica.MENU
+		musica.modo = Musica.LOJA
 		atelie.abrir(Atelie.CARTA)     # quadro que a demo não tinha: a chegada dele vem antes da bancada
 
 func _abrir_loja(resumo: String, bilhete := "") -> void:
