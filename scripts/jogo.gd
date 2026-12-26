@@ -1147,6 +1147,8 @@ func _minimo() -> float:
 	var limpou := maxf(0.0, parede.progresso() - _limpo_antes)
 	if manchas.chefe:                  # com a crosta acordada quase não há o que limpar: conta o tempo de luta
 		limpou += _t_seca * float(m.luta)
+	else:                              # perto do fim da parte quase tudo já está limpo: conta o tempo de rodada
+		limpou = maxf(limpou, _t_run * float(m.tempo))
 	return roundf(limpou * float(m.parte) * float(prog.atual().valor) * float(prog.atual().dureza))
 
 func _encerrar() -> float:
