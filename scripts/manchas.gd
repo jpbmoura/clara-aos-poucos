@@ -147,7 +147,7 @@ func no_recreio() -> bool:
 
 ## A mancha pode ser ferida agora, por algo que não atravessa a água.
 func alcancavel(m: Mancha) -> bool:
-	return not m.morta and m.nasce <= 0.0 and not m.molhada and not m.fechada and m.caida <= 0.0
+	return not m.morta and m.nasce <= 0.0 and not m.molhada and not m.fechada and not m.intocavel and m.caida <= 0.0
 
 func no_limpo(p: Vector2) -> bool:
 	var i := clampi(int(p.y / Parede.LADO), 0, Parede.ALT - 1) * Parede.LARG + clampi(int(p.x / Parede.LADO), 0, Parede.LARG - 1)
@@ -187,7 +187,7 @@ func criar(tipo: String, p: Vector2) -> Mancha:
 	lista.append(m)
 	return m
 
-## resta = parte da vida que ele ainda tem: o dano de uma run fica para a seguinte.
+## resta = parte da vida que ele ainda tem. Toda run começa com ela cheia; só é menor para quem fechou o jogo na vitória.
 func soltar_no(p: Vector2, vida: float, tipo := "no", resta := 1.0) -> void:
 	chefe = criar(tipo, p)
 	casa_no = p
@@ -396,6 +396,10 @@ func _encostar(m: Mancha) -> void:
 		m.mira = Vector2.ZERO
 		tocou.emit(m)
 
+## O cursor está sobre uma poça do nó de A Praia.
+func em_poca() -> bool:
+	return lista.any(func(m: Mancha) -> bool: return m.tipo == "poca" and m.nasce <= 0.0 and m.p.distance_to(alvo) < m.meia * m.escala)
+
 ## Chamado a cada batida, com 0 a 3 dentro do compasso.
 func compasso(tempo: int) -> void:
 	if not ativa or parada > 0.0:
@@ -419,7 +423,7 @@ func golpear(centro: Vector2, meia: float, dano: float) -> int:
 	return n
 
 func ferir(m: Mancha, dano: float, elo: int) -> void:
-	if m.caida > 0.0 or m.fechada:
+	if m.caida > 0.0 or m.fechada or m.intocavel:
 		return
 	dano = m.sofrer(dano)
 	if m.encalhe > 0.0:
@@ -483,6 +487,9 @@ func _draw() -> void:
 		draw_rect(Rect2(q[0] - Vector2(3, 34) * k, Vector2(6, 68) * k), Color(1, 0.94, 0.66, k))
 		draw_rect(Rect2(q[0] - Vector2(44, 44), Vector2(88, 88)), Color(OURO, k * 0.7), false, 4.0)
 	for m in lista:
+		if m.tipo == "poca":               # no chão, embaixo de tudo
+			desenho.desenhar(self, m)
+	for m in lista:
 		if m.tipo == "trem" and m.puxa():
 			desenho.trilho(self, m)
 		if m.tipo == "no_janela":
@@ -497,7 +504,7 @@ func _draw() -> void:
 		if m.par and m.tipo != "roda" and m.get_instance_id() < m.par.get_instance_id():
 			desenho.ligar(self, m, m.par)
 	for m in lista:
-		if not m.abrigo:
+		if not m.abrigo and m.tipo != "poca":
 			desenho.desenhar(self, m)
 	for m in lista:                    # os guardados, por cima de quem os guarda
 		if m.abrigo:

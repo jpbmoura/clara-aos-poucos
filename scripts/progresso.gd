@@ -28,7 +28,7 @@ var anil := 0
 var tinta := 0                 ## uma por quadro restaurado; abre as ferramentas
 var total := 0.0               ## tudo que já foi recolhido; nunca diminui
 var niveis := {}
-var fichas: Array = []         ## por quadro: runs, segundos, onda, limpo, pistas, no, no_vida (parte da vida que resta ao nó), camadas
+var fichas: Array = []         ## por quadro: runs, segundos, onda, limpo, pistas, no, no_vida (1, ou 0 para o nó que já caiu), camadas
 var frases: Array = []         ## frases dos primeiros minutos já vistas; recomeçar do zero não as apaga
 var conquistas: Array = []    ## ids de dados/steam.json já merecidos; recomeçar do zero não os apaga
 var grava := true
@@ -395,7 +395,7 @@ func _aplicar(d: Dictionary) -> void:
 		fichas[i].limpo = float(s.get("limpo", 0.0))
 		fichas[i].metade = bool(s.get("metade", false))
 		fichas[i].no = bool(s.get("no", false))
-		fichas[i].no_vida = clampf(float(s.get("no_vida", 1.0)), 0.001, 1.0)
+		fichas[i].no_vida = 1.0 if float(s.get("no_vida", 1.0)) > 0.0 else 0.001      # 0: já caiu, falta ver a vitória. Saves antigos guardavam o dano
 		for x in s.get("pistas", []):
 			fichas[i].pistas.append(int(x))
 

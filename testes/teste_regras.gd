@@ -1,5 +1,5 @@
 extends SceneTree
-## Testa as regras do quadro 4: demãos de azul, manchas em par e o nó que guarda o dano entre as runs.
+## Testa as regras do quadro 4: demãos de azul, manchas em par e os nós, que voltam inteiros a cada run.
 ## Uso: godot --headless --path . -s res://testes/teste_regras.gd (não grava progresso)
 const DT := 1.0 / 60.0
 const CENTRO := Vector2(960, 540)
@@ -45,6 +45,7 @@ func _init() -> void:
 	_pano()
 	_controle()
 	_no()
+	_golpes_dos_nos()
 	quit(1 if _falhas > 0 else 0)
 
 func _demaos() -> void:
@@ -404,7 +405,7 @@ func _no() -> void:
 	verniz.cheio = 1e6
 	j.manchas.ferir(verniz, 1e7, 0)
 	_confere("a descarga do verniz não acaba com o nó", chefe.hp > chefe.cheio * 0.9, "resta %.2f" % (chefe.hp / chefe.cheio))
-	for id: String in ["casamento", "batizado2", "quintal3", "escola3", "baile3", "estacao4", "colo3", "atelie3"]:
+	for id: String in ["casamento", "berco", "praia2", "batizado2", "quintal3", "escola3", "baile3", "estacao4", "colo3", "atelie3"]:
 		j.prog.zerar()
 		_abrir(id)
 		j._acordar_no()
@@ -413,16 +414,18 @@ func _no() -> void:
 		c.fechada = false
 		var alvo := c.par if c.par else c
 		alvo.nasce = 0.0
+		alvo.resguardo = 1.0
 		j.manchas.ferir(alvo, c.cheio * 0.4, 0)
 		_confere("o nó sofre em " + id, absf(c.hp / c.cheio - 0.6) < 0.001, "resta %.2f" % (c.hp / c.cheio))
 		j.prog.ficha().no = true
 		j._encerrar()
 		_abrir(id)
 		c = j.manchas.chefe
-		_confere("o nó volta com o dano guardado em " + id, c != null and absf(c.hp / c.cheio - 0.6) < 0.001)
+		_confere("na run seguinte o nó volta com a vida cheia em " + id, c != null and c.hp == c.cheio)
 		for m: Mancha in j.manchas.lista:
 			m.nasce = 0.0
 		c.fechada = false
+		(c.par if c.par else c).resguardo = 1.0
 		j.fase = j.RUN
 		j.manchas.ferir(c.par if c.par else c, c.cheio, 0)
 		_confere("o nó vencido fecha a tela em " + id, j.fase == j.FECHANDO)
@@ -526,3 +529,132 @@ func _gotas() -> void:
 	g.nasce = 0.0
 	campo._encostar(g)
 	_confere("com o frasco cheio, não passa do cheio", g.morta and j.solvente == j.solvente_cheio)
+
+## Acorda o nó da tela, já pronto para lutar.
+func _chefe(id: String) -> Mancha:
+	j.prog.zerar()
+	_abrir(id)
+	j._acordar_no()
+	for m: Mancha in j.manchas.lista:
+		m.nasce = 0.0
+	return j.manchas.chefe
+
+## Anda o campo sem ondas; `a_cada_passo` move o cursor ou observa.
+func _luta(segundos: float, a_cada_passo := Callable()) -> void:
+	var campo: Manchas = j.manchas
+	campo.guiada = true
+	for k in roundi(segundos / DT):
+		var antes := floori(campo.batida)
+		campo.batida += DT * 80.0 / 60.0
+		if floori(campo.batida) != antes:
+			campo.compasso(posmod(floori(campo.batida), 4))
+		if a_cada_passo.is_valid():
+			a_cada_passo.call()
+		campo.passo(DT)
+
+func _quantas(tipo: String) -> int:
+	return j.manchas.lista.filter(func(m: Mancha) -> bool: return m.tipo == tipo and not m.morta).size()
+
+## O golpe que só cada nó tem.
+func _golpes_dos_nos() -> void:
+	var campo: Manchas = j.manchas
+	campo.alvo = Vector2(200, 950)
+	var c := _chefe("casamento")
+	var viu := { "mira": false, "tonta": false }
+	_luta(12.0, func() -> void:
+		viu.mira = viu.mira or c.mira != Vector2.ZERO
+		viu.tonta = viu.tonta or (viu.mira and c.encalhe > 0.0))
+	_confere("O Casamento: o nó mira, investe e fica tonto na borda", viu.mira and viu.tonta, str(viu))
+	_luta(4.0)
+	_confere("e volta a andar depois", c.encalhe > 0.0 or c.v.length() > 10.0)
+
+	c = _chefe("berco")
+	var hp := c.hp
+	campo.ferir(c, 10.0, 9)
+	_confere("O Berço: com as peças, o nó quase não sofre", _quantas("peca") == 3 and absf(hp - c.hp - 4.0) < 0.01, str(hp - c.hp))
+	for m: Mancha in campo.lista.duplicate():
+		if m.tipo == "peca":
+			campo.ferir(m, 1e6, 9)
+	_luta(0.1)
+	hp = c.hp
+	campo.ferir(c, 10.0, 9)
+	_confere("sem elas, sofre o dano inteiro", _quantas("peca") == 0 and absf(hp - c.hp - 10.0) < 0.01)
+	_luta(16.0)
+	_confere("e o móbile se refaz", _quantas("peca") == 3 and c.resguardo < 1.0)
+
+	c = _chefe("praia2")
+	c.molhada = false
+	for k in 3:
+		c.compasso(1)
+	_confere("A Praia: fora da água o nó deixa poças", _quantas("poca") == 1)
+	var poca: Mancha = campo.lista.filter(func(m: Mancha) -> bool: return m.tipo == "poca")[0]
+	poca.nasce = 0.0
+	campo.alvo = poca.p + Vector2(20, 0)
+	var dentro := campo.em_poca()
+	campo.golpear(poca.p, 200.0, 1e6)
+	campo.alvo = poca.p + Vector2(200, 0)
+	_confere("a poça só pega quem está em cima e nada a estoura", dentro and not campo.em_poca() and not poca.morta)
+
+	c = _chefe("batizado2")
+	hp = c.hp
+	campo.ferir(c.par, 100.0, 0)
+	var apagada := hp - c.hp
+	hp = c.hp
+	campo.ferir(c, 100.0, 0)
+	_confere("O Batizado: a metade acesa sofre muito mais", c.acesa and not c.par.acesa and hp - c.hp > apagada * 4.0, "%.0f e %.0f" % [hp - c.hp, apagada])
+	c.compasso(0)
+	c.compasso(0)
+	_confere("e a vela troca de lado", c.par.acesa and not c.acesa and c.par.resguardo > c.resguardo)
+
+	c = _chefe("quintal3")
+	c.compasso(0)
+	var xs := campo.lista.filter(func(m: Mancha) -> bool: return m.tipo == "folha").map(func(m: Mancha) -> float: return m.p.x)
+	_confere("O Quintal: folhas caem com espaço para passar", xs.size() == 6 and xs[1] - xs[0] > 250.0)
+	campo.alvo = Vector2(40, 1000)
+	_luta(8.0)
+	_confere("e somem embaixo", _quantas("folha") <= 24, str(_quantas("folha")))
+
+	c = _chefe("escola3")
+	campo.alvo = Vector2(300, 900)
+	for k in 6:
+		c.compasso(k % 4)
+		campo.alvo.x += 150.0
+	var borras := campo.lista.filter(func(m: Mancha) -> bool: return m.tipo == "borra")
+	_confere("A Escola: a borra nasce onde o pincel esteve", borras.size() == 1 and borras[0].p == Vector2(450, 900) and borras[0].nasce > 0.0, str(borras.map(func(m: Mancha) -> Vector2: return m.p)))
+
+	c = _chefe("baile3")
+	campo.alvo = Vector2(40, 1000)
+	_luta(1.5)
+	var vultos := campo.lista.filter(func(m: Mancha) -> bool: return m.tipo == "vulto")
+	_confere("O Baile: dois vultos dançam longe do nó", vultos.size() == 2 and vultos[0].p.distance_to(c.p) > 300.0)
+	campo.ferir(vultos[0], 1e9, 9)
+	_confere("o vulto estoura sem ferir o nó", vultos[0].morta and c.hp == c.cheio)
+	_luta(14.0)
+	_confere("e volta na troca de lugares", _quantas("vulto") == 2)
+
+	c = _chefe("estacao4")
+	campo.alvo = Vector2(40, 1000)
+	c.hp = c.cheio * 0.6
+	_luta(60.0)
+	_confere("A Estação: quem embarca devolve vida, até o teto", c.hp > c.cheio * 0.61 and c.hp < c.cheio * 0.801, "%.2f" % (c.hp / c.cheio))
+
+	c = _chefe("colo3")
+	c.fechada = false
+	c.disparar(6, "laco")
+	var laco: Mancha = campo.lista[-1]
+	var longe := 0.0
+	for k in 60 * 8:
+		laco.idade += DT
+		laco.mover(DT, Vector2.UP, 900.0)
+		laco.p += laco.v * DT
+		longe = maxf(longe, laco.p.distance_to(c.p))
+		if laco.morta:
+			break
+	_confere("O Colo: o pingo vai longe e volta", longe > 250.0 and laco.morta, "%.0f" % longe)
+
+	c = _chefe("atelie3")
+	var golpes := []
+	for vida: float in [0.9, 0.6, 0.4]:
+		c.hp = c.cheio * vida
+		golpes.append(c.golpe())
+	_confere("O Ateliê: cada quarto da vida usa outro golpe", golpes == [0, 1, 2], str(golpes))

@@ -1,5 +1,10 @@
 extends Mancha
-## O nó, chefe do quadro. Atira na batida forte; na maré, fica no lugar dele e só cospe para o lado seco.
+## O nó, chefe do quadro: a base de todos. Atira na batida forte; na maré, fica no lugar dele e só cospe para o lado seco.
+## O golpe que é só de cada um fica no arquivo dele; os que o último nó também usa (chover, copiar, projetil) ficam aqui.
+
+const LEMBRA := 5              ## batidas do caminho do cursor que ficam guardadas para a cópia
+
+var _caminho: Array[Vector2] = []
 
 func _init() -> void:
 	cor = Manchas.ANIL
@@ -21,17 +26,9 @@ func mover(dt: float, dir: Vector2, _dist: float) -> void:
 func compasso(tempo: int) -> void:
 	if tempo != 0:
 		return
-	var ferido := hp <= cheio * 0.5
-	disparar(10 if ferido else 6)
-	if ferido and "verniz" in campo.tipos and not campo.mare.ativa():
-		_chamar()
+	disparar(6 if hp > cheio * 0.5 else 10)
 
-## O Berço: na segunda metade da vida, chama um verniz por compasso para perto dele, até três por vez.
-func _chamar() -> void:
-	if campo.lista.filter(func(m: Mancha) -> bool: return m.tipo == "verniz").size() < 3:
-		campo.criar("verniz", (p + Vector2.from_angle(randf() * TAU) * 260.0).clamp(Manchas.TELA.position, Manchas.TELA.end))
-
-func disparar(n: int) -> void:
+func disparar(n: int, projetil := "pingo") -> void:
 	var ini := randf() * TAU
 	var volta := TAU
 	if molhada:
@@ -39,12 +36,31 @@ func disparar(n: int) -> void:
 		ini = (-campo.mare.para()).angle() - PI * 0.33
 		volta = PI * 0.82
 	for k in n:
-		var g := campo.criar("pingo", p)
+		var g := campo.criar(projetil, p)
 		g.nasce = 0.0
 		g.v = Vector2.from_angle(ini + volta * k / n) * g.veloz
+
+## n folhas em colunas espaçadas, com o começo sorteado: entre duas sempre passa o pincel.
+func chover(n: int) -> void:
+	var t := Manchas.TELA
+	var passo := t.size.x / n
+	var ini := randf() * passo
+	for k in n:
+		campo.criar("folha", Vector2(t.position.x + ini + passo * k, t.position.y)).nasce = 1.2
+
+## Guarda onde o cursor está. Chamar a cada batida.
+func lembrar() -> void:
+	_caminho.append(campo.alvo)
+	if _caminho.size() > LEMBRA:
+		_caminho.pop_front()
+
+## Uma borra onde o cursor estava há algumas batidas.
+func copiar() -> void:
+	if _caminho.size() == LEMBRA:
+		campo.criar("borra", _caminho[0]).nasce = 0.8
 
 func ao_tocar() -> void:
 	pass
 
 func sofrer(dano: float) -> float:
-	return dano * campo.contra_no
+	return dano * campo.contra_no * resguardo

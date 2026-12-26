@@ -372,7 +372,7 @@ func _guardar() -> void:
 	j.notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
 	var p := Progresso.new()
 	_confere("fechar no meio grava a run", p.carregar() and p.ficha().runs == 1 and p.pixels >= tinha + 500.0 and p.anil == j.prog.anil + 2)
-	_confere("a limpeza e o dano da crosta vão junto", p.ficha().limpo > 0.0 and p.ficha().camadas == j.parede.camadas() and is_equal_approx(p.ficha().no_vida, 0.4))
+	_confere("a limpeza vai junto, e a crosta fica com a vida cheia", p.ficha().limpo > 0.0 and p.ficha().camadas == j.parede.camadas() and p.ficha().no_vida == 1.0)
 	_confere("gravar não encerra a run", j.fase == j.RUN and j.prog.ficha().runs == 0 and j.prog.pixels == tinha and j.ganho == 500.0 and is_equal_approx(j.prog.ficha().no_vida, 1.0))
 	j.prog.ficha().no = true
 	j.fase = j.NO

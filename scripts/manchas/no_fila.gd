@@ -1,6 +1,7 @@
 extends "res://scripts/manchas/no.gd"
 ## O nó de A Escola: a última de uma fila longa (GDD, "O nó"). A fila o leva pela tela; sem a líder, ele para até outra
-## se formar. Na segunda metade da vida a fila se solta e corre, e ele corre junto. Números em dados/ondas.json:
+## se formar. Na segunda metade da vida a fila se solta e corre, e ele corre junto. Copia o caminho do
+## pincel: por onde ele passou, nasce uma borra que fere. Números em dados/ondas.json:
 ##   quantas   tamanho da fila que o leva
 ##   espaco    distância até a da frente, em unidades do mundo
 ##   parado    compassos que ele fica parado quando perde a líder
@@ -47,6 +48,9 @@ func mover(dt: float, _dir: Vector2, _dist: float) -> void:
 		v *= exp(-5.0 * dt)
 
 func compasso(tempo: int) -> void:
+	lembrar()
+	if _solto or tempo % 2 == 1:
+		copiar()
 	if tempo == 0:
 		disparar(10 if _solto else 6)
 	if tempo != 2 or _solto:

@@ -76,12 +76,12 @@ func _frase(id: String) -> String:
 
 ## Mostra o cartão, se ele ainda não foi visto. Devolve false quando não há o que mostrar.
 func explicar(id: String, m: Mancha = null) -> bool:
-	if sem_cartoes or etapa != LIVRE or _folga > 0.0 or Novidades.MARCA + id in prog.frases:
+	if sem_cartoes or etapa != LIVRE or _folga > 0.0 or Novidades.marca(id) in prog.frases:
 		return false
 	var ficha := _novidades.ficha(id)
 	if ficha.is_empty():
 		return false
-	prog.frases.append(Novidades.MARCA + id)
+	prog.frases.append(Novidades.marca(id))
 	_folga = FOLGA
 	novidade.emit(ficha, m, id)
 	return true

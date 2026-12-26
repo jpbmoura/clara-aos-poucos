@@ -32,6 +32,9 @@ var ouro := false              ## Pepita: vale várias (`dourada`, em ondas.json
 var par: Mancha                ## a outra ponta do fio, nas que vêm ligadas
 var caida := 0.0               ## segundos até a outra ponta refazer esta; enquanto isso não fere nem é ferida
 var pino := Vector2.INF        ## onde a corda se prende, nas que balançam
+var intocavel := false         ## nada a fere nem conta como golpe: só o tempo a tira dali
+var resguardo := 1.0           ## parte do dano que chega a ela; abaixo de 1, o desenho escurece
+var espelho: Mancha            ## quem ela imita, nos falsos nós de O Baile: o desenho copia a vida dele
 var espera := {}               ## ferramenta -> hora em que ela pode ferir esta mancha de novo
 
 # o que cada tipo pode mudar no _init
