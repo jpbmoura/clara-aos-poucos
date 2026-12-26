@@ -160,7 +160,7 @@ func _telas() -> void:
 		_cabe(s, 44, Atelie.LF - 20.0, "botão da bancada")
 	for s: String in [tr("BOTAO_VER_QUADRO"), tr("BOTAO_PROXIMA_TELA"), tr("BOTAO_PROXIMO_QUADRO")]:
 		_cabe(s, 44, 420.0, "botão da carta")
-	for s: String in [tr("OPCAO_IDIOMA"), tr("OPCAO_MUSICA"), tr("OPCAO_EFEITOS"), tr("OPCAO_TELA_CHEIA"), tr("OPCAO_SUAVE"), tr("OPCAO_GOLPES"), tr("OPCAO_TEXTO"), tr("OPCAO_VELOCIDADE"), tr("OPCAO_VIBRACAO"), tr("MENU_LICENCAS")]:
+	for s: String in [tr("OPCAO_IDIOMA"), tr("OPCAO_MUSICA"), tr("OPCAO_EFEITOS"), tr("OPCAO_TELA_CHEIA"), tr("OPCAO_FPS"), tr("OPCAO_SUAVE"), tr("OPCAO_GOLPES"), tr("OPCAO_TEXTO"), tr("OPCAO_VELOCIDADE"), tr("OPCAO_VIBRACAO"), tr("MENU_LICENCAS")]:
 		_cabe(s, 46, 380.0, "opção")
 	for s: String in [tr("OPCAO_CONFORTO"), tr("OPCAO_AJUSTE"), tr("OPCAO_TREMOR"), tr("OPCAO_CLAROES"), tr("OPCAO_PARTICULAS"), tr("OPCAO_CONTRASTE"), tr("OPCAO_LETRA"), tr("OPCAO_SOLVENTE")]:
 		_cabe(s, 46, 380.0, "opção")

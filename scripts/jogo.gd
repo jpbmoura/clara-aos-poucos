@@ -255,6 +255,7 @@ func _ready() -> void:
 				atelie.resumo = "Onda 6, 48 manchas, +1.342 pixels, +2 de anil"
 			atelie.final.automatico = true
 			atelie.abrir(_ver)
+	add_child(ContadorFps.new())
 	if Diario.ligado():
 		var diario := Diario.new()
 		diario.jogo = self

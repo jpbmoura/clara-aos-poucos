@@ -16,6 +16,7 @@ PARA JOGAR
 - Use fone ou caixa de som, se puder. A música faz parte do jogo.
 - Não vou explicar as regras aqui. Quero saber se o jogo explica sozinho.
 - O jogo abre em tela cheia. F troca entre tela cheia e janela. Esc pausa, e no menu tem o botão Sair.
+- Se o jogo parecer lento, ligue "Mostrar FPS" nas opções e conte quanto aparece no canto da tela.
 - Pode parar quando quiser. O progresso fica salvo, e na próxima vez é só clicar em Continuar.
 - Se cansar ou perder a graça, pare mesmo. Saber onde você parou já ajuda muito.
 - Se puder, não procure nada sobre o jogo na internet antes de terminar, para não estragar a história.

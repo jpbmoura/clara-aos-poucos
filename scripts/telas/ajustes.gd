@@ -16,13 +16,14 @@ static func itens(quem: Object) -> Array:
 		{ "id": "efeitos", "texto": quem.tr("OPCAO_EFEITOS"), "tipo": "barra", "valor": Opcoes.efeitos },
 		{ "id": "ajuste", "texto": quem.tr("OPCAO_AJUSTE"), "tipo": "passo", "valor": roundi(Opcoes.ajuste * 1000.0 / MS), "min": -250 / MS, "max": 250 / MS, "nome": func(v: int) -> String: return "%d ms" % (v * MS), "dica": quem.tr("DICA_AJUSTE") },
 		{ "id": "cheia", "texto": quem.tr("OPCAO_TELA_CHEIA"), "tipo": "chave", "valor": int(Opcoes.tela_cheia), "nomes": sim_nao },
+		{ "id": "fps", "texto": quem.tr("OPCAO_FPS"), "tipo": "chave", "valor": int(Opcoes.fps), "nomes": sim_nao },
 		{ "id": "golpes", "texto": quem.tr("OPCAO_GOLPES"), "tipo": "chave", "valor": Opcoes.golpes - 1, "nomes": ["1", "2"] },
 		{ "id": "conforto", "texto": quem.tr("OPCAO_CONFORTO"), "tipo": "acao" },
 		{ "id": "voltar", "texto": quem.tr("MENU_VOLTAR"), "tipo": "acao" },
 	]
 	if Direcional.no_controle or not Input.get_connected_joypads().is_empty():
-		r.insert(6, { "id": "velocidade", "texto": quem.tr("OPCAO_VELOCIDADE"), "tipo": "barra", "valor": Opcoes.velocidade })
-		r.insert(7, { "id": "vibracao", "texto": quem.tr("OPCAO_VIBRACAO"), "tipo": "chave", "valor": int(Opcoes.vibracao), "nomes": sim_nao })
+		r.insert(7, { "id": "velocidade", "texto": quem.tr("OPCAO_VELOCIDADE"), "tipo": "barra", "valor": Opcoes.velocidade })
+		r.insert(8, { "id": "vibracao", "texto": quem.tr("OPCAO_VIBRACAO"), "tipo": "chave", "valor": int(Opcoes.vibracao), "nomes": sim_nao })
 	return r
 
 static func conforto(quem: Object) -> Array:
@@ -50,6 +51,7 @@ static func mudar(id: String, v: int) -> void:
 		"musica": Opcoes.musica = v
 		"efeitos": Opcoes.efeitos = v
 		"cheia": Opcoes.mudar_tela(v == 1)
+		"fps": Opcoes.fps = v == 1
 		"ajuste": Opcoes.ajuste = v * MS / 1000.0
 		"suave": Opcoes.mudar_suave(v == 1)
 		"tremor": Opcoes.tremor = v
