@@ -21,6 +21,8 @@ var atalhos: Dictionary        ## o mesmo, para quem testa a partir de um quadro
 var atalho: Dictionary         ## árvore e moedas de quem começa direto em A Praia
 
 var quadro := 0
+var _de_novo := -1            ## tela já pronta que o jogador escolheu jogar outra vez, ou -1; não vai para o arquivo
+var _suja := {}                ## a ficha dessa tela coberta de novo, só enquanto dura a rodada
 var pixels := 0.0
 var anil := 0
 var tinta := 0                 ## uma por quadro restaurado; abre as ferramentas
@@ -80,6 +82,7 @@ func traduzir() -> void:
 
 func zerar() -> void:
 	quadro = 0
+	escolher(-1)
 	pixels = 0.0
 	anil = 0
 	tinta = 0
@@ -93,11 +96,42 @@ func zerar() -> void:
 		c.resize(Parede.TOTAL)
 		fichas.append({ "runs": 0, "segundos": 0.0, "onda": 0, "limpo": 0.0, "pistas": [], "metade": false, "no": false, "no_vida": 1.0, "camadas": c })
 
+## A tela que se joga agora: a da história ou uma já pronta, escolhida para juntar pigmento.
+func qual() -> int:
+	return _de_novo if revendo() else mini(quadro, quadros.size() - 1)
+
 func ficha() -> Dictionary:
-	return fichas[mini(quadro, fichas.size() - 1)]
+	return fichas[qual()] if _suja.is_empty() else _suja
 
 func atual() -> Dictionary:
-	return quadros[mini(quadro, quadros.size() - 1)]
+	return quadros[qual()]
+
+# ---------- jogar de novo uma tela pronta ----------
+# A história não anda nem volta: a tela é coberta numa ficha à parte, que se joga fora no fim da rodada.
+
+func revendo() -> bool:
+	return _de_novo >= 0
+
+## Só vale tela já alcançada; a que está em curso, ou -1, volta para a história.
+func escolher(i: int) -> void:
+	_de_novo = i if i >= 0 and i < mini(quadro, quadros.size()) else -1
+	_suja = {}
+
+## As pistas são as mesmas da ficha guardada: o que se acha agora fica achado.
+func cobrir() -> void:
+	_suja = fichas[_de_novo].duplicate()
+	var c := PackedByteArray()
+	c.resize(Parede.TOTAL)
+	_suja.merge({ "limpo": 0.0, "camadas": c, "no": false, "no_vida": 1.0, "metade": true }, true)
+
+func descobrir() -> void:
+	_suja = {}
+
+## Da rodada que passou, só as contas ficam.
+func contar_rodada() -> void:
+	if not _suja.is_empty():
+		for campo: String in ["runs", "segundos", "onda"]:
+			fichas[_de_novo][campo] = _suja[campo]
 
 ## O último quadro da história está pronto. Numa versão cortada, como a demo, acabou() não basta.
 func terminou() -> bool:
@@ -105,6 +139,10 @@ func terminou() -> bool:
 
 func acabou() -> bool:
 	return quadro >= quadros.size()
+
+## Não há mais o que jogar na bancada: é a despedida da demo.
+func sem_rodada() -> bool:
+	return acabou() and not revendo()
 
 ## Pula os dois primeiros quadros, com a árvore típica de quem os terminou.
 func ir_para_praia() -> void:
@@ -162,7 +200,7 @@ func _em_porcento(id: String) -> bool:
 
 ## Número do quadro em que o jogador está; passa do último quando tudo está restaurado.
 func quadro_num() -> int:
-	return int(atual().quadro) + (1 if acabou() else 0)
+	return int(quadros[mini(quadro, quadros.size() - 1)].quadro) + (1 if acabou() else 0)
 
 func no_teto(x: Dictionary) -> bool:
 	return niveis[x.id] >= x.max

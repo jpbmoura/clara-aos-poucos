@@ -57,6 +57,11 @@ BANCADA_PISTA,Pista escondida,Hidden clue,Pista escondida,尚未发现的线索
 BOTAO_CONTINUAR,Continuar,Continue,Continuar,继续
 BOTAO_COMECAR_TELA,Começar esta parte,Start this part,Empezar esta parte,开始这一部分
 BOTAO_COMECAR_QUADRO,Começar este quadro,Start this painting,Empezar este cuadro,开始这幅画
+BOTAO_ESCOLHER,Escolher quadro,Choose a painting,Elegir cuadro,选择画作
+BOTAO_DE_NOVO,Jogar de novo,Play again,Jugar otra vez,再玩一次
+BANCADA_DE_NOVO,Este quadro já está pronto. Jogue para juntar pigmento.,This painting is finished. Play it to collect pigment.,Este cuadro ya está terminado. Juega para reunir pigmento.,这幅画已经修复完成，可以再玩来收集色粉。
+ESCOLHA_ATUAL,É o quadro que você está limpando: %d%% limpo.,The painting you are cleaning now: %d%% clean.,Es el cuadro que estás limpiando: %d%% limpio.,你正在清洁的画：已清洁 %d%%。
+ESCOLHA_PRONTO,"Já está pronto. A tinta volta só durante a rodada, e o pigmento que você juntar é seu.","Already finished. The paint comes back only for the run, and you keep the pigment you collect.","Ya está terminado. La pintura vuelve solo durante la partida, y te quedas con el pigmento que reúnas.",已经修复完成。颜料只在这一局里重新出现，收集到的色粉归你。
 BOTAO_MENU,Voltar ao menu,Back to the menu,Volver al menú,返回主菜单
 BOTAO_CADERNO,Caderno,Notebook,Cuaderno,笔记本
 TECLA_ESPACO,espaço,space,espacio,空格

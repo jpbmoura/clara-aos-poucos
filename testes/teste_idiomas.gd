@@ -158,7 +158,7 @@ func _telas() -> void:
 	_cabe(tr("CADERNO_DICA"), 36, 1400.0, "dica do caderno")
 	for s: String in [tr("BOTAO_CADERNO") + "  [%s]" % tr("BOTAO_QUADRADO"), tr("BOTAO_MENU") + "  [%s]" % tr("BOTAO_CIRCULO")]:
 		_cabe(s, 24, Atelie.LF * 0.5 - 8.0, "botão pequeno da bancada")
-	for s: String in [tr("BOTAO_CONTINUAR"), tr("BOTAO_COMECAR_TELA"), tr("BOTAO_COMECAR_QUADRO")]:
+	for s: String in [tr("BOTAO_CONTINUAR"), tr("BOTAO_COMECAR_TELA"), tr("BOTAO_COMECAR_QUADRO"), tr("BOTAO_DE_NOVO")]:
 		_cabe(s, 44, Atelie.LF - 20.0, "botão da bancada")
 	for s: String in [tr("BOTAO_VER_QUADRO"), tr("BOTAO_PROXIMA_TELA"), tr("BOTAO_PROXIMO_QUADRO")]:
 		_cabe(s, 44, 420.0, "botão da carta")
@@ -170,12 +170,16 @@ func _telas() -> void:
 		_cabe(s, 58, 380.0, "opção da primeira vez")
 	for s: String in [tr("OPCAO_TEXTO_ANIMADO"), tr("OPCAO_TEXTO_NA_HORA")]:
 		_cabe(s, 46, 420.0, "valor da opção")
-	for s: String in [tr("MENU_CONTINUAR"), tr("MENU_NOVO"), tr("MENU_PAREDE"), tr("MENU_APAGAR_SIM"), tr("MENU_APAGAR_NAO")]:
+	for s: String in [tr("MENU_CONTINUAR"), tr("MENU_NOVO"), tr("MENU_PAREDE"), tr("BOTAO_ESCOLHER"), tr("MENU_APAGAR_SIM"), tr("MENU_APAGAR_NAO")]:
 		_cabe(s, 58, 760.0, "menu")
 	for s: String in [tr("MENU_COMO_JOGAR"), tr("MENU_TECLAS"), tr("MENU_CONTROLE"), tr("DICA_AJUSTE"), tr("DICA_SUAVE"), tr("DICA_CONTRASTE"), tr("DICA_SOLVENTE")]:
 		_cabe(s, 34, 1580.0, "linha de ajuda")
 	_cabe_em(tr("MENU_APAGAR_AVISO"), 42, 740.0, 3, "aviso de apagar")
 	_cabe(tr("BANCADA_LIMPO") % 100 + "  (+10)  " + tr("BANCADA_RUN") % [120, 99], 30, Atelie.LF, "quanto está limpo e a run")
+	_cabe(tr("BOTAO_ESCOLHER") + "  [E]", 32, Atelie.LF, "faixa do retrato")
+	_cabe(tr("ESCOLHA_PRONTO"), 34, 1340.0, "explicação da escolha")
+	_cabe(tr("ESCOLHA_ATUAL") % 100, 34, 1340.0, "explicação da escolha")
+	_cabe(tr("BANCADA_DE_NOVO"), 24, Atelie.LF, "aviso de quadro pronto")
 	_cabe(tr("BANCADA_NO"), 28, Atelie.LF, "aviso do nó")
 	_cabe(tr("RESUMO_RECORDE") % [24, 999, Idioma.inteiro(12345678)] + tr("RESUMO_ANIL") % 12, 22, Atelie.LF, "resumo da run")
 	_cabe(tr("PAREDE_PISTAS") % [3, 3], 34, 330.0, "pistas na parede")
