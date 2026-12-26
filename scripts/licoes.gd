@@ -10,6 +10,7 @@ enum { PARADA, AVANCA, LIVRE } ## a mancha que não se mexe, a que avança devag
 
 const DURA := 5.0
 const FOLGA := 3.0             ## segundos de jogo entre um cartão e outro
+const ENTRADA := 0.8           ## e antes do primeiro: congelar no quadro em que a run abre deixaria a tela anterior pintada
 const RESPIRO := 1.4           ## segundos entre o primeiro estouro e a segunda mancha: tempo de ver o azul
 
 var prog: Progresso
@@ -38,7 +39,7 @@ func _init() -> void:
 ## Chamado no começo de cada run, depois de manchas.comecar().
 func comecar() -> void:
 	_t = 0.0
-	_folga = 0.0
+	_folga = ENTRADA
 	_alvo = null
 	var ficha := prog.ficha()
 	_garante = prog.quadro == 0 and ficha.runs == 0 and prog.niveis.forca == 0

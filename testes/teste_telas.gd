@@ -297,6 +297,11 @@ func _cartao() -> void:
 	j.licoes.sem_cartoes = false
 	j._nova_run()
 	j.manchas.lista.clear()
+	j.manchas.criar("gota", Vector2(1500, 800)).nasce = 0.0
+	await _espere(0.3)
+	_confere("nenhum cartão antes de a run terminar de abrir", not paused)
+	j.licoes._folga = 0.0
+	j.manchas.lista.clear()
 	j.manchas._fila.clear()
 	j.manchas.criar("gota", Vector2(1500, 800)).nasce = 0.0
 	var farpa: Mancha = j.manchas.criar("farpa", Vector2(300, 300))

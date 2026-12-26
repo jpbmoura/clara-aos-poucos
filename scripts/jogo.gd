@@ -478,6 +478,9 @@ func _explicar(ficha: Array[String], m: Mancha, id: String) -> void:
 func _lugar_da_novidade(m: Mancha, id: String) -> Rect2:
 	match id:
 		"evapora": return Painel.FRASCO.grow(14.0)
+		"pano":
+			var canto := Moldura.para_tela(Vector2(pano.centro - pano.largura * 0.5, 0.0))
+			return Rect2(canto, Vector2(pano.largura, parede.size.y) * Moldura.ESCALA)
 		"mao": return Rect2(Moldura.para_tela(_pos), Vector2.ZERO).grow(pincel.meia_px + 14.0)
 	if m == null:
 		return Cartao.NADA
