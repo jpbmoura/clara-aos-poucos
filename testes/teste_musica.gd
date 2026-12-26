@@ -24,4 +24,13 @@ func _testar() -> void:
 		var ok: bool = iguais and soma > 0.9 and m._saindo.is_empty() and m._vol["melodia"] == 1.0 and m.tempo > antes + 1.0 and m._camadas.melodia.playing
 		print("%s  %s: relógio de %.2f a %.2f, soma no meio da troca %.2f" % ["OK" if ok else "FALHOU", nome, antes, m.tempo, soma])
 		ruim += 0 if ok else 1
+	# o menu, as cartas e a vitória tocam o tema principal; a run e a bancada, o do quadro
+	m.tema_do_quadro = "pulso"
+	for par: Array in [[Musica.RUN, "pulso", "batida"], [Musica.LOJA, "pulso", "abafada"], [Musica.COMPLETO, "choro", "melodia"], [Musica.MENU, "choro", "piano"], [Musica.LOJA, "pulso", "abafada"]]:
+		var antes := m.tempo
+		m.modo = par[0]
+		await create_timer(1.2).timeout
+		var ok: bool = m.tema == par[1] and m._vol[par[2]] > 0.9 and m.tempo > antes + 1.0 and m._saindo.is_empty()
+		print("%s  %s toca %s" % ["OK" if ok else "FALHOU", Musica.SITUACAO[par[0]], m.tema])
+		ruim += 0 if ok else 1
 	quit(ruim)

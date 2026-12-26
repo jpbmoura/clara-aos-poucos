@@ -13,7 +13,7 @@ Cada tela é uma entrada em `dados/quadros.json`; um quadro com três telas são
    | Campo | O que é |
    |---|---|
    | `id` | minúsculo, sem acento, único. O save usa o id: **nunca renomeie nem reaproveite um id publicado** |
-   | `tema` | tema da música, uma entrada de `dados/musica.json`; o previsto para cada quadro está no `LEIAME.md` |
+   | `tema` | tema da música, uma entrada de `dados/musica.json`; hoje `pulso` em todos os quadros |
    | `quadro`, `tela` | número do quadro e `[esta, total]` |
    | `carta`, `carta_metade`, `regra` | textos aprovados do GDD, sem reescrever |
    | `pistas` | três, com `nome` e `area` em blocos `[x, y, largura, altura]` numa parede de 96x54 |

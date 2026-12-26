@@ -184,7 +184,7 @@ func _ready() -> void:
 	musica = Musica.new()
 	musica.simula = simula
 	add_child(musica)
-	musica.abrir_tema("choro")
+	musica.abrir_tema(Musica.PRINCIPAL)
 	musica.ajuste = Opcoes.ajuste
 	Opcoes.aplicar()
 	Opcoes.mudar_tela(Opcoes.tela_cheia)
@@ -356,7 +356,7 @@ func _atalho(qual: Key) -> void:
 					var n := 10 if qual == KEY_0 else qual - KEY_0
 					prog.ir_para(n, prog.atalhos[str(n)])
 				_por_quadro()
-				musica.modo = Musica.LOJA
+				musica.modo = Musica.MENU
 				atelie.abrir(Atelie.CARTA)
 		KEY_C:                    # só no editor: o final, com a carta
 			if OS.is_debug_build() and atelie.tela == Atelie.INICIO:
@@ -542,7 +542,7 @@ func _seguir() -> void:
 				_passar_tela()
 				return
 			_por_quadro()
-			musica.modo = Musica.MENU if prog.acabou() else Musica.LOJA
+			musica.modo = Musica.MENU
 			fase = MENU
 			if prog.acabou():
 				atelie.abrir(Atelie.FIM)
@@ -553,7 +553,6 @@ func _seguir() -> void:
 
 ## A última bancada da demo: a tinta de A Praia acende o pote que só trabalha no quadro seguinte.
 func _fim_da_demo() -> void:
-	musica.modo = Musica.LOJA
 	_abrir_loja("")
 
 ## O jogo completo continua de onde a demo parou.
@@ -566,10 +565,11 @@ func _trazer_da_demo() -> void:
 	if prog.ficha().runs > 0:
 		_seguir()
 	else:
-		musica.modo = Musica.LOJA
+		musica.modo = Musica.MENU
 		atelie.abrir(Atelie.CARTA)     # quadro que a demo não tinha: a chegada dele vem antes da bancada
 
 func _abrir_loja(resumo: String, bilhete := "") -> void:
+	musica.modo = Musica.LOJA
 	atelie.resumo = resumo
 	atelie.fracao_antes = prog.ficha().limpo
 	atelie.pistas_novas = []
@@ -611,7 +611,7 @@ func _zerar() -> void:
 	_seguir()                      # quem apagou quer começar: vai direto para a abertura
 
 func _por_quadro() -> void:
-	musica.abrir_tema(prog.atual().tema)
+	musica.tema_do_quadro = prog.atual().tema
 	parede.abrir(prog.atual(), prog.ficha().camadas)
 	parede.retratar()
 	mare.preparar({})

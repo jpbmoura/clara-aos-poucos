@@ -14,6 +14,7 @@ const MISTURA := {
 	"silencio": {},                                       # só na revelação de O Ateliê
 }
 const SITUACAO := { MENU: "menu", RUN: "run", LOJA: "loja", SEGREDO: "segredo", COMPLETO: "completo", SILENCIO: "silencio" }
+const PRINCIPAL := "choro"      ## tema do menu, das cartas, da vitória e do final; os potes e a run usam o do quadro
 const T_TROCA := 0.9         ## segundos para uma camada entrar ou sair
 const T_BATIDA := 0.25       ## a batida entra mais rápido, para o primeiro golpe já ter chão
 const EFEITOS := -4.0        ## dB: os efeitos ficam abaixo do tema
@@ -30,7 +31,14 @@ var ajuste := 0.0            ## correção manual de atraso, em segundos
 var tocando := false
 var energia := 0.0
 enum { MENU, RUN, LOJA, SEGREDO, COMPLETO, SILENCIO }
-var modo := MENU
+var modo := MENU:
+	set(v):
+		modo = v
+		_escolher_tema()
+var tema_do_quadro := "":     ## toca na run e, abafado, na bancada
+	set(v):
+		tema_do_quadro = v
+		_escolher_tema()
 var lugar := Vector2.ZERO    ## fração azul e fração restaurada sob o quadrado
 var secando := 0.0           ## 0..1 nos últimos segundos de solvente
 var simula := false          ## testes sem som: o relógio só anda com os quadros
@@ -70,6 +78,10 @@ func _ready() -> void:
 	for nome in ["golpe", "estouro", "moeda"]:
 		_sons[nome] = _tocador(load("res://audio/%s.wav" % nome), -8.0)
 	_raspa = _tocador(_laco("raspa"), -60.0)
+
+func _escolher_tema() -> void:
+	if tema_do_quadro != "":
+		abrir_tema(tema_do_quadro if modo in [RUN, LOJA] else PRINCIPAL)
 
 ## Carrega um tema de dados/musica.json. Com a música tocando, um tema da mesma duração entra
 ## na mesma posição enquanto o outro some, e o relógio não muda. Os outros começam do início.

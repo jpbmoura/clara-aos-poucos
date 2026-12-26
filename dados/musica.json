@@ -1787,5 +1787,149 @@
     ]
    }
   ]
+ },
+ "pulso": {
+  "nome": "Pulso escuro",
+  "batida": 0.7531760204081632,
+  "batidas": 64,
+  "compasso": 4,
+  "golpes_por_batida": 1,
+  "camadas": {
+   "melodia": "res://audio/pulso-melodia.ogg",
+   "harmonia": "res://audio/pulso-harmonia.ogg",
+   "batida": "res://audio/pulso-batida.ogg",
+   "brilho": "res://audio/pulso-brilho.ogg",
+   "abafada": "res://audio/pulso-abafada.ogg"
+  },
+  "acordes": [
+   {
+    "em": 0.0,
+    "notas": [
+     0,
+     4,
+     9
+    ]
+   },
+   {
+    "em": 4.0,
+    "notas": [
+     0,
+     4,
+     9
+    ]
+   },
+   {
+    "em": 8.0,
+    "notas": [
+     0,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 12.0,
+    "notas": [
+     0,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 16.0,
+    "notas": [
+     0,
+     4,
+     9
+    ]
+   },
+   {
+    "em": 20.0,
+    "notas": [
+     0,
+     4,
+     9
+    ]
+   },
+   {
+    "em": 24.0,
+    "notas": [
+     2,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 28.0,
+    "notas": [
+     4,
+     8,
+     11
+    ]
+   },
+   {
+    "em": 32.0,
+    "notas": [
+     0,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 36.0,
+    "notas": [
+     0,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 40.0,
+    "notas": [
+     2,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 44.0,
+    "notas": [
+     2,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 48.0,
+    "notas": [
+     0,
+     4,
+     9
+    ]
+   },
+   {
+    "em": 52.0,
+    "notas": [
+     0,
+     4,
+     9
+    ]
+   },
+   {
+    "em": 56.0,
+    "notas": [
+     2,
+     5,
+     10
+    ]
+   },
+   {
+    "em": 60.0,
+    "notas": [
+     4,
+     8,
+     11
+    ]
+   }
+  ]
  }
 }

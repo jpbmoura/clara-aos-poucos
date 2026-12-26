@@ -7,7 +7,7 @@
 	"quadros": [
 		{
 			"id": "casamento",
-			"tema": "choro",
+			"tema": "pulso",
 			"nome": "O Casamento",
 			"ano": "1916",
 			"verdadeira": "res://arte/casamento_verdadeira.png",
@@ -68,7 +68,7 @@
 		},
 		{
 			"id": "berco",
-			"tema": "poeira-1",
+			"tema": "pulso",
 			"nome": "O Berço",
 			"ano": "1918",
 			"verdadeira": "res://arte/berco_verdadeira.png",
@@ -130,7 +130,7 @@
 		},
 		{
 			"id": "praia1",
-			"tema": "tarde-1",
+			"tema": "pulso",
 			"quadro": 3,
 			"nome": "A Praia",
 			"ano": "1921",
@@ -188,7 +188,7 @@
 		},
 		{
 			"id": "praia2",
-			"tema": "tarde-1",
+			"tema": "pulso",
 			"quadro": 3,
 			"nome": "A Praia",
 			"ano": "1921",
@@ -245,7 +245,7 @@
 		},
 		{
 			"id": "batizado1",
-			"tema": "batizado",
+			"tema": "pulso",
 			"quadro": 4,
 			"nome": "O Batizado",
 			"ano": "1922",
@@ -292,7 +292,7 @@
 		},
 		{
 			"id": "batizado2",
-			"tema": "batizado",
+			"tema": "pulso",
 			"quadro": 4,
 			"nome": "O Batizado",
 			"ano": "1922",
@@ -338,7 +338,7 @@
 		},
 		{
 			"id": "quintal1",
-			"tema": "recado-1",
+			"tema": "pulso",
 			"quadro": 5,
 			"nome": "O Quintal",
 			"ano": "1926",
@@ -384,7 +384,7 @@
 		},
 		{
 			"id": "quintal2",
-			"tema": "recado-1",
+			"tema": "pulso",
 			"quadro": 5,
 			"nome": "O Quintal",
 			"ano": "1926",
@@ -436,7 +436,7 @@
 		},
 		{
 			"id": "quintal3",
-			"tema": "recado-1",
+			"tema": "pulso",
 			"quadro": 5,
 			"nome": "O Quintal",
 			"ano": "1926",
@@ -495,7 +495,7 @@
 		},
 		{
 			"id": "escola1",
-			"tema": "poeira-2",
+			"tema": "pulso",
 			"quadro": 6,
 			"nome": "A Escola",
 			"ano": "1929",
@@ -541,7 +541,7 @@
 		},
 		{
 			"id": "escola2",
-			"tema": "poeira-2",
+			"tema": "pulso",
 			"quadro": 6,
 			"nome": "A Escola",
 			"ano": "1929",
@@ -593,7 +593,7 @@
 		},
 		{
 			"id": "escola3",
-			"tema": "poeira-2",
+			"tema": "pulso",
 			"quadro": 6,
 			"nome": "A Escola",
 			"ano": "1929",
@@ -652,7 +652,7 @@
 		},
 		{
 			"id": "baile1",
-			"tema": "tarde-2",
+			"tema": "pulso",
 			"quadro": 7,
 			"nome": "O Baile",
 			"ano": "1936",
@@ -698,7 +698,7 @@
 		},
 		{
 			"id": "baile2",
-			"tema": "tarde-2",
+			"tema": "pulso",
 			"quadro": 7,
 			"nome": "O Baile",
 			"ano": "1936",
@@ -750,7 +750,7 @@
 		},
 		{
 			"id": "baile3",
-			"tema": "tarde-2",
+			"tema": "pulso",
 			"quadro": 7,
 			"nome": "O Baile",
 			"ano": "1936",
@@ -809,7 +809,7 @@
 		},
 		{
 			"id": "estacao1",
-			"tema": "recado-2",
+			"tema": "pulso",
 			"quadro": 8,
 			"nome": "A Estação",
 			"ano": "1941",
@@ -856,7 +856,7 @@
 		},
 		{
 			"id": "estacao2",
-			"tema": "recado-2",
+			"tema": "pulso",
 			"quadro": 8,
 			"nome": "A Estação",
 			"ano": "1941",
@@ -909,7 +909,7 @@
 		},
 		{
 			"id": "estacao3",
-			"tema": "recado-2",
+			"tema": "pulso",
 			"quadro": 8,
 			"nome": "A Estação",
 			"ano": "1941",
@@ -962,7 +962,7 @@
 		},
 		{
 			"id": "estacao4",
-			"tema": "recado-2",
+			"tema": "pulso",
 			"quadro": 8,
 			"nome": "A Estação",
 			"ano": "1941",
@@ -1012,7 +1012,7 @@
 		},
 		{
 			"id": "colo1",
-			"tema": "poeira-3",
+			"tema": "pulso",
 			"quadro": 9,
 			"nome": "O Colo",
 			"ano": "1945",
@@ -1059,7 +1059,7 @@
 		},
 		{
 			"id": "colo2",
-			"tema": "poeira-3",
+			"tema": "pulso",
 			"quadro": 9,
 			"nome": "O Colo",
 			"ano": "1945",
@@ -1112,7 +1112,7 @@
 		},
 		{
 			"id": "colo3",
-			"tema": "poeira-3",
+			"tema": "pulso",
 			"quadro": 9,
 			"nome": "O Colo",
 			"ano": "1945",
@@ -1172,7 +1172,7 @@
 		},
 		{
 			"id": "atelie1",
-			"tema": "tarde-3",
+			"tema": "pulso",
 			"quadro": 10,
 			"nome": "O Ateliê",
 			"ano": "1945",
@@ -1259,7 +1259,7 @@
 		},
 		{
 			"id": "atelie2",
-			"tema": "tarde-3",
+			"tema": "pulso",
 			"quadro": 10,
 			"nome": "O Ateliê",
 			"ano": "1945",
@@ -1325,7 +1325,7 @@
 		},
 		{
 			"id": "atelie3",
-			"tema": "tarde-3",
+			"tema": "pulso",
 			"quadro": 10,
 			"nome": "O Ateliê",
 			"ano": "1945",
