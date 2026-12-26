@@ -296,7 +296,7 @@
   "refrao": {"nome": "Refrain", "texto": "Increases how many times each note hits.", "unidade": "{} hit per note|{} hits per note"},
   "manta": {"nome": "Blanket", "texto": "Increases pigment from stains burst over clean paint.", "unidade": "+{}% pigment"},
   "obra": {"nome": "The Whole Work", "texto": "Makes all your tools strike at the same time.", "unidade": "{} time every 4 bars"},
-  "poucos": {"nome": "Little by Little", "texto": "Increases stroke strength and the pigment you earn. Each level also makes the brush area 3% larger.", "unidade": "+{}% to both"}
+  "poucos": {"nome": "Little by Little", "texto": "Increases stroke strength and pigment earned. Each level also grows the brush area by 3%.", "unidade": "+{}% to both"}
  },
  "conquista_quadro": "Restore the painting “{}”.",
  "conquistas": {

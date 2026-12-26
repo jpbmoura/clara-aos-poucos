@@ -19,7 +19,9 @@ func _cabe(s: String, tam: int, larg: float, onde: String) -> void:
 ## Cabe em um bloco de n linhas.
 func _cabe_em(s: String, tam: int, larg: float, n: int, onde: String) -> void:
 	var alto := _fonte.get_multiline_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, larg, tam).y
-	if alto > _fonte.get_height(tam) * (n + 0.5):
+	# a altura vem da própria frase: a da fonte inclui o chinês, mais alto, e deixaria passar uma linha a mais
+	var linha := _fonte.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).y
+	if alto > linha * (n + 0.5):
 		_falha("%s passa de %d linhas: %s" % [onde, n, s])
 
 func _init() -> void:
@@ -30,6 +32,7 @@ func _init() -> void:
 		_fonte = load("res://fontes/Jersey15-Regular.ttf")
 		if id != "pt_BR":
 			_completo()
+		_numeros()
 		_letras()
 		_potes()
 		_quadros()
@@ -37,6 +40,16 @@ func _init() -> void:
 		_grande()
 		print("%s conferido" % id)
 	quit(1 if _falhas > 0 else 0)
+
+## Os números abreviados: K, M, B e T, menos em chinês, que conta de dez mil em dez mil.
+func _numeros() -> void:
+	var v := [9999.0, 10000.0, 12345.0, 370000.0, 99950000.0, 123456789.0, 1.2e9, 3.96e12]
+	var certo := ["10K", "12.3K", "370K", "99.9M", "123.4M", "1.2B", "3.9T"]
+	if Idioma.atual == "zh":
+		certo = ["1万", "1.23万", "37万", "9995万", "1.23亿", "12亿", "3.96万亿"]
+	var saiu := v.slice(1).map(Idioma.curto)
+	if saiu != certo or Idioma.curto(v[0]) != Idioma.inteiro(v[0]):
+		_falha("%s: números abreviados errados: %s" % [Idioma.atual, saiu])
 
 func _completo() -> void:
 	var t := Idioma.textos

@@ -19,6 +19,9 @@ O português é o original e só muda com Jota. As outras línguas contam a mesm
 - Espanhol: um só, neutro. Evitar palavra que muda de país para país.
 - Chinês: simplificado. O português não diz qual irmã é a mais velha; o chinês obriga, e Clara é 姐姐. Na carta do quadro 4 o nome sai como 克拉拉（Clara）, para a letra C do berço fazer sentido.
 
+## Números
+De 10 mil em diante, abreviados com ponto: 12.3K, 1.2B, 3.9T (formato pedido por Jota). Em chinês, 万, 亿 e 万亿, como se lê lá: 1.23万, 12亿. Quem faz é `Idioma.curto`.
+
 ## Glossário
 Nomes decididos por Jota em 23/12/2026. Entre parênteses, como o código e os dados chamam a mesma coisa: lá o nome antigo fica. Para quem joga, só o novo.
 

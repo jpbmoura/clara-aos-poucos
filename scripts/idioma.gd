@@ -6,6 +6,7 @@ extends RefCounted
 const TODOS: Array[String] = ["pt_BR", "en", "es", "zh"]
 const NOMES: Array[String] = ["Português", "English", "Español", "简体中文"]
 const LETRAS: Array[String] = ["K", "M", "B", "T", "Qa"]      ## mil, milhão, bilhão, trilhão, quatrilhão
+const LETRAS_ZH: Array[String] = ["万", "亿", "万亿"]      ## o chinês conta de dez mil em dez mil: 10^4, 10^8, 10^12
 const MILHAR := { "pt_BR": ".", "en": ",", "es": " ", "zh": "," }
 const DECIMAL := { "pt_BR": ",", "en": ".", "es": ",", "zh": "." }
 const NAO_COMECA := "，。！？、；：）》”’…—"      ## sinais que não podem abrir uma linha
@@ -53,16 +54,22 @@ static func inteiro(v: float) -> String:
 		s = s.left(-3)
 	return s + r
 
-## Números grandes, abreviados: 1.2K, 37M, 1.2B, 4T. Até 9.999 vai o número inteiro. O ponto é o mesmo em todas as línguas.
+## Números grandes, abreviados: 1.2K, 37M, 1.2B, 4T. Até 9.999 vai o número inteiro. O ponto é o mesmo em todas as línguas;
+## em chinês, as unidades são 万 e 亿: 1.23万, 3700万, 12亿.
 ## Arredonda para baixo, para o saldo nunca parecer maior que um preço que ele não paga.
 static func curto(v: float) -> String:
 	if v < 10000.0:
 		return inteiro(v)
+	var letras := LETRAS_ZH if atual == "zh" else LETRAS
+	var salto := 10000.0 if atual == "zh" else 1000.0
 	var i := 0
-	while v >= 1000.0 and i < LETRAS.size():
-		v /= 1000.0
+	while v >= salto and i < letras.size():
+		v /= salto
 		i += 1
-	return ("%.1f" % (floorf(v * 10.0 + 0.0001) / 10.0)).trim_suffix(".0") + LETRAS[i - 1]
+	# 1.23万: com saltos de dez mil, uma casa só esconderia diferenças de até mil
+	var casas := 2 if atual == "zh" and v < 10.0 else 1
+	var escala := pow(10.0, casas)
+	return String.num(floorf(v * escala + 0.0001) / escala, casas).trim_suffix(".0") + letras[i - 1]
 
 ## Uma casa depois da vírgula.
 static func decimal(v: float) -> String:
