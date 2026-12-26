@@ -983,7 +983,8 @@ func _estourou(m: Mancha) -> void:
 		"gota":
 			var s := minf(prog.efeito("gotas"), maxf(solvente_cheio - solvente, 0.0))      # o aviso diz o que coube no frasco
 			solvente += s
-			manchas.texto(m.p, tr("RUN_MAIS_SEGUNDOS") % _virgula(s), Manchas.AGUA)
+			if s >= 0.05:                      # com o frasco cheio não há o que dizer
+				manchas.texto(m.p, tr("RUN_MAIS_SEGUNDOS") % _virgula(s), Manchas.AGUA)
 			if prog.niveis.benta > 0:
 				var b := prog.efeito("benta") * _pago_medio()
 				ganho += b
