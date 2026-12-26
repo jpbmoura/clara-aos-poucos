@@ -46,10 +46,12 @@ func _init() -> void:
 	Opcoes.grava = false
 	Opcoes.apresentadas = false
 	j.musica.simula = true
+	j.licoes.sem_cartoes = true
 	j.prog.zerar()
 	j._por_quadro()
 	j._menu()
-	for parte: Array in [["menu", _menu], ["conforto", _conforto], ["abertura", _abertura], ["atalhos", _atalhos], ["pausa", _pausa], ["guardar", _guardar], ["mao", _mao], ["bilhete", _bilhete], ["carta", _carta], ["bancada", _bancada], ["parede", _parede], ["caderno", _caderno], ["escolha", _escolha], ["fim", _fim], ["final", _final]]:
+	for parte: Array in [["menu", _menu], ["conforto", _conforto], ["abertura", _abertura], ["atalhos", _atalhos], ["pausa", _pausa],
+			["cartao", _cartao], ["guardar", _guardar], ["mao", _mao], ["bilhete", _bilhete], ["carta", _carta], ["bancada", _bancada], ["parede", _parede], ["caderno", _caderno], ["escolha", _escolha], ["fim", _fim], ["final", _final]]:
 		if so == "" or so == parte[0]:
 			await parte[1].call()
 	quit(1 if _falhas > 0 else 0)
@@ -285,6 +287,55 @@ func _pausa() -> void:
 	await _espere(0.5)
 	j.pausa._escolheu("encerrar")
 	_confere("encerrar leva à bancada", await _ate(func() -> bool: return j.atelie.tela == Atelie.LOJA, 5.0))
+
+## A primeira gota congela a run e ganha um cartão; na segunda vez, nada para.
+func _cartao() -> void:
+	j.prog.zerar()
+	j.prog.frases = []
+	j.prog.quadro = 1
+	j._por_quadro()
+	j.licoes.sem_cartoes = false
+	j._nova_run()
+	j.manchas.lista.clear()
+	j.manchas._fila.clear()
+	j.manchas.criar("gota", Vector2(1500, 800)).nasce = 0.0
+	var farpa: Mancha = j.manchas.criar("farpa", Vector2(300, 300))
+	farpa.nasce = 0.5
+	await process_frame
+	await process_frame
+	var s: float = j.solvente
+	var c: Cartao = j.pausa.cartao
+	_confere("a gota nova congela a run e mostra o cartão", paused and c.visible and c._titulo == tr("NOVA_GOTA"))
+	_confere("o cartão não cobre a gota", not c.caixa().intersects(c._foco))
+	await _digitar_na_pausa()
+	_confere("um clique logo de cara não vale", c.visible and c._titulo == tr("NOVA_GOTA"))
+	await _espere(0.6)
+	await _digitar_na_pausa()
+	_confere("a farpa que brotava vem em seguida, sem soltar a run", paused and c.visible and c._titulo == tr("NOVA_FARPA"))
+	await _espere(0.6)
+	await _digitar_na_pausa()
+	_confere("depois do último cartão a run volta, na contagem", not c.visible and await _ate(func() -> bool: return not paused, 5.0))
+	_confere("ler não gasta solvente", s - j.solvente < 0.2)
+	j.manchas.criar("gota", Vector2(1500, 800)).nasce = 0.0
+	await _espere(0.5)
+	_confere("a segunda gota não para nada", not paused)
+	j.licoes.sem_cartoes = true
+	j._pausar()
+	OS.delay_msec(3200)                    # tempo de verdade: mais que o SONO
+	j.pausa._contar()
+	await _ate(func() -> bool: return not paused, 5.0)
+	await _espere(0.2)
+	_confere("uma pausa longa não faz a run voltar pausada", not paused)
+	j.licoes.soltar()
+	j._secou()
+	await _espere(3.0)
+
+func _digitar_na_pausa() -> void:
+	var ev := InputEventMouseButton.new()
+	ev.button_index = MOUSE_BUTTON_LEFT
+	ev.pressed = true
+	j.pausa._unhandled_input(ev)
+	await process_frame
 
 ## Fechar o jogo no meio da run: o arquivo fica como se ela tivesse acabado, e a run de verdade não muda.
 func _guardar() -> void:

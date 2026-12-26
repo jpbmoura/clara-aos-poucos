@@ -1,16 +1,23 @@
 class_name Licoes
 extends Label
 ## Os primeiros minutos (GDD, "Primeiros minutos"): a primeira run ensina por passos, e cada frase aparece uma vez só.
-## Quem recomeça do zero não vê as frases de novo: as já vistas ficam no save, fora do progresso.
+## Daí em diante, mancha, crosta ou regra que aparece pela primeira vez congela a rodada e ganha um cartão (novidades.gd).
+## Quem recomeça do zero não vê nada disso de novo: o que já foi visto fica no save, fora do progresso.
+
+signal novidade(ficha: Array[String], m: Mancha, id: String)
 
 enum { PARADA, AVANCA, LIVRE } ## a mancha que não se mexe, a que avança devagar e a run de verdade
 
 const DURA := 5.0
+const FOLGA := 3.0             ## segundos de jogo entre um cartão e outro
 const RESPIRO := 1.4           ## segundos entre o primeiro estouro e a segunda mancha: tempo de ver o azul
 
 var prog: Progresso
 var manchas: Manchas
+var sem_cartoes := false       ## o jogador automático não lê
 var etapa := LIVRE
+var _novidades := Novidades.new()
+var _folga := 0.0
 var _garante := false          ## a run só acaba com o dinheiro da primeira compra
 var _alvo: Mancha
 var _espera := 0.0
@@ -31,6 +38,7 @@ func _init() -> void:
 ## Chamado no começo de cada run, depois de manchas.comecar().
 func comecar() -> void:
 	_t = 0.0
+	_folga = 0.0
 	_alvo = null
 	var ficha := prog.ficha()
 	_garante = prog.quadro == 0 and ficha.runs == 0 and prog.niveis.forca == 0
@@ -63,14 +71,34 @@ func _frase(id: String) -> String:
 		"golpe": return tr("LICAO_GOLPE")
 		"centro": return tr("LICAO_CENTRO")
 		"solvente": return tr("LICAO_SOLVENTE")
-		"gota": return tr("LICAO_GOTA")
-		"anil": return tr("LICAO_ANIL")
-		"pista": return tr("LICAO_PISTA")
-		"no_colo": return tr("LICAO_NO_COLO")
-		"mao": return tr("LICAO_MAO")
-		"evapora": return tr("LICAO_EVAPORA")
-		"pano": return tr("LICAO_PANO")
-	return tr("LICAO_NO")
+	return tr("LICAO_PISTA")
+
+## Mostra o cartão, se ele ainda não foi visto. Devolve false quando não há o que mostrar.
+func explicar(id: String, m: Mancha = null) -> bool:
+	if sem_cartoes or etapa != LIVRE or _folga > 0.0 or Novidades.MARCA + id in prog.frases:
+		return false
+	var ficha := _novidades.ficha(id)
+	if ficha.is_empty():
+		return false
+	prog.frases.append(Novidades.MARCA + id)
+	_folga = FOLGA
+	novidade.emit(ficha, m, id)
+	return true
+
+## Procura na tela uma mancha que nunca foi explicada. `brotando` conta também as que ainda estão nascendo:
+## vale quando um cartão acabou de ser lido, para a seguinte não parar o jogo de novo logo depois.
+func procurar(brotando := false) -> bool:
+	if sem_cartoes or etapa != LIVRE:
+		return false
+	if brotando:
+		_folga = 0.0
+	for m in manchas.lista:
+		if m.morta or m.molhada or (m.nasce > 0.0 and not brotando) or manchas.pano.esconde(m.p) and not m.firme:
+			continue
+		if explicar(Novidades.de(m), m):
+			return true
+	_folga = FOLGA if brotando else _folga
+	return false
 
 ## O solvente só corre, e o toque só custa, depois da segunda mancha.
 func castiga() -> bool:
@@ -89,8 +117,9 @@ func passo(dt: float) -> void:
 	_t = maxf(_t - dt, 0.6 if _t > 0.0 and etapa != LIVRE and _alvo else 0.0)      # a frase espera a pessoa agir
 	modulate.a = clampf(_t * 3.0, 0.0, 1.0)
 	if etapa == LIVRE:
-		if "gota" not in prog.frases and manchas.lista.any(func(m: Mancha) -> bool: return m.tipo == "gota" and m.nasce <= 0.0):
-			dizer("gota")
+		_folga -= dt
+		if manchas.ativa and not procurar() and manchas.pano.ativo:
+			explicar("pano")
 		return
 	if _alvo == null:
 		_espera -= dt

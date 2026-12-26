@@ -19,3 +19,6 @@ func _init() -> void:
 ## Da tela para as medidas do mundo, onde a parede vai de (0, 0) a (1920, 1080).
 static func para_mundo(p: Vector2) -> Vector2:
 	return (p - ESPESSURA) / ESCALA
+
+static func para_tela(p: Vector2) -> Vector2:
+	return p * ESCALA + ESPESSURA

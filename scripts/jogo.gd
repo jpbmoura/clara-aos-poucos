@@ -203,6 +203,8 @@ func _ready() -> void:
 	_montar_interface()
 	licoes.prog = prog
 	licoes.manchas = manchas
+	licoes.sem_cartoes = _demo
+	licoes.novidade.connect(_explicar)
 	add_child(licoes)
 	atelie = Atelie.new()
 	atelie.prog = prog
@@ -213,7 +215,11 @@ func _ready() -> void:
 	pausa.prog = prog
 	pausa.musica = musica
 	add_child(pausa)
+	pausa.cartao.desenho = manchas.desenho
 	pausa.voltou.connect(_voltar_da_pausa)
+	pausa.leu.connect(func() -> void:
+		if not licoes.procurar(true):
+			pausa._contar())
 	pausa.encerrar.connect(func() -> void:
 		get_tree().paused = false
 		licoes.soltar()
@@ -415,8 +421,8 @@ func _aquecer(dt: float) -> void:
 	_onde_estava = _onde_estava.lerp(_pos, 1.0 - exp(-dt / float(m.atraso)))
 	var anda := 1.0 if manchas.chefe else clampf(_pos.distance_to(_onde_estava) / float(m.longe), 0.0, 1.0)
 	_calor = move_toward(_calor, anda, dt / float(m.esquenta if anda > _calor else m.esfria))
-	if _calor < 0.3 and licoes.modulate.a <= 0.0:
-		licoes.dizer("mao")
+	if _calor < 0.3:
+		licoes.explicar("mao")
 
 ## Depois de um tempo de rodada, o solvente some cada vez mais depressa. Nos quadros altos, gotas e manchas escuras
 ## devolvem quase tudo o que se gasta: sem isto a rodada não acabava, e o jogador quase não voltava à bancada.
@@ -451,18 +457,44 @@ func _pausar() -> void:
 	if pausa.visible:
 		pausa.parar_contagem()
 		return
+	_congelar()
+	pausa.abrir()
+
+func _congelar() -> void:
 	pausa.parou_em = musica.tempo / musica.batida
 	musica.modo = Musica.LOJA
-	pausa.abrir()
 	_guardar_run()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_tree().paused = true
+
+## Uma novidade na rodada: tudo para, e o cartão deixa aceso o lugar de que ele fala.
+func _explicar(ficha: Array[String], m: Mancha, id: String) -> void:
+	if not pausa.visible:                  # um cartão atrás do outro: a parada é a mesma
+		_congelar()
+	pausa.explicar(ficha, m, _lugar_da_novidade(m, id))
+
+## O retângulo aceso atrás do cartão, em pixels da tela. As que andam juntas aparecem todas; do trem, os trilhos.
+func _lugar_da_novidade(m: Mancha, id: String) -> Rect2:
+	match id:
+		"evapora": return Painel.FRASCO.grow(14.0)
+		"mao": return Rect2(Moldura.para_tela(_pos), Vector2.ZERO).grow(pincel.meia_px + 14.0)
+	if m == null:
+		return Cartao.NADA
+	var folga := m.meia * m.escala * 1.5 + 14.0
+	var lugar := Rect2(Moldura.para_tela(m.p), Vector2.ZERO).grow(folga)
+	if m.livre:
+		return Rect2(Moldura.ESPESSURA.x, lugar.position.y, 1920.0 - Moldura.ESPESSURA.x * 2.0, lugar.size.y)
+	for o in manchas.lista:
+		if o == m.par or (m.tipo == "fila" and o.tipo == "fila"):
+			lugar = lugar.merge(Rect2(Moldura.para_tela(o.p), Vector2.ZERO).grow(folga))
+	return lugar
 
 ## Na tela cheia, o mouse não escapa para outro monitor no meio da run.
 func _esconder_mouse() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CONFINED_HIDDEN if Opcoes.em_tela_cheia() else Input.MOUSE_MODE_HIDDEN
 
 func _voltar_da_pausa() -> void:
+	_relogio = Time.get_unix_time_from_system()      # a pausa não é sono: sem isto, a run voltaria pausada
 	get_tree().paused = false
 	_esconder_mouse()
 	_batida0 += pausa.batidas_paradas()
@@ -716,8 +748,6 @@ func _nova_run() -> void:
 	manchas.comecar()
 	pano.preparar(prog.atual().get("pano", false))
 	licoes.comecar()
-	if pano.ativo:
-		licoes.dizer("pano")
 	ferramentas.meia = _meia * LADO
 	ferramentas.comecar(_pos)
 	manchas.visible = true
@@ -953,7 +983,6 @@ func _estourou(m: Mancha) -> void:
 		"mestre":
 			var a := roundi(prog.efeito("veio"))
 			ganho_anil += a
-			licoes.dizer("anil")
 			manchas.texto(m.p, tr("RUN_ANIL") % a, Manchas.ANIL)
 			_faiscas(m.p, Manchas.ANIL, 40, 0)
 			if prog.niveis.reaproveitar > 0:
@@ -1002,7 +1031,6 @@ func _acordar_no() -> void:
 	var a: Array = prog.atual().no
 	manchas.soltar_no(Vector2(a[0] + a[2] * 0.5, a[1] + a[3] * 0.5) * LADO, prog.atual().vida_no, prog.atual().get("chefe", "no"), prog.ficha().no_vida)
 	_avisar(tr("RUN_NO_ACORDOU"), Manchas.ANIL)
-	licoes.dizer("no_colo" if prog.atual().get("chefe") == "no_colo" else "no")
 	musica._som("estouro", -5.0, 0.4)
 
 func _virgula(v: float) -> String:
@@ -1043,8 +1071,8 @@ func _farejar() -> void:
 ## Últimos segundos: a borda escurece, o baixo recua e um toque seco marca cada segundo.
 func _apertar() -> void:
 	var resta := solvente / _evapora()
-	if _evapora() > 1.0 and licoes.modulate.a <= 0.0:
-		licoes.dizer("evapora")
+	if _evapora() > 1.0:
+		licoes.explicar("evapora")
 	var s := clampf(1.0 - resta / 6.0, 0.0, 1.0)
 	parede.param("seco", s)
 	musica.secando = s
