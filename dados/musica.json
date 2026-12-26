@@ -1931,5 +1931,293 @@
     ]
    }
   ]
+ },
+ "passos": {
+  "nome": "Passos no corredor",
+  "batida": 0.7531760204081632,
+  "batidas": 64,
+  "compasso": 4,
+  "golpes_por_batida": 1,
+  "camadas": {
+   "melodia": "res://audio/passos-melodia.ogg",
+   "harmonia": "res://audio/passos-harmonia.ogg",
+   "batida": "res://audio/passos-batida.ogg",
+   "brilho": "res://audio/passos-brilho.ogg",
+   "abafada": "res://audio/passos-abafada.ogg"
+  },
+  "acordes": [
+   {
+    "em": 0.0,
+    "notas": [
+     0,
+     4,
+     9
+    ]
+   },
+   {
+    "em": 4.0,
+    "notas": [
+     2,
+     7,
+     11
+    ]
+   },
+   {
+    "em": 8.0,
+    "notas": [
+     0,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 12.0,
+    "notas": [
+     4,
+     8,
+     11
+    ]
+   },
+   {
+    "em": 16.0,
+    "notas": [
+     0,
+     4,
+     9
+    ]
+   },
+   {
+    "em": 20.0,
+    "notas": [
+     2,
+     7,
+     11
+    ]
+   },
+   {
+    "em": 24.0,
+    "notas": [
+     0,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 28.0,
+    "notas": [
+     4,
+     8,
+     11
+    ]
+   },
+   {
+    "em": 32.0,
+    "notas": [
+     2,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 36.0,
+    "notas": [
+     0,
+     4,
+     7
+    ]
+   },
+   {
+    "em": 40.0,
+    "notas": [
+     2,
+     5,
+     10
+    ]
+   },
+   {
+    "em": 44.0,
+    "notas": [
+     0,
+     4,
+     9
+    ]
+   },
+   {
+    "em": 48.0,
+    "notas": [
+     2,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 52.0,
+    "notas": [
+     0,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 56.0,
+    "notas": [
+     4,
+     8,
+     11
+    ]
+   },
+   {
+    "em": 60.0,
+    "notas": [
+     4,
+     8,
+     11
+    ]
+   }
+  ]
+ },
+ "fundo": {
+  "nome": "Fundo do rio",
+  "batida": 0.7531760204081632,
+  "batidas": 64,
+  "compasso": 4,
+  "golpes_por_batida": 1,
+  "camadas": {
+   "melodia": "res://audio/fundo-melodia.ogg",
+   "harmonia": "res://audio/fundo-harmonia.ogg",
+   "batida": "res://audio/fundo-batida.ogg",
+   "brilho": "res://audio/fundo-brilho.ogg",
+   "abafada": "res://audio/fundo-abafada.ogg"
+  },
+  "acordes": [
+   {
+    "em": 0.0,
+    "notas": [
+     0,
+     4,
+     9
+    ]
+   },
+   {
+    "em": 4.0,
+    "notas": [
+     0,
+     4,
+     9
+    ]
+   },
+   {
+    "em": 8.0,
+    "notas": [
+     4,
+     7,
+     11
+    ]
+   },
+   {
+    "em": 12.0,
+    "notas": [
+     4,
+     7,
+     11
+    ]
+   },
+   {
+    "em": 16.0,
+    "notas": [
+     0,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 20.0,
+    "notas": [
+     0,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 24.0,
+    "notas": [
+     2,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 28.0,
+    "notas": [
+     4,
+     8,
+     11
+    ]
+   },
+   {
+    "em": 32.0,
+    "notas": [
+     0,
+     4,
+     9
+    ]
+   },
+   {
+    "em": 36.0,
+    "notas": [
+     0,
+     4,
+     9
+    ]
+   },
+   {
+    "em": 40.0,
+    "notas": [
+     0,
+     4,
+     7
+    ]
+   },
+   {
+    "em": 44.0,
+    "notas": [
+     2,
+     7,
+     11
+    ]
+   },
+   {
+    "em": 48.0,
+    "notas": [
+     0,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 52.0,
+    "notas": [
+     2,
+     5,
+     9
+    ]
+   },
+   {
+    "em": 56.0,
+    "notas": [
+     4,
+     8,
+     11
+    ]
+   },
+   {
+    "em": 60.0,
+    "notas": [
+     4,
+     8,
+     11
+    ]
+   }
+  ]
  }
 }

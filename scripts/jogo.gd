@@ -613,7 +613,7 @@ func _zerar() -> void:
 	_seguir()                      # quem apagou quer começar: vai direto para a abertura
 
 func _por_quadro() -> void:
-	musica.tema_do_quadro = prog.atual().tema
+	_escolher_musica()
 	parede.abrir(prog.atual(), prog.ficha().camadas)
 	parede.retratar()
 	mare.preparar({})
@@ -623,6 +623,14 @@ func _por_quadro() -> void:
 	manchas.visible = false
 	ferramentas.parar()
 	_painel.visible = false
+
+## Cada rodada toca a música seguinte da lista do quadro; a conta vem do save, para não voltar sempre à primeira.
+func _escolher_musica() -> void:
+	var rodadas := 0
+	for f: Dictionary in prog.fichas:
+		rodadas += int(f.runs)
+	var temas: Array = prog.atual().temas
+	musica.tema_do_quadro = temas[rodadas % temas.size()]
 
 # ---------- a run ----------
 
@@ -666,6 +674,7 @@ func _nova_run() -> void:
 	_painel.limpo_antes = _limpo_antes
 	mare.preparar(prog.atual().get("mare", {}), Mare.BAIXO if posmod(int(prog.ficha().runs), 2) == 0 else Mare.CIMA)
 	_batida0 = floorf(musica.tempo / musica.batida / 4.0) * 4.0
+	_escolher_musica()
 	musica.modo = Musica.RUN
 	musica.energia = 0.0
 	musica.secando = 0.0

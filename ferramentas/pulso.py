@@ -22,6 +22,22 @@ dict(id='circuito', nome='Circuito', pulso="x...x...x...x...", corte=(200, 700),
      mel="A4:3 C5:1 | E5:4 | D5:3 C5:1 | B4:4 | A4:3 C5:1 | F5:4 | E5:2 D5:2 | E5:4 | C5:3 D5:1 | E5:4 | F5:3 E5:1 | D5:4 | C5:2 B4:2 | A4:4 | Bb4:2 A4:2 | G#4:4"),
 dict(id='choro-escuro', nome='Choro no escuro', pulso="xooxooxoxooxoox8", corte=(240, 1100), bumbo=(0, 1, 2, 3), caixa=(1, 3), lead='voz', tique=.5, oitava=-12,
      ac="Am Am F E Dm G C E Dm C Bm7b5 E Am Dm Am,E Am", mel=A.CHORO),
+# Fundo do rio e Passos no corredor alternam com a Pulso escuro nas rodadas: a mesma batida e o mesmo sino, só mudam a melodia e os acordes
+dict(id='vigilia', nome='Vigília', pulso="x.oox.oox.oox.oo", corte=(280, 1100), onda='quadrada', bumbo=(0, 1, 2, 3), caixa=(1, 3), lead='corda', tique=.5,
+     ac="Am Am F F Dm Dm E E Am Am F C Dm Bb E E",
+     mel="A4:.5 C5:.5 E5:1 D5:.5 C5:.5 B4:1 | A4:3 r:1 | A4:.5 C5:.5 F5:1 E5:.5 D5:.5 C5:1 | A4:3 r:1 | F4:.5 A4:.5 D5:1 C5:.5 A4:.5 F4:1 | D5:3 r:1 | E4:.5 G#4:.5 B4:1 D5:.5 C5:.5 B4:1 | G#4:3 r:1 | "
+         "A4:.5 C5:.5 E5:1 G5:.5 E5:.5 D5:1 | E5:3 r:1 | F5:1.5 E5:.5 C5:1 A4:1 | G4:1 C5:1 E5:2 | F5:1 E5:.5 D5:.5 A4:2 | Bb4:1 D5:1 F5:2 | E5:1.5 D5:.5 B4:2 | G#4:3 r:1"),
+dict(id='fundo', nome='Fundo do rio', pulso="xoooxoooxoooxoo8", corte=(260, 1300), bumbo=(0, 1, 2, 3), caixa=(1, 3), lead='sino', tique=.5,
+     ac="Am Am Em Em F F Dm E Am Am C G F Dm E E",
+     mel="E5:1.5 A4:1.5 C5:1 | B4:1 A4:2 r:1 | E5:1.5 G4:1.5 B4:1 | A4:1 G4:2 r:1 | C5:1.5 F4:1.5 A4:1 | G4:1 F4:2 r:1 | D5:1.5 A4:1.5 F4:1 | E4:2 G#4:2 | "
+         "E5:1.5 A4:1.5 C5:1 | C5:1 D5:1 E5:2 | G5:1.5 E5:1.5 C5:1 | D5:1 B4:3 | C5:1.5 A4:1.5 F4:1 | A4:1 D5:3 | B4:1.5 G#4:1.5 E4:1 | r:4"),
+dict(id='fio', nome='Fio de cobre', pulso="xoxoxoxoxoxoxoxo", corte=(300, 1800), bumbo=(0, 1, 2, 3), caixa=(3,), lead='voz', tique=.25, sequencia=True, oitava=-12,
+     ac="Am Bb Am Bb Am Bb C E Dm Dm Am Am Bb Bb E E",
+     mel="E5:4 | F5:2 D5:2 | E5:4 | D5:2 Bb4:2 | C5:2 A4:2 | D5:2 F5:2 | E5:2 G5:2 | G#4:4 | A4:2 D5:2 | F5:4 | E5:2 C5:2 | A4:4 | Bb4:2 D5:2 | F5:4 | E5:2 B4:2 | G#4:4"),
+dict(id='passos', nome='Passos no corredor', pulso="xoooxoooxoooxoo8", corte=(260, 1300), bumbo=(0, 1, 2, 3), caixa=(1, 3), lead='sino', tique=.5,
+     ac="Am G F E Am G F E Dm C Bb Am Dm F E E",
+     mel="A4:.75 A4:.75 C5:.5 B4:1 A4:1 | G4:.75 G4:.75 B4:.5 A4:1 G4:1 | F4:.75 F4:.75 A4:.5 G4:1 F4:1 | E4:2 G#4:1 B4:1 | C5:.75 C5:.75 E5:.5 D5:1 C5:1 | B4:.75 B4:.75 D5:.5 C5:1 B4:1 | A4:.75 A4:.75 C5:.5 B4:1 A4:1 | G#4:3 r:1 | "
+         "D5:.75 D5:.75 F5:.5 E5:1 D5:1 | C5:.75 C5:.75 E5:.5 D5:1 C5:1 | Bb4:.75 Bb4:.75 D5:.5 C5:1 Bb4:1 | A4:3 r:1 | D5:2 F5:2 | A5:2 F5:2 | E5:2 D5:2 | B4:2 G#4:2"),
 ]
 def poe(P, x, t, g=1., pan=0.):
     i = int(round(t*B*SR)); np.add.at(P, (np.arange(len(x))+i) % L, x[:,None]*g*np.array([1-max(0, pan), 1+min(0, pan)]))
@@ -39,6 +55,9 @@ def nota(P, lead, m, t, d):
     s = d*B
     if lead == 'sino': poe(P, metal(m, s+.5, 1.6, 2, .5)+.4*metal(m-12, s+.5, .8, 1, .7), t, 1, .15)
     elif lead == 'metal': poe(P, metal(m, s+.2, 2.6, 1.41, .22)+.5*metal(m-12, s+.2, 1.5, 1, .3), t, 1, -.2)
+    elif lead == 'corda':
+        for c, pan in ((-6, -.3), (6, .3)): poe(P, A.tom('pulso', m-12, s+.3, 1500, .004, .35, .25, .3, 0, c), t, .7, pan)
+        poe(P, metal(m, s+.3, 1, 1, .35), t, .35)
     else:
         for c, pan in ((-8, -.35), (8, .35)): poe(P, A.tom('serra', m, s, 1500, .06, .8, .8, .25, .005, c), t, .5, pan)
         poe(P, A.tom('triangulo', m-12, s, 900, .04, .8, .8, .2), t, .4)
@@ -54,7 +73,7 @@ def camadas(q):
             for i, m in enumerate(ns): poe(P['harmonia'], A.tom('quadrada', m, .12*B, 1300, .003, .06, .15, .08), t+s, .7, (-1)**i*.3)
         for i in range(int(d*4)):
             c = q['pulso'][int(t*4+i) % 16]
-            if c != '.': poe(P['baixo'], A.tom('serra', bx+(12 if c == '8' else 0), .2*B, 4000, .004, .09, .45, .03)+.8*A.tom('triangulo', bx, .2*B, 400, .004, .12, .6, .03), t+i*.25, 1 if c == 'x' else .62)
+            if c != '.': poe(P['baixo'], A.tom(q.get('onda', 'serra'), bx+(12 if c == '8' else 0), .2*B, 4000, .004, .09, .45, .03)+.8*A.tom('triangulo', bx, .2*B, 400, .004, .12, .6, .03), t+i*.25, 1 if c == 'x' else .62)
         seq = [bx+24, ns[0], ns[1], ns[-1], ns[1], ns[0]+12, ns[1], ns[-1]]
         for i in range(int(d*4)):
             if q.get('sequencia'): poe(P['harmonia'], A.tom('pulso', seq[i % 8], .16*B, 1700, .003, .07, .2, .04), t+i*.25, .8 if i % 4 == 0 else .5, .3*(-1)**i)
