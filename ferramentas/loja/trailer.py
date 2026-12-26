@@ -37,8 +37,8 @@ ROTEIRO = [
     ('casamento', 1, 2),
     ('berco', 2, 2),
     ('bancada', .25, 1),
-    ('praia1', 2, 4),
-    ('casamento', 'q718', 1),
+    ('praia1', 'q226', 4),
+    ('berco', 'q718', 1),
     ('fecho_praia', 'q60', 1),                      # daqui só o som; a imagem é cena_final
 ]
 LIMPO = 508                                         # quadro de fecho_praia com a pintura pronta e nada por cima
