@@ -119,13 +119,13 @@ var ARVORE = [];
   no('ferramentas', 'locomotiva', 'Locomotiva', 4.5, 4.25, 'trilho', P, 0.8, 1.99, 10, 8, ['d', 1.1], ['+', 80, 20, '% da força'], '07E547FFFFFF6666', 'O trem bate mais.');
   no('ferramentas', 'dupla', 'Via dupla', 4.5, 6.25, 'apito', A, 323, 1, 1, 8, ['d', 1.25], ['+', 1, 1, ' trilhos'], 'E7A5E7A5E7A5E7A5', 'Outro trem cruza o quadro de cima a baixo.');
   no('ferramentas', 'apito', 'Apito', 4.5, 5.25, 'locomotiva', A, 114, 1.5, 3, 8, ['d', 1.08], ['+', 0, 1, ' s a cada 16 batidas'], '003FFFDCDC780000', 'O trem apita e todas as manchas param para ouvir.');
-  no('pigmento', 'bagagem', 'Bagagem', 6, 0, 'recreio', P, 1, 1.77, 8, 8, ['g', 1.09], ['+', 0, 2, '% por onda'], '3C24FFDBDBDBFF00', 'Quanto mais ondas você aguenta, mais a rodada rende no fim.');
+  no('ferramentas', 'bagagem', 'Bagagem', 6, 6.25, 'dupla', P, 1, 1.77, 8, 8, ['g', 1.09], ['+', 0, 2, '% por onda'], '3C24FFDBDBDBFF00', 'Quanto mais ondas você aguenta, mais a rodada rende no fim.');
 
   no('ferramentas', 'cantiga', 'Cantiga', -6, 3.25, 'par', T, 1, 1, 1, 9, ['d', 1.5], ['+', 0, 1, ' nota por batida'], '0F0909093B7B3200', 'Sobre a pintura limpa, cada batida solta uma nota que procura uma mancha.');
   no('ferramentas', 'voz', 'Voz', -6, 4.25, 'cantiga', P, 0.5, 1.67, 10, 9, ['d', 1.1], ['+', 60, 15, '% da força'], '1132F4F4F4F43211', 'As notas batem mais.');
   no('ferramentas', 'colo', 'Colo', -6, 5.25, 'voz', P, 0.5, 1.67, 6, 9, ['t', 1], ['+', 0, 10, '% mais lentas'], '00181881C37E3C00', 'As manchas ficam mansas perto do pincel.');
   no('ferramentas', 'refrao', 'Refrão', -6, 6.25, 'colo', A, 418, 1, 1, 9, ['d', 1.25], ['+', 1, 1, ' notas'], '0B0B2B0B2B0B0B0B', 'Cada nota volta e bate outra vez.');
-  no('pigmento', 'manta', 'Manta', 6, 1, 'bagagem', P, 0.6, 1.67, 8, 9, ['g', 1.09], ['+', 0, 20, '% no limpo'], 'FFAAD5AAD5AAFFAA', 'Estourar sobre a pintura limpa rende mais.');
+  no('pigmento', 'manta', 'Manta', 6, 0, 'recreio', P, 0.6, 1.67, 8, 9, ['g', 1.09], ['+', 0, 20, '% no limpo'], 'FFAAD5AAD5AAFFAA', 'Estourar sobre a pintura limpa rende mais.');
 
   no('ferramentas', 'obra', 'Obra inteira', 6, 3.25, 'trilho', T, 1, 1, 1, 10, ['d', 1.6], ['+', 0, 1, ' vez a cada 4 compassos'], 'FF81BDA5A5BD81FF', 'Luz, onda, vela, pêndulo, giz, par, trem e canto batem todos juntos.');
   no('ferramentas', 'poucos', 'Aos poucos', 6, 4.25, 'obra', P, 0.35, 1.21, 20, 10, ['d', 1.1], ['x', 100, 1.1, '% em tudo'], '03030F0F3F3FFFFF', 'Tudo melhora mais um pouco, até o último quadro.');
