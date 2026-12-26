@@ -97,7 +97,7 @@ func tecla(ev: InputEvent) -> bool:
 	elif itens[foco].tipo in ["barra", "passo"] and (ev.is_action_pressed("ui_left", true) or ev.is_action_pressed("ui_right", true)):
 		_valer(foco, itens[foco].valor + (1 if ev.is_action_pressed("ui_right", true) else -1))
 	elif itens[foco].tipo == "chave" and (ev.is_action_pressed("ui_left") or ev.is_action_pressed("ui_right")):
-		_ativar(foco)
+		_girar(foco, 1 if ev.is_action_pressed("ui_right") else -1)
 	else:
 		return false
 	return true
@@ -109,9 +109,13 @@ func _focar(i: int) -> void:
 
 func _ativar(i: int) -> void:
 	if itens[i].tipo == "chave":
-		_valer(i, posmod(itens[i].valor + 1, itens[i].nomes.size()))
+		_girar(i, 1)
 	else:
 		escolheu.emit(itens[i].id)
+
+## Vai para o valor seguinte (1) ou o anterior (-1), dando a volta nas pontas.
+func _girar(i: int, lado: int) -> void:
+	_valer(i, posmod(itens[i].valor + lado, itens[i].nomes.size()))
 
 func _por_barra(i: int, p: Vector2) -> void:
 	var b := _barra(i)

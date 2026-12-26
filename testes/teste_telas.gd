@@ -49,7 +49,7 @@ func _init() -> void:
 	j.prog.zerar()
 	j._por_quadro()
 	j._menu()
-	for parte: Array in [["menu", _menu], ["conforto", _conforto], ["abertura", _abertura], ["atalhos", _atalhos], ["pausa", _pausa], ["guardar", _guardar], ["carta", _carta], ["bancada", _bancada], ["parede", _parede], ["caderno", _caderno], ["fim", _fim], ["final", _final]]:
+	for parte: Array in [["menu", _menu], ["conforto", _conforto], ["abertura", _abertura], ["atalhos", _atalhos], ["pausa", _pausa], ["guardar", _guardar], ["mao", _mao], ["bilhete", _bilhete], ["carta", _carta], ["bancada", _bancada], ["parede", _parede], ["caderno", _caderno], ["fim", _fim], ["final", _final]]:
 		if so == "" or so == parte[0]:
 			await parte[1].call()
 	quit(1 if _falhas > 0 else 0)
@@ -64,6 +64,10 @@ func _menu() -> void:
 	await _tecla("ui_accept")
 	await _ate(m.lista.pronta)
 	_trocar_idioma(m)
+	await _setas(m, "opcoes")
+	await _setas(m, "conforto")
+	m.abrir_opcoes()
+	await _ate(m.lista.pronta)
 	await _tecla("ui_down")
 	var antes := Opcoes.musica
 	await _tecla("ui_left")
@@ -140,6 +144,23 @@ func _trocar_idioma(m: Menu) -> void:
 		vistos[m._titulo.texto + m._resto.texto + m.lista.itens[1].texto] = true
 		quadro_ok = quadro_ok and j.prog.quadros[0].nome == Idioma.parte("nomes", ["O Casamento"])[0]
 	_confere("trocar a língua muda o título, as opções e os quadros na hora", vistos.size() == Idioma.TODOS.size() and quadro_ok)
+
+## Em cada opção de escolha, a direita segue a ordem inteira e a esquerda a refaz de trás para a frente.
+func _setas(m: Menu, pagina: String) -> void:
+	m._escolheu(pagina)
+	await _ate(m.lista.pronta)
+	for i in m.lista.itens.size():
+		if m.lista.itens[i].tipo != "chave":
+			continue
+		m.lista.foco = i
+		var n: int = m.lista.itens[i].nomes.size()
+		var ini: int = m.lista.itens[i].valor
+		var ok := true
+		for lado: int in [1, -1]:
+			for k in n:
+				await _tecla("ui_right" if lado == 1 else "ui_left")
+				ok = ok and m.lista.itens[i].valor == posmod(ini + lado * (k + 1), n)
+		_confere("as setas vão e voltam em " + m.lista.itens[i].id, ok)
 
 func _abertura() -> void:
 	j._menu()
@@ -296,6 +317,43 @@ func _guardar() -> void:
 			DirAccess.remove_absolute(c)
 	j.pausa._escolheu("encerrar")
 	await _ate(func() -> bool: return j.atelie.tela == Atelie.LOJA, 5.0)
+
+## Do Baile em diante, o pincel parado limpa e rende menos; antes dele, e com a crosta acordada, tanto faz.
+func _mao() -> void:
+	j.prog.zerar()
+	j.prog.quadro = 5
+	j._por_quadro()
+	j._nova_run()
+	for k in 600:
+		j._aquecer(1.0 / 60.0)
+	_confere("antes do Baile, parar não custa nada", j._vale_a_mao() == 1.0)
+	j.prog.quadro = 12
+	j._por_quadro()
+	j._nova_run()
+	_confere("a run começa com a mão quente", j._vale_a_mao() > 1.0)
+	for k in 600:
+		j._aquecer(1.0 / 60.0)
+	var parado: float = j._vale_a_mao()
+	_confere("do Baile em diante, parado rende menos da metade", parado < 0.5)
+	for k in 180:
+		j._pos.x = 400.0 + k * 5.0
+		j._aquecer(1.0 / 60.0)
+	_confere("mexer traz tudo de volta", j._vale_a_mao() > 1.0)
+	j.manchas.soltar_no(Vector2(960, 540), 100.0, "no", 1.0)
+	for k in 600:
+		j._aquecer(1.0 / 60.0)
+	_confere("com a crosta acordada, parar não custa", j._vale_a_mao() > 1.0)
+	j.pausa._escolheu("encerrar")
+	await _ate(func() -> bool: return j.atelie.tela == Atelie.LOJA, 5.0)
+
+## O último bilhete chega com a parte, e não no meio dela: uma parte vencida em uma run só o perderia.
+func _bilhete() -> void:
+	j.prog.quadro = j.prog.quadros.size() - 1
+	j.prog.ficha().metade = false
+	j._por_quadro()
+	j._t_fase = 3.0
+	j._deslizar()
+	_confere("o último bilhete já está na bancada da última parte", j.atelie.tela == Atelie.LOJA and j.atelie.carta == j.prog.atual().carta_metade and j.atelie.carta != "" and j.prog.ficha().metade)
 
 ## Vence a tela atual sem lutar.
 func _vencer() -> void:

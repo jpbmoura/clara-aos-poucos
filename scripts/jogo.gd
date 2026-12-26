@@ -48,6 +48,8 @@ var ganho_anil := 0
 var _bagagem := 0.0            ## parte do ganho que veio do upgrade Bagagem, no fim da run
 var _comecou := false          ## o solvente só corre depois do primeiro golpe
 var _meia := 4.5               ## meio lado do quadrado, em blocos
+var _calor := 1.0             ## 1 com o pincel passeando, 0 parado há alguns segundos; ver _vale_a_mao()
+var _onde_estava := Vector2.ZERO      ## segue o pincel com atraso: longe dele, a mão está em movimento
 var _limpeza := 1.0           ## Enxágue e Enxurrada: quanto cada estouro e a Esponja limpam a mais
 var _forca := 1.0
 var _folegos := 0
@@ -82,6 +84,7 @@ var _foto := ""                ## pasta para salvar telas durante --demo
 var _t_foto := 0.0
 var simula := false            ## joga sozinho sem som nem partículas; ver ferramentas/simular.sh
 var _hab := 1.0
+var _parado := false           ## --parado: o jogador automático não mexe o pincel, para medir quanto rende não jogar
 var _ver := -1
 var _medo := false             ## robô cauteloso: só entra na área da maré com ela já seca
 var _t_sim := 0.0
@@ -97,6 +100,7 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a == "--demo": _demo = true
 		if a == "--sim": simula = true
+		if a == "--parado": _parado = true
 		if a.begins_with("--hab="): _hab = a.trim_prefix("--hab=").to_float()
 		if a.begins_with("--semente="): seed(a.trim_prefix("--semente=").to_int())
 		if a.begins_with("--quadro="): prog.quadro = a.trim_prefix("--quadro=").to_int()
@@ -395,6 +399,23 @@ func _aplicar_opcoes() -> void:
 func _escurecer() -> void:
 	parede.param("recuo", _recuo * (RECUO_CONTRASTE if Opcoes.contraste else 1.0))
 
+## Dos quadros altos em diante as ferramentas trabalham sozinhas, e deixar o pincel parado rendia quase o mesmo que jogar.
+## Por isso a mão conta: o que se limpa e o que se ganha crescem com o pincel em movimento. Tremer no lugar não vale,
+## e com a crosta acordada a conta para, porque a de O Colo pede o pincel quieto.
+func _vale_a_mao() -> float:
+	var m: Dictionary = prog.ondas.mao
+	return lerpf(m.parado, m.cheio, _calor) if int(prog.atual().quadro) >= int(m.quadro) else 1.0
+
+func _aquecer(dt: float) -> void:
+	var m: Dictionary = prog.ondas.mao
+	if int(prog.atual().quadro) < int(m.quadro):
+		return
+	_onde_estava = _onde_estava.lerp(_pos, 1.0 - exp(-dt / float(m.atraso)))
+	var anda := 1.0 if manchas.chefe else clampf(_pos.distance_to(_onde_estava) / float(m.longe), 0.0, 1.0)
+	_calor = move_toward(_calor, anda, dt / float(m.esquenta if anda > _calor else m.esfria))
+	if _calor < 0.3 and licoes.modulate.a <= 0.0:
+		licoes.dizer("mao")
+
 ## Depois de um tempo de rodada, o solvente some cada vez mais depressa. Nos quadros altos, gotas e manchas escuras
 ## devolvem quase tudo o que se gasta: sem isto a rodada não acabava, e o jogador quase não voltava à bancada.
 ## A crosta, quando acorda, zera a conta: a luta tem o tempo dela.
@@ -548,11 +569,11 @@ func _trazer_da_demo() -> void:
 		musica.modo = Musica.LOJA
 		atelie.abrir(Atelie.CARTA)     # quadro que a demo não tinha: a chegada dele vem antes da bancada
 
-func _abrir_loja(resumo: String) -> void:
+func _abrir_loja(resumo: String, bilhete := "") -> void:
 	atelie.resumo = resumo
 	atelie.fracao_antes = prog.ficha().limpo
 	atelie.pistas_novas = []
-	atelie.carta = ""
+	atelie.carta = bilhete
 	atelie.abrir(Atelie.LOJA)
 
 ## A cena continua ao lado: a tela pronta sai pela esquerda e a próxima entra pela direita.
@@ -574,7 +595,12 @@ func _deslizar() -> void:
 	if _t_fase > 2.8:
 		vizinha.visible = false
 		fase = MENU
-		_abrir_loja(tr("BANCADA_CENA_CONTINUA"))
+		var bilhete := ""
+		if prog.atual().get("bilhete_na_chegada", false) and not prog.ficha().metade:
+			prog.ficha().metade = true     # o último prepara a carta final: não pode depender de a parte levar mais de uma run
+			prog.salvar()
+			bilhete = prog.atual().carta_metade
+		_abrir_loja(tr("BANCADA_CENA_CONTINUA"), bilhete)
 
 func _zerar() -> void:
 	prog.zerar()
@@ -606,6 +632,8 @@ func _nova_run() -> void:
 	part.limpar()
 	_calibrar_forca()
 	_limpeza = prog.efeito("enxague") * prog.efeito("enxurrada")
+	_calor = 1.0
+	_onde_estava = _pos
 	_meia = MEIA_BASE * prog.efeito("largura") * (1.0 + prog.efeito("trincha"))
 	pincel.meia_px = _meia * LADO
 	pincel.luz_meia = _meia * LADO * 0.55
@@ -702,12 +730,14 @@ func _process(dt: float) -> void:
 	_pulo *= exp(-10.0 * dt)
 	pincel.ferido *= exp(-5.0 * dt)
 	pincel.ouro *= exp(-6.0 * dt)
+	pincel.calor = _calor
 	parede.agora = t_total
 	manchas.alvo = _pos
 	licoes.passo(dt if fase == RUN else 9.0)
 	if fase == RUN and _comecou and licoes.castiga():
 		_t_run += dt
 		_t_seca += dt
+		_aquecer(dt)
 		solvente -= dt * _verbo.tampa * _evapora()
 		pincel.brasa = clampf(_verbo.embalo * _t_run * 1.6, 0.0, 1.0)
 		_apertar()
@@ -815,7 +845,7 @@ func _bater(passo: int, cel: Vector2) -> void:
 		manchas.texto(_pos + Vector2(0, -60), tr("RUN_ACORDE"), Manchas.OURO)
 		musica.pista()
 	if prog.niveis.esponja > 0:
-		parede.respingar(cel, roundi(prog.efeito("esponja") * _limpeza * float(prog.atual().get("esponja", 1.0)) / parede.parte_da_camada()), mare)
+		parede.respingar(cel, roundi(prog.efeito("esponja") * _limpeza * _vale_a_mao() * float(prog.atual().get("esponja", 1.0)) / parede.parte_da_camada()), mare)
 		_estourar(parede.quebrados, cel, 0.5)
 	var acertou := _golpe(cel, dano, forte)
 	_seguidos = _seguidos + 1 if acertou > 0 or _seguidos < 0 else 0
@@ -864,7 +894,7 @@ func _estourou(m: Mancha) -> void:
 	_estouros += 1
 	_estouros_golpe += 1
 	var no_limpo := manchas.no_limpo(m.p)
-	parede.respingar(m.p / LADO, roundi((prog.efeito("respingo") + prog.efeito("poca")) * _limpeza * m.limpa / float(prog.atual().adere) / parede.parte_da_camada()), mare)
+	parede.respingar(m.p / LADO, roundi((prog.efeito("respingo") + prog.efeito("poca")) * _limpeza * _vale_a_mao() * m.limpa / float(prog.atual().adere) / parede.parte_da_camada()), mare)
 	_estourar(parede.quebrados, m.p / LADO, 0.8)
 	var pago := (m.valor * (20.0 if m.ouro else 1.0) + parede.camadas_golpe * 0.12 * parede.parte_da_camada()) * _rende()
 	if ferramentas.vel > EM_MOVIMENTO:
@@ -910,7 +940,7 @@ func _estourou(m: Mancha) -> void:
 
 ## Quanto cada pixel recolhido rende no quadro atual.
 func _rende() -> float:
-	return float(prog.atual().valor) * prog.efeito("peneira") * prog.efeito("fina") * prog.efeito("poucos")
+	return _vale_a_mao() * float(prog.atual().valor) * prog.efeito("peneira") * prog.efeito("fina") * prog.efeito("poucos")
 
 func _tocou(m: Mancha) -> void:
 	conquistas.tocou()
@@ -1288,7 +1318,7 @@ func _robo(dt: float) -> void:
 			if simula or atelie.idade > 3.0:
 				get_tree().quit()
 			return
-	if fase != RUN:
+	if fase != RUN or _parado:
 		return
 	# fica a uma distância em que o quadrado alcança a mancha mais próxima e ela não alcança o centro
 	var bom: Mancha = null
