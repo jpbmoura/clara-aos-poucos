@@ -1,10 +1,11 @@
 extends Mancha
-## Não ataca: foge devagar e devolve solvente. Quem a persegue contra a borda alcança.
+## Não ataca: foge devagar e devolve solvente. Basta encostar ou um golpe; sem isso, pisca e seca.
 
 func _init() -> void:
 	cor = Manchas.AGUA
 	inimiga = false
 	fere = false
+	fragil = true
 	validade = 9.0
 	validade_agua = 12.0
 

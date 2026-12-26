@@ -4,7 +4,7 @@ extends Mancha
 const ALCANCE := 230.0
 
 func _init() -> void:
-	cor = Manchas.AMBAR
+	cor = Manchas.ACIDO
 
 func ao_estourar(elo: int) -> void:
 	for o in campo.lista.duplicate():

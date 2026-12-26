@@ -17,6 +17,7 @@ var nasce := 0.8               ## segundos de aviso antes de poder ferir e ser f
 var idade := 0.0
 var mira := Vector2.ZERO       ## direção de uma investida já anunciada; o desenho mostra a linha
 var veloz := 80.0
+var normal := 1.0              ## a vida dela na primeira onda: quem tem mais do que isso rende mais
 var valor := 1.0
 var limpa := 1.0               ## quanto do quadro ela limpa ao estourar
 var morta := false
@@ -27,7 +28,7 @@ var fechada := false           ## coberta por algo do quadro: não fere nem é f
 var abrigo: Mancha             ## quem a guarda, em O Colo; enquanto isso é ela que a leva
 var escala := 1.0              ## para as que crescem: quantas vezes o desenho
 var quieta := false            ## não se mexe nem fere: a primeira mancha do jogo
-var ouro := false              ## Pepita: vale vinte
+var ouro := false              ## Pepita: vale várias (`dourada`, em ondas.json)
 var par: Mancha                ## a outra ponta do fio, nas que vêm ligadas
 var caida := 0.0               ## segundos até a outra ponta refazer esta; enquanto isso não fere nem é ferida
 var pino := Vector2.INF        ## onde a corda se prende, nas que balançam
@@ -39,12 +40,17 @@ var inimiga := true            ## conta para a onda acabar e solta pingos ao est
 var ocupa := true              ## tem corpo: bate na borda, molha e é alvo; falso para tiros
 var fere := true               ## tira solvente ao encostar no centro do cursor
 var empilha := false           ## pode ficar por cima das outras
+var fragil := false            ## estoura no primeiro golpe, em qualquer quadro e onda
 var firme := false             ## chefe: não é empurrada, não cresce com a onda, ignora o Sal
 var anel := false              ## contorno a mais, para as que importam
 var folga_agua := 0.4          ## quanto precisa afundar para contar como molhada
 var tempo_encalhe := 3.4
 var validade := INF            ## segundos até sumir sozinha
 var validade_agua := INF
+
+## Quanto ela rende ao estourar. Cada tipo já vale pelo trabalho que dá; onda alta, líder e casca grossa somam a isso.
+func vale() -> float:
+	return valor * pow(maxf(1.0, cheio / normal), float(campo.regras.dificil)) * (float(campo.regras.dourada) if ouro else 1.0)
 
 ## Muda a velocidade v, a cada quadro, fora da água. dir e dist apontam para o cursor.
 func mover(dt: float, dir: Vector2, _dist: float) -> void:

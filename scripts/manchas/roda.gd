@@ -29,8 +29,8 @@ func ao_nascer() -> void:
 	par.nasce = nasce
 	par.par = self
 	par.ao_nascer()
-	p = (_centro + _braco()).clamp(Manchas.TELA.position, Manchas.TELA.end)
-	par.p = (_centro - _braco()).clamp(Manchas.TELA.position, Manchas.TELA.end)
+	p = (_centro + _braco()).clamp(campo.area().position, campo.area().end)
+	par.p = (_centro - _braco()).clamp(campo.area().position, campo.area().end)
 
 func _braco() -> Vector2:
 	return Vector2.from_angle(_giro) * float(_d.raio)
@@ -49,7 +49,7 @@ func mover(dt: float, dir: Vector2, dist: float) -> void:
 		var ate := campo.alvo - _centro
 		var falta := ate.length() - float(_d.raio)
 		_centro += ate.normalized() * clampf(falta * 2.0, -veloz, veloz) * dt
-		_centro = _centro.clamp(Manchas.TELA.position, Manchas.TELA.end)
+		_centro = _centro.clamp(campo.area().position, campo.area().end)
 		v = ((_centro + _braco() - p) / dt).limit_length(900.0)
 	else:
 		v = ((par._centro - par._braco() - p) / dt).limit_length(900.0)

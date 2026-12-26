@@ -1,12 +1,13 @@
 class_name Mare
 extends ColorRect
-## A maré de A Praia: entra e recua no compasso da música, uma vez por baixo e outra por cima. Medidas em blocos.
-## nivel, baixa e alta são contados a partir do lado seco: 0 é a borda oposta à água, 54 a borda de onde ela vem.
+## A maré de A Praia: entra e recua no compasso da música, por um lado de cada vez. Medidas em blocos.
+## nivel é contado a partir do lado seco: 0 é a borda oposta à água. baixa e alta vêm dos dados para uma tela de 54 blocos
+## de altura; pelos lados, que têm 96, esticam na mesma proporção.
 
 enum { SECA, AVISO, SOBE, CHEIA, DESCE }
 const LONGE := 999.0
-const BAIXO := 1
-const CIMA := -1
+enum { BAIXO, DIREITA, CIMA, ESQUERDA }      ## na ordem em que se revezam
+const PARA: Array[Vector2] = [Vector2.DOWN, Vector2.RIGHT, Vector2.UP, Vector2.LEFT]
 
 var d: Dictionary = {}         ## dados/quadros.json, campo "mare"; vazio = quadro sem maré
 var nivel := LONGE             ## altura média da água
@@ -31,7 +32,7 @@ func _init() -> void:
 func ativa() -> bool:
 	return not d.is_empty()
 
-## primeiro: lado da primeira maré da run. O jogo alterna, para runs curtas também verem os dois.
+## primeiro: lado da primeira maré da run. O jogo anda um a cada run, para runs curtas também verem todos.
 func preparar(dados: Dictionary, primeiro := BAIXO) -> void:
 	d = dados
 	_primeiro = primeiro
@@ -42,7 +43,7 @@ func preparar(dados: Dictionary, primeiro := BAIXO) -> void:
 	_inicio = 0.0
 	_ciclos = 0
 	estado = SECA
-	nivel = d.baixa if ativa() else LONGE
+	nivel = float(d.baixa) * _estica() if ativa() else LONGE
 	visible = ativa()
 
 ## batida: batidas desde o começo da run. Devolve true no instante em que a água começa a subir.
@@ -56,7 +57,7 @@ func passo(batida: float, t: float) -> bool:
 		_ciclos += 1
 		_ritmo = pressa
 		b = maxf(0.0, (batida - _inicio) * _ritmo)
-	lado = _primeiro if _ciclos % 2 == 0 else -_primeiro
+	lado = (_primeiro + _ciclos) % PARA.size()
 	var antes := estado
 	var sobe: float = d.seca
 	var cheia: float = sobe + d.sobe
@@ -73,12 +74,12 @@ func passo(batida: float, t: float) -> bool:
 	else:
 		k = 1.0 - smoothstep(0.0, 1.0, (b - desce) / d.desce)
 		estado = DESCE if k > 0.0 else SECA
-	nivel = lerpf(d.baixa, d.alta, k)
+	nivel = lerpf(d.baixa, d.alta, k) * _estica()
 	_mat.set_shader_parameter("nivel", nivel)
-	_mat.set_shader_parameter("de_cima", 1.0 if lado == CIMA else 0.0)
+	_mat.set_shader_parameter("lado", lado)
 	_mat.set_shader_parameter("agora", t)
 	_mat.set_shader_parameter("aviso", 1.0 if estado == AVISO else 0.0)
-	_mat.set_shader_parameter("alta", float(d.alta))
+	_mat.set_shader_parameter("alta", alta())
 	_mat.set_shader_parameter("descendo", 1.0 if estado == DESCE else 0.0)
 	if estado == SOBE and antes != SOBE:
 		voltas += 1
@@ -88,16 +89,38 @@ func passo(batida: float, t: float) -> bool:
 func recolher() -> void:
 	visible = false
 
+## Direção que entra na água, a partir do lado seco.
+func para() -> Vector2:
+	return PARA[lado]
+
+## O eixo em que a água anda: 0 para os lados, 1 para cima e para baixo.
+func eixo() -> int:
+	return 0 if lado in [DIREITA, ESQUERDA] else 1
+
+func _tamanho() -> float:
+	return Parede.LARG if eixo() == 0 else Parede.ALT
+
+func _estica() -> float:
+	return _tamanho() / Parede.ALT
+
+## Até onde a água chega quando está cheia, contado do lado seco.
+func alta() -> float:
+	return float(d.alta) * _estica()
+
 ## Quantos blocos o ponto (x, y) está dentro da água; negativo é a distância até ela. A mesma conta está em mare.gdshader.
 func fundo(x: float, y: float) -> float:
 	if not ativa():
 		return -LONGE
-	return (y if lado == BAIXO else Parede.ALT - y) - nivel - _onda(x)
+	match lado:
+		BAIXO: return y - nivel - _onda(x)
+		CIMA: return Parede.ALT - y - nivel - _onda(x)
+		DIREITA: return x - nivel - _onda(y)
+	return Parede.LARG - x - nivel - _onda(y)
 
-## Linha y da beira da água na coluna x; mais > 0 anda para dentro da água.
-func beira(x: float, mais := 0.0) -> float:
-	var h := nivel + _onda(x) + mais
-	return h if lado == BAIXO else Parede.ALT - h
+## Onde fica a beira da água, no eixo dela, à altura do ponto p; em pixels da tela. mais > 0 anda para dentro da água.
+func beira(p: Vector2, mais := 0.0) -> float:
+	var h := nivel + _onda(p[1 - eixo()] / Parede.LADO) + mais
+	return (h if lado in [BAIXO, DIREITA] else _tamanho() - h) * Parede.LADO
 
 func _onda(x: float) -> float:
 	return sin(x * 0.35 + tempo * 1.3) * 0.7 + sin(x * 0.13 - tempo * 0.8) * 0.9

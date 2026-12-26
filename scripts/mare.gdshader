@@ -5,7 +5,7 @@ uniform float agora = 0.0;
 uniform float aviso = 0.0;       // 1 = vai subir: uma linha de espuma marca até onde
 uniform float alta = 27.0;
 uniform float descendo = 0.0;
-uniform float de_cima = 0.0;     // 1 = a água entra pela borda de cima
+uniform int lado = 0;            // de onde a água vem: 0 baixo, 1 direita, 2 cima, 3 esquerda
 const vec2 GRADE = vec2(288.0, 162.0);
 
 float acaso(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -13,7 +13,10 @@ float onda(float x) { return sin(x * 0.35 + agora * 1.3) * 0.7 + sin(x * 0.13 - 
 
 void fragment() {
 	vec2 q = (floor(UV * GRADE) + 0.5) / 3.0;      // em blocos, com passo de um pixel da pintura
-	if (de_cima > 0.5) q.y = 54.0 - q.y;           // daqui em diante, y cresce para dentro da água
+	if (lado == 1) q = q.yx;                       // daqui em diante, y cresce para dentro da água
+	else if (lado == 2) q.y = 54.0 - q.y;
+	else if (lado == 3) q = vec2(q.y, 96.0 - q.x);
+	float fim = lado == 1 || lado == 3 ? 96.0 : 54.0;
 	float fundo = q.y - nivel - onda(q.x);
 	vec4 c = vec4(0.0);
 	if (fundo > 0.0) {
@@ -32,7 +35,7 @@ void fragment() {
 		float meio = abs(fract(q.x / 24.0) - 0.5) * 24.0;
 		float ponta = fract((q.y - meio * 0.8 + agora * 9.0) / 9.0);
 		if (q.y > alta + 1.0 && meio < 5.0 && ponta < 0.24) c = vec4(0.45, 0.68, 1.0, 0.5);
-		c = mix(c, vec4(0.45, 0.68, 1.0, 0.75), step(53.0, q.y));
+		c = mix(c, vec4(0.45, 0.68, 1.0, 0.75), step(fim - 1.0, q.y));
 		float l = abs(q.y - alta - onda(q.x));
 		if (l < 0.35 && fract(q.x * 0.25 - agora * 0.8) < 0.55) c = vec4(0.75, 0.9, 1.0, 0.45 + 0.4 * sin(agora * 12.0) * 0.5);
 	}

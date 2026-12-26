@@ -36,7 +36,7 @@
    ]
   },
   "praia1": {
-   "regra": "El mar entra en este cuadro, una vez por abajo y otra por arriba. Las flechas avisan de qué lado: vete al otro. Bajo el agua las manchas quedan protegidas, y tu disolvente se escapa si entra el centro del pincel. Cuando el agua se retira, las manchas quedan varadas y sufren el doble: es el momento de avanzar.",
+   "regra": "El mar entra en este cuadro, cada vez por uno de los cuatro lados. Las flechas avisan de cuál: vete al opuesto. Bajo el agua las manchas quedan protegidas, y tu disolvente se escapa si entra el centro del pincel. Cuando el agua se retira, las manchas quedan varadas y sufren el doble: es el momento de avanzar.",
    "pistas": [
     "Tres pares de zapatos, uno pequeño",
     "La letra C en el cubito"
@@ -244,7 +244,7 @@
   "chamariz": {"nome": "Señuelo", "texto": "Aumenta las manchas oscuras que aparecen cada vez.", "unidade": "+{} mancha oscura"},
   "enxame": {"nome": "Enjambre", "texto": "Aumenta la cantidad de manchas por oleada.", "unidade": "+{}% de manchas"},
   "nuvem": {"nome": "Nube", "texto": "Aumenta la cantidad de manchas por oleada.", "unidade": "+{}% de manchas"},
-  "pepita": {"nome": "Pepita", "texto": "Da la posibilidad de que aparezca una mancha dorada, que vale 20 veces más.", "unidade": "{}% de probabilidad"},
+  "pepita": {"nome": "Pepita", "texto": "Cada oleada trae manchas doradas, que valen 10 veces más.", "unidade": "{} mancha dorada por oleada|{} manchas doradas por oleada"},
   "dobra": {"nome": "Doble", "texto": "Da a las manchas la posibilidad de rendir el doble de pigmento.", "unidade": "{}% de probabilidad"},
   "lupa": {"nome": "Lupa", "texto": "Hace brillar las pistas escondidas cuando el pincel pasa cerca.", "unidade": "{} pista a la vez"},
   "respingo": {"nome": "Salpicadura", "texto": "Aumenta el área que limpia cada mancha al estallar.", "unidade": "+{}% de área"},
@@ -270,7 +270,7 @@
   "pavio": {"nome": "Mecha", "texto": "Aumenta el tiempo que la vela permanece encendida.", "unidade": "{} s encendida"},
   "chama": {"nome": "Llama", "texto": "Aumenta la fuerza y el alcance de la vela.", "unidade": "{}% de la fuerza de la pincelada"},
   "procissao": {"nome": "Procesión", "texto": "Aumenta la cantidad de velas encendidas a la vez.", "unidade": "{} vela|{} velas"},
-  "benta": {"nome": "Agua bendita", "texto": "Hace que las gotas de disolvente den pigmento.", "unidade": "+{} de pigmento por gota"},
+  "benta": {"nome": "Agua bendita", "texto": "Cada gota de disolvente da pigmento, en % de lo que rinde una mancha.", "unidade": "{}% de una mancha"},
   "pendulo": {"nome": "Péndulo", "texto": "Suelta un peso que gira alrededor del pincel y daña las manchas.", "unidade": "{} peso"},
   "peso": {"nome": "Peso", "texto": "Aumenta la fuerza del péndulo.", "unidade": "{}% de la fuerza de la pincelada"},
   "corda": {"nome": "Cuerda larga", "texto": "Aumenta el alcance del péndulo.", "unidade": "+{}% de alcance"},

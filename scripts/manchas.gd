@@ -10,7 +10,7 @@ signal onda_limpa(n: int)
 
 const PERIGO := Color("ff5d4d")
 const AGUA := Color("4fcdbf")
-const AMBAR := Color("ffa62e")
+const ACIDO := Color("b4ff5c")     ## o verniz: longe do dourado, que é só da mancha que vale mais
 const ANIL := Color("6fa8ff")
 const COBRE := Color("d9a066")
 const ROSA := Color("e88fa8")
@@ -23,6 +23,7 @@ const ROXO := Color("b08af0")
 const OURO := Color("ffd05c")
 const TIROS := 110             ## teto de pingos no ar
 const NUCLEO := 9.0            ## meio lado do ponto frágil no centro do cursor
+const AO_ALCANCE := 200.0
 const PERTO := 420.0           ## alcance do Colo em volta do cursor
 const TELA := Rect2(30, 120, 1860, 930)
 
@@ -47,7 +48,7 @@ var corrente := 0              ## quantas vizinhas cada estouro atinge
 var corrente_parte := 0.0
 var sal := 1.0                 ## dano a mais em mancha sobre pintura limpa
 var chamariz := 0              ## mestras a mais por vez
-var pepita := 0.0              ## chance de a mancha nascer dourada
+var pepita := 0                ## quantas manchas douradas cada onda traz
 var inteira := 1.0             ## dano na mancha ainda intacta
 var metade := 1.0              ## dano na mancha abaixo da metade
 var contra_no := 1.0           ## dano no nó
@@ -120,13 +121,25 @@ func _proxima() -> void:
 		n = 0
 	for i in n:
 		var tipo := _sortear(sorteio, onda, randf())
-		_fila.append([randf_range(0.0, 1.8), tipo, tipo == "comum" and randf() < pepita])
+		_fila.append([randf_range(0.0, 1.8), tipo, false])
+	if n > 0:
+		_dourar()
 	if onda % 2 == 0:
 		_fila.append([1.0, "gota", false])
 	if onda % int(regras.mestre_cada) == 0 and chefe == null:
 		for k in 1 + chamariz:
 			_fila.append([0.4 + k * 0.5, "mestre", false])
 	onda_nova.emit(onda)
+
+## Doura as primeiras comuns da onda, que já vêm em hora e lugar sorteados. Se elas não bastam, vêm outras.
+func _dourar() -> void:
+	var faltam := pepita
+	for q: Array in _fila:
+		if faltam > 0 and q[1] == "comum" and not q[2]:
+			q[2] = true
+			faltam -= 1
+	for k in faltam:
+		_fila.append([randf_range(0.0, 1.8), "comum", true])
 
 ## Recreio: uma, duas ou três ondas boas em cada cinco.
 func no_recreio() -> bool:
@@ -158,10 +171,15 @@ func criar(tipo: String, p: Vector2) -> Mancha:
 	m.meia = d.meia
 	m.veloz = d.veloz * randf_range(0.85, 1.15)
 	m.cheio = d.vida * dureza * (pow(regras.vida_cresce, maxi(onda, 1) - 1) if not m.firme else 1.0)
+	m.normal = d.vida * dureza
 	m.valor = d.valor
 	if m.inimiga and not m.firme and no_recreio():
 		m.cheio *= regras.recreio.vida
+		m.normal *= regras.recreio.vida
 		m.valor *= regras.recreio.valor
+	if m.fragil:
+		m.cheio = 0.01
+		m.normal = m.cheio
 	m.hp = m.cheio
 	m.limpa = d.limpa
 	m.giro = randf() * TAU
@@ -181,6 +199,10 @@ func soltar_no(p: Vector2, vida: float, tipo := "no", resta := 1.0) -> void:
 	chefe.v = Vector2.from_angle(randf_range(0.5, 1.0)) * chefe.veloz
 	chefe.ao_nascer()
 
+## Por onde as manchas andam: a tela, esticada até o cursor quando ele encosta na borda.
+func area() -> Rect2:
+	return TELA.expand(alvo)
+
 ## A mancha sai de onde ainda há sujeira, longe do cursor.
 func _nascedouro() -> Vector2:
 	var melhor := Vector2(randf_range(120, 1800), randf_range(160, 980))
@@ -195,8 +217,8 @@ func _nascedouro() -> Vector2:
 	if melhor.distance_to(alvo) < 300.0:
 		melhor = alvo + (melhor - alvo).normalized() * 340.0
 	if mare.molha(melhor):
-		var seca := mare.beira(melhor.x / Parede.LADO, -3.0) * Parede.LADO
-		melhor.y = randf_range(TELA.position.y if mare.lado == Mare.BAIXO else TELA.end.y, seca)
+		var e := mare.eixo()
+		melhor[e] = randf_range(TELA.position[e] if mare.para()[e] > 0.0 else TELA.end[e], mare.beira(melhor, -3.0))
 	return melhor.clamp(TELA.position, TELA.end)
 
 ## A água entra e traz manchas com ela, já submersas.
@@ -206,9 +228,16 @@ func trazer(n: int) -> void:
 			return
 		var s := randf()
 		var tipo := _sortear(regras.sorteio_mare, mare.voltas, s)
-		var m := criar(tipo, Vector2(randf_range(80, 1840), 1070.0 + randf() * 30.0))
+		var ao_longo := randf_range(80, 1840)
+		var fora := randf() * 30.0
+		var onde := Vector2(ao_longo, 1070.0 + fora)
+		if mare.eixo() == 0:
+			onde = Vector2(1910.0 + fora, remap(ao_longo, 80, 1840, 140, 1030))
+		var m := criar(tipo, onde)
 		if mare.lado == Mare.CIMA:
 			m.p.y = Parede.ALT * Parede.LADO - m.p.y
+		elif mare.lado == Mare.ESQUERDA:
+			m.p.x = Parede.LARG * Parede.LADO - m.p.x
 		m.nasce = 0.0
 		m.molhada = true
 		m.ao_nascer()
@@ -316,8 +345,11 @@ func _mover(m: Mancha, dt: float) -> void:
 		return
 	if m.molhada and not m.firme:
 		# nada logo abaixo da beira, à espera
-		var beira := mare.beira(m.p.x / Parede.LADO, 3.0) * Parede.LADO
-		var quer := Vector2(signf(ate.x) * 40.0 * clampf(absf(ate.x) / 200.0, 0.0, 1.0) + sin(m.idade * 1.3 + m.vgiro * 6.0) * 60.0, clampf((beira - m.p.y) * 2.0, -330.0, 330.0))
+		var e := mare.eixo()
+		var lado := 1 - e
+		var quer := Vector2.ZERO
+		quer[lado] = signf(ate[lado]) * 40.0 * clampf(absf(ate[lado]) / 200.0, 0.0, 1.0) + sin(m.idade * 1.3 + m.vgiro * 6.0) * 60.0
+		quer[e] = clampf((mare.beira(m.p, 3.0) - m.p[e]) * 2.0, -330.0, 330.0)
 		if m.p.distance_to(alvo) < 170.0:
 			quer = dir * m.veloz * 1.6        # dentro da água, quem entra é o alvo
 		m.v = m.v.lerp(quer, minf(1.0, dt * 4.0))
@@ -325,11 +357,12 @@ func _mover(m: Mancha, dt: float) -> void:
 		if m.idade > m.validade_agua:
 			m.morta = true
 		# entra por fora da tela, mas na hora de encalhar já está dentro dela
-		var fora := 0.0 if mare.estado == Mare.DESCE else 60.0
-		m.p = (m.p + m.v * dt).clamp(Vector2(TELA.position.x, 40.0 - fora), Vector2(TELA.end.x, 1040.0 + fora))
+		var fora := Vector2.ZERO
+		fora[e] = 0.0 if mare.estado == Mare.DESCE else 60.0
+		m.p = (m.p + m.v * dt).clamp(Vector2(TELA.position.x, 40.0) - fora, Vector2(TELA.end.x, 1040.0) + fora)
 		return
 	m.mover(dt, dir, dist)
-	if m.idade > m.validade:
+	if m.idade > m.validade and (m.fere or dist > AO_ALCANCE):      # a gota não seca na frente de quem a alcançou
 		m.morta = true
 	# não se empilham: assim o quadrado precisa escolher onde bater
 	if not m.empilha:
@@ -345,12 +378,15 @@ func _mover(m: Mancha, dt: float) -> void:
 				m.p += (d.normalized() if d.length() > 0.1 else Vector2.from_angle(randf() * TAU)) * falta * minf(1.0, dt * 5.0)
 	m.p += m.v * dt * (1.0 - manso if manso > 0.0 and m.fere and m.ocupa and dist < PERTO else 1.0)
 	if m.ocupa and not m.livre:
-		var r := TELA.grow(-m.meia * 0.5)
+		var r := TELA.grow(-m.meia * 0.5).expand(alvo)      # colado na borda, o pincel também é alcançado
 		if m.p.x < r.position.x or m.p.x > r.end.x: m.v.x = absf(m.v.x) * (1.0 if m.p.x < r.position.x else -1.0)
 		if m.p.y < r.position.y or m.p.y > r.end.y: m.v.y = absf(m.v.y) * (1.0 if m.p.y < r.position.y else -1.0)
 		m.p = m.p.clamp(r.position, r.end)
 
 func _encostar(m: Mancha) -> void:
+	if m.tipo == "gota" and alcancavel(m) and m.p.distance_to(alvo) < m.meia + NUCLEO * 2.0:
+		ferir(m, m.cheio * 2.0, 0)        # basta encostar
+		return
 	if not m.fere or m.quieta or m.morta or _protegido > 0.0:
 		return
 	var d := (alvo - m.p).abs()

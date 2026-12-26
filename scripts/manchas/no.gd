@@ -36,7 +36,7 @@ func disparar(n: int) -> void:
 	var volta := TAU
 	if molhada:
 		n = 5
-		ini = -PI * 0.83 if campo.mare.lado == Mare.BAIXO else PI * 0.17
+		ini = (-campo.mare.para()).angle() - PI * 0.33
 		volta = PI * 0.82
 	for k in n:
 		var g := campo.criar("pingo", p)

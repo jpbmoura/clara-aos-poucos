@@ -18,7 +18,7 @@
 		"dobra": 5
 	},
 	"minimo": {
-		"parte": 25.0,
+		"parte": 40.0,
 		"luta": 0.001
 	},
 	"mao": {
@@ -30,6 +30,8 @@
 		"esquenta": 1.0,
 		"esfria": 4.0
 	},
+	"dourada": 10,
+	"dificil": 0.3,
 	"recreio": {
 		"manchas": 1.25,
 		"vida": 0.4,
@@ -81,21 +83,21 @@
 			"meia": 40,
 			"vida": 5,
 			"veloz": 52,
-			"valor": 8,
+			"valor": 16,
 			"limpa": 1.4
 		},
 		"farpa": {
 			"meia": 22,
 			"vida": 2.4,
 			"veloz": 60,
-			"valor": 6,
+			"valor": 7,
 			"limpa": 1
 		},
 		"verniz": {
 			"meia": 30,
 			"vida": 4,
 			"veloz": 45,
-			"valor": 8,
+			"valor": 12,
 			"limpa": 2.2
 		},
 		"gota": {
@@ -109,7 +111,7 @@
 			"meia": 46,
 			"vida": 9,
 			"veloz": 48,
-			"valor": 40,
+			"valor": 50,
 			"limpa": 4
 		},
 		"pingo": {
@@ -130,7 +132,7 @@
 			"meia": 25,
 			"vida": 2.2,
 			"veloz": 62,
-			"valor": 7,
+			"valor": 8,
 			"limpa": 1.2,
 			"prazo": 1.6,
 			"refaz": 0.6,
@@ -154,7 +156,7 @@
 			"meia": 30,
 			"vida": 3.2,
 			"veloz": 38,
-			"valor": 9,
+			"valor": 12,
 			"limpa": 1.6,
 			"corda": [
 				300,
@@ -185,7 +187,7 @@
 			"meia": 25,
 			"vida": 2.4,
 			"veloz": 95,
-			"valor": 7,
+			"valor": 8,
 			"limpa": 1.3,
 			"ponta": 34,
 			"quantas": 5,
@@ -208,7 +210,7 @@
 			"meia": 28,
 			"vida": 3.2,
 			"veloz": 85,
-			"valor": 9,
+			"valor": 13,
 			"limpa": 1.5,
 			"raio": 130,
 			"volta": 3.3,
@@ -234,7 +236,7 @@
 			"meia": 30,
 			"vida": 2.6,
 			"veloz": 620,
-			"valor": 8,
+			"valor": 10,
 			"limpa": 1.5,
 			"vagoes": 4,
 			"espaco": 66,
@@ -269,7 +271,7 @@
 			"meia": 40,
 			"vida": 4,
 			"veloz": 0,
-			"valor": 14,
+			"valor": 18,
 			"limpa": 2.4,
 			"chama": 330,
 			"cabem": 5,
