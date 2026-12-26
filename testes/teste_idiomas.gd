@@ -91,9 +91,11 @@ func _potes() -> void:
 		_cabe(tr("POTE_ANTES") % u.nome, 36, Atelie.LF, "botão")
 		_cabe(tr("POTE_ENCHA") % u.nome, 36, Atelie.LF, "botão")
 		_cabe(tr("POTE_DESCOBRIR") % u.nome, 30, Atelie.LF, "ficha")
-		_cabe(prog.descreve(u.id, 1) if u.max == 1 else "%s > %s" % [prog.descreve(u.id, u.max - 1), prog.descreve(u.id, u.max)], 32, 590.0, "medida do pote " + u.id)
+		for n in int(u.max):
+			_cabe(prog.descreve(u.id, 1) if u.max == 1 else prog.descreve(u.id, n, true), 36, Atelie.LF, "medida do pote " + u.id)
+		if not str(u.medida).contains("{}"):
+			_falha("a medida do pote %s não diz quanto" % u.id)
 	for t: Dictionary in prog.tintas:
-		_cabe(tr("POTE_TINTA_DE") % [t.nome, t.quadro], 26, Atelie.LF, "tinta")
 		_cabe(tr("POTE_DEPOIS") % t.quadro, 36, Atelie.LF, "botão")
 		_cabe(t.nome, 40, 520, "tinta na carta")
 
@@ -128,8 +130,8 @@ func _carta_final() -> Array:
 func _grande() -> void:
 	Opcoes.texto_grande = true
 	for u: Dictionary in prog.upgrades:
-		var tam := Letra.bloco(_fonte, u.texto, 28, Vector2(Atelie.LF, 104))
-		if _fonte.get_multiline_string_size(u.texto, HORIZONTAL_ALIGNMENT_LEFT, Atelie.LF, tam).y > 104.0:
+		var tam := Letra.bloco(_fonte, u.texto, 28, Vector2(Atelie.LF, Atelie.ALTO_TEXTO))
+		if _fonte.get_multiline_string_size(u.texto, HORIZONTAL_ALIGNMENT_LEFT, Atelie.LF, tam).y > Atelie.ALTO_TEXTO:
 			_falha("texto grande do pote %s passa da ficha" % u.id)
 	for q: Dictionary in prog.quadros:
 		_carta([q.carta], CartaQuadro.FOLHA_GRANDE.size, Letra.alvo(40, 60), 42, "carta grande de " + q.id)

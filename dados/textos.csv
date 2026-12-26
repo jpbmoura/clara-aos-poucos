@@ -67,8 +67,6 @@ BOTAO_TRIANGULO,Triângulo,Triangle,Triángulo,三角
 BILHETE_TITULO,Bilhete de Helena,A note from Helena,Una nota de Helena,海伦娜的便条
 POTE_SOMBRA,Ainda não dá para ver,Too dark to make out,Aún no se distingue,现在还看不清
 POTE_DESCOBRIR,Compre %s para descobrir.,Buy %s to find out.,Compra %s para descubrirlo.,购买“%s”后揭晓。
-POTE_RAMO,Ramo %s,%s branch,Rama: %s,分支：%s
-POTE_TINTA_DE,"%s, a tinta de %s","%s, the paint from %s","%s, el color de «%s»",%s，来自《%s》
 POTE_COMPRAR,Comprar por %s,Buy for %s,Comprar por %s,花费 %s 购买
 POTE_CHEIO,Cheio,Full,Lleno,已满
 POTE_DEPOIS,Chega depois de %s,Comes after %s,Llega después de «%s»,完成《%s》后送到

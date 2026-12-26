@@ -20,6 +20,7 @@ const FUNDO := Color(0.035, 0.035, 0.043)
 const FICHA := 1300.0          ## onde termina a bancada e começa a ficha do pote
 const XF := FICHA + 34.0       ## margem do texto da ficha
 const LF := 552.0              ## largura da ficha
+const ALTO_TEXTO := 112.0       ## altura para a explicação do pote, com o texto grande
 const CRESCE_BILHETE := 48.0   ## quanto o bilhete sobe com o texto grande
 
 var tela := NADA
@@ -396,37 +397,32 @@ func _ficha() -> void:
 		_txt(tr("POTE_DESCOBRIR") % pai, XF, 696, 30, CREME, LF)
 		return
 	var cor := OURO
-	var ramo: String = tr("POTE_RAMO") % u.ramo
 	if u.moeda == "anil":
 		cor = Bancada.ANIL
 	elif u.moeda == "tinta":
 		cor = Color(prog.cor_tinta(u).cor).lightened(0.15)
-		ramo = tr("POTE_TINTA_DE") % [prog.cor_tinta(u).nome, prog.cor_tinta(u).quadro]
-	_txt(u.nome, XF, 654, 48, cor, LF)
-	var medida := prog.descreve(u.id, maxi(1, n)) if u.max == 1 or prog.no_teto(u) else "%s > %s" % [prog.descreve(u.id, n), prog.descreve(u.id, n + 1)]
-	if Opcoes.texto_grande:
-		_meio_grande(u, n, ramo, medida)
-	else:
-		_meio_da_ficha(u, n, ramo, medida, cor)
+	var medida := prog.descreve(u.id, maxi(1, n)) if u.max == 1 or prog.no_teto(u) else prog.descreve(u.id, n, true)
+	_o_que_faz(u, n, medida)
 	_compra(u, pai, cor)
 
-func _meio_da_ficha(u: Dictionary, n: int, ramo: String, medida: String, cor: Color) -> void:
-	_txt(ramo, XF, 686, 26, Bancada.AREIA)
-	var alto := Idioma.atual == "zh"      # a linha chinesa é mais alta: a letra encolhe e os níveis descem um pouco
-	_paragrafo(u.texto, XF, 718 if alto else 722, LF, 28 if alto else 30)
-	for i in int(u.max):
-		draw_rect(Rect2(XF + i * 20, 779 if alto else 772, 15, 15), cor if i < n else Bancada.TABUA)
-	_txt(medida, XF, 822, 32, CREME)
-
+## Só o nome, o que o pote faz e quanto faz, na cor do tipo dele.
 ## Com o texto grande, a explicação ganha o lugar dos quadradinhos e os níveis viram número.
-func _meio_grande(u: Dictionary, n: int, ramo: String, medida: String) -> void:
-	var niveis := "%d/%d" % [n, u.max]
-	var cabe := LF - Letra.largura(_fonte, niveis, 34) - 20.0
-	_txt(ramo, XF, 688, 26, Bancada.AREIA, cabe)
-	draw_string(_fonte, Vector2(XF, 688), niveis, HORIZONTAL_ALIGNMENT_RIGHT, LF, 34, Bancada.AREIA)
-	var tam := Letra.bloco(_fonte, u.texto, 28, Vector2(LF, 104))
-	_paragrafo(u.texto, XF, 694 + _fonte.get_ascent(tam), LF, tam)
-	_txt(medida, XF, 828, 32, CREME, 590.0)
+func _o_que_faz(u: Dictionary, n: int, medida: String) -> void:
+	var tipo := Color(u.cor).lightened(0.35)
+	if Opcoes.texto_grande:
+		var niveis := "%d/%d" % [n, u.max]
+		_txt(u.nome, XF, 654, _letra_que_cabe(u.nome, 48, LF - Letra.largura(_fonte, niveis, 34) - 20.0), tipo)
+		draw_string(_fonte, Vector2(XF, 654), niveis, HORIZONTAL_ALIGNMENT_RIGHT, LF, 34, Bancada.AREIA)
+		var tam := Letra.bloco(_fonte, u.texto, 28, Vector2(LF, ALTO_TEXTO))
+		_paragrafo(u.texto, XF, 672 + _fonte.get_ascent(tam), LF, tam)
+		_txt(medida, XF, 818, 36, CREME, LF)
+		return
+	_txt(u.nome, XF, 654, 48, tipo, LF)
+	var alto := Idioma.atual == "zh"      # a linha chinesa é mais alta
+	_paragrafo(u.texto, XF, 694 if alto else 698, LF, 28 if alto else 30, Bancada.PAPEL)
+	_txt(medida, XF, 790 if alto else 786, 32 if alto else 36, CREME, LF)
+	for i in int(u.max):
+		draw_rect(Rect2(XF + i * 20, 806, 15, 15), tipo if i < n else Bancada.TABUA)
 
 ## O botão de comprar, ou o motivo de ele não estar ali.
 func _compra(u: Dictionary, pai: String, cor: Color) -> void:

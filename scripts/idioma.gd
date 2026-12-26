@@ -56,12 +56,18 @@ static func inteiro(v: float) -> String:
 static func decimal(v: float) -> String:
 	return ("%.1f" % v).replace(".", DECIMAL[atual])
 
-## Medida de um pote: "{} jump|{} jumps" traz singular e plural; sem {}, a unidade vai depois do número.
-static func medida(numero: String, unidade: String) -> String:
-	if not unidade.contains("{}"):
-		return numero + unidade
+## Quanto um pote faz. {} é o lugar do número, e "{} jump|{} jumps" traz singular e plural.
+## Com o número do nível seguinte, só o que está colado ao número se repete: "+20% > +44% de força".
+static func medida(numero: String, unidade: String, seguinte := "") -> String:
 	var formas := unidade.split("|")
-	return formas[0 if numero == "1" else formas.size() - 1].replace("{}", numero)
+	var ultimo := seguinte if seguinte != "" else numero
+	var forma := formas[0 if ultimo == "1" else formas.size() - 1]
+	var palavras := forma.split(" ")
+	for i in palavras.size():
+		if palavras[i].contains("{}"):
+			var de := palavras[i].replace("{}", numero)
+			palavras[i] = de if seguinte == "" else "%s > %s" % [de, palavras[i].replace("{}", seguinte)]
+	return " ".join(palavras)
 
 # ---------- quebra de linha ----------
 
