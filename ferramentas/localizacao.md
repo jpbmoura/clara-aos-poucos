@@ -6,7 +6,8 @@ O português é o original e só muda com Jota. As outras línguas contam a mesm
 - Interface: colunas `en`, `es` e `zh` de `dados/textos.csv`.
 - Cartas, nomes, pistas, regras, final, licenças e árvore: `dados/idiomas/<língua>.json`. As telas são guardadas pelo `id`, os potes também.
 - O que faltar no arquivo da língua aparece em português. `testes/teste_idiomas.gd` acusa texto faltando, letra que a fonte não tem e texto que não cabe.
-- Unidade de pote: `{}` é o lugar do número; `singular|plural` quando muda.
+- Texto de pote (regra de Jota): diz exatamente o que o pote aumenta ou faz, e mais nada. Sem imagem, sem história e sem falar de outro pote à toa. Potes com o mesmo efeito têm o mesmo texto.
+- Unidade de pote, em todas as línguas: diz quanto. `{}` é o lugar do número; `singular|plural` quando muda. No chinês, um espaço separa o número do resto, porque a ficha escreve "力道 +20% > +44%".
 - Ver numa língua: `<godot> --path . -- --idioma=en`. A escolha do jogador fica nas opções.
 
 ## Regras de tom

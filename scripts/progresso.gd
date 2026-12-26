@@ -140,12 +140,21 @@ func valor(id: String, n: int = -1) -> float:
 ## Valor pronto para a conta: porcentagem vira fração.
 func efeito(id: String) -> float:
 	var v := valor(id)
-	return v / 100.0 if (u(id).unidade as String).begins_with("%") else v
+	return v / 100.0 if _em_porcento(id) else v
 
-func descreve(id: String, n: int) -> String:
+## O que a ficha diz do nível n; com `seguinte`, também do que vem depois dele.
+func descreve(id: String, n: int, seguinte := false) -> String:
+	return Idioma.medida(_numero_da_medida(id, n), str(u(id).medida), _numero_da_medida(id, n + 1) if seguinte else "")
+
+## O que parte de 100% aparece como a diferença: 120% é "+20%".
+func _numero_da_medida(id: String, n: int) -> String:
 	var v := valor(id, n)
-	var s := str(roundi(v)) if absf(v - roundf(v)) < 0.05 or v > 40.0 else Idioma.decimal(v)
-	return Idioma.medida(s, str(u(id).medida))
+	if u(id).base == 100 and _em_porcento(id):
+		v = roundf(absf(v - 100.0))
+	return str(roundi(v)) if absf(v - roundf(v)) < 0.05 or v > 40.0 else Idioma.decimal(v)
+
+func _em_porcento(id: String) -> bool:
+	return (u(id).unidade as String).contains("%")
 
 # ---------- a árvore ----------
 

@@ -64,6 +64,7 @@ func _init() -> void:
 	_todos_tem_codigo()
 	_ramos()
 	_salvo_antigo()
+	_medidas()
 	_degraus()
 	_vela(); _pendulo(); _giz(); _par(); _trilho(); _cantiga(); _obra()
 	print("%d falhas" % _falhas)
@@ -98,6 +99,12 @@ func _salvo_antigo() -> void:
 	_run({ forca = 1, embalo = 1, mestre = 2 })
 	var p: Progresso = j.prog
 	_confere("pote comprado antes da reorganização", p.aberto(p.u("embalo")) and p.aberto(p.u("mestre")) and not p.aberto(p.u("elo")))
+
+## A ficha diz quanto o pote aumenta, sem mudar o valor que o jogo usa.
+func _medidas() -> void:
+	var p: Progresso = j.prog
+	_confere("quanto o pote faz", p.descreve("forca", 0, true) == "+0% > +20% de força" and p.descreve("ressaca", 1, true) == "uma onda a cada 6 > 4 batidas"
+		and p.descreve("tampa", 1) == "4% mais devagar" and _perto(p.valor("forca", 1), 120.0), p.descreve("forca", 0, true))
 
 ## Braço solto e Corpo todo na força, Enxágue e Enxurrada na limpeza: cada nível multiplica por mais que o anterior.
 func _degraus() -> void:
