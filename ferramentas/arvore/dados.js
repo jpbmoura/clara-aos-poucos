@@ -88,9 +88,9 @@ var ARVORE = [];
   no('ferramentas', 'luz3', 'Outras luzes', 0, 6.25, 'luzligeira', A, 27, 2, 2, 4, ['d', 1.2], ['+', 1, 1, '{} luz|{} luzes'], 'E0A0E70577507000', 'Aumenta a quantidade de luzes.');
 
   no('ferramentas', 'mare', 'Tambor', -1.5, 3.25, 'luz', T, 1, 1, 1, 3, ['d', 1.45], ['+', 0, 1, '{} pancada a cada 8 batidas'], '42247E81FFA5DB7E', 'Toca um tambor que fere as manchas em volta do pincel.');
-  no('ferramentas', 'cheia', 'Tambor grande', -1.5, 4.25, 'mare', P, 0.8, 1.99, 6, 3, ['d', 1.08], ['+', 100, 40, '+{}% de força'], '3CC381FFA5DBFF7E', 'Aumenta a força e o alcance do tambor.');
-  no('ferramentas', 'ressaca', 'Rufo', -1.5, 5.25, 'cheia', A, 16, 1.8, 2, 3, ['d', 1.14], ['+', 8, -2, 'uma pancada a cada {} batidas'], '996624007EFFA57E', 'Diminui o tempo entre as pancadas do tambor.');
-  no('ferramentas', 'sal', 'Fundo limpo', -1.5, 6.25, 'ressaca', P, 1, 2.11, 5, 3, ['d', 1.09], ['+', 0, 20, '+{}% de dano'], '183C3C1800FF81FF', 'Aumenta o dano em manchas que estão sobre a pintura limpa.');
+  no('ferramentas', 'sal', 'Fundo limpo', -1.5, 4.25, 'mare', P, 1, 2.11, 5, 3, ['d', 1.09], ['+', 0, 20, '+{}% de dano'], '183C3C1800FF81FF', 'Aumenta o dano em manchas que estão sobre a pintura limpa.');
+  no('ferramentas', 'cheia', 'Tambor grande', -1.5, 5.25, 'sal', P, 0.8, 1.99, 6, 3, ['d', 1.08], ['+', 100, 40, '+{}% de força'], '3CC381FFA5DBFF7E', 'Aumenta a força e o alcance do tambor.');
+  no('ferramentas', 'ressaca', 'Rufo', -1.5, 6.25, 'cheia', A, 16, 1.8, 2, 3, ['d', 1.14], ['+', 8, -2, 'uma pancada a cada {} batidas'], '996624007EFFA57E', 'Diminui o tempo entre as pancadas do tambor.');
   no('pigmento', 'rede', 'Rede', 4, -1, 'veio', P, 1, 2.11, 5, 3, ['g', 1.07], ['+', 100, 25, '+{}% de pigmento'], '925A245A925A2418', 'Aumenta o pigmento quando você estoura três manchas ou mais de uma vez.');
 
   no('ferramentas', 'vela', 'Vela', 1.5, 3.25, 'luz', T, 1, 1, 1, 4, ['d', 1.45], ['+', 0, 1, '{} vela acesa'], '101818003C3C3C7E', 'Acende uma vela que fere manchas onde o pincel fica parado.');
