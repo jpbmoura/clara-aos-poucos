@@ -103,7 +103,8 @@ func _salvo_antigo() -> void:
 ## A ficha diz quanto o pote aumenta, sem mudar o valor que o jogo usa.
 func _medidas() -> void:
 	var p: Progresso = j.prog
-	_confere("quanto o pote faz", p.descreve("forca", 0, true) == "+0% > +20% de força" and p.descreve("ressaca", 1, true) == "uma onda a cada 6 > 4 batidas"
+	_confere("quanto o pote faz", p.descreve("forca", 0, true) == "+0% > +20% de força" and p.descreve("ressaca", 1, true) == "uma pancada a cada 6 > 4 batidas"
+		and p.descreve("respingo", 1, true) == "+23% > +47% de área" and p.descreve("poca", 3) == "+100% de área" and _perto(p.efeito("respingo"), 30.0 + 7.0 * p.niveis.respingo)
 		and p.descreve("tampa", 1) == "4% mais devagar" and _perto(p.valor("forca", 1), 120.0), p.descreve("forca", 0, true))
 
 ## Braço solto e Corpo todo na força, Enxágue e Enxurrada na limpeza: cada nível multiplica por mais que o anterior.

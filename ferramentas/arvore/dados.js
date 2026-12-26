@@ -22,6 +22,7 @@ var RAMOS = {
 };
 
 // v: ['x', base, passo, unidade] = base * passo^nível   ['+', base, passo, unidade] = base + passo * nível
+// Sexto valor de v: quanto do número cru vale 100% na ficha, para o que o jogo conta em blocos.
 // s: efeito na simulação: d dano, t segundos, g ganho, n manchas, l limpeza, a anil
 // trava: só abre com o pote anterior cheio. Tinta: abre quando o quadro "faixa" chega.
 var ARVORE = [];
@@ -70,8 +71,8 @@ var ARVORE = [];
   no('pigmento', 'dobra', 'Dobra', 2, 2, 'enxame', P, 0.9, 2.22, 5, 5, ['g', 1.08], ['+', 0, 8, '{}% de chance'], '00A7A147A4A70000', 'Dá chance de a mancha render o dobro de pigmento.');
   no('pigmento', 'lupa', 'Lupa', 4, 2, 'pepita', A, 3, 1, 1, 2, ['g', 1.03], ['+', 0, 1, '{} pista por vez'], '38448282443C0603', 'Faz as pistas escondidas brilharem quando o pincel passa perto.');
   // ---- Respingo e estouro
-  no('limpeza', 'respingo', 'Respingo', -1, 1, 'forca', P, 0.7, 1.88, 10, 1, ['l', 7], ['+', 30, 7, '{} blocos por mancha'], '104418BC3D184210', 'Aumenta a área que cada mancha limpa ao estourar.');
-  no('limpeza', 'poca', 'Poça', -1, 2, 'respingo', P, 0.8, 2.22, 10, 5, ['l', 10], ['+', 0, 10, '+{} blocos por mancha'], '914A3CFE7F3C5289', 'Aumenta a área que cada mancha limpa ao estourar.', 1);
+  no('limpeza', 'respingo', 'Respingo', -1, 1, 'forca', P, 0.7, 1.88, 10, 1, ['l', 7], ['+', 30, 7, '+{}% de área', 0, 30], '104418BC3D184210', 'Aumenta a área que cada mancha limpa ao estourar.');
+  no('limpeza', 'poca', 'Poça', -1, 2, 'respingo', P, 0.8, 2.22, 10, 5, ['l', 10], ['+', 0, 10, '+{}% de área', 0, 30], '914A3CFE7F3C5289', 'Aumenta a área que cada mancha limpa ao estourar.', 1);
   no('limpeza', 'esponja', 'Esponja', -2, 1, 'respingo', P, 1.2, 2.22, 5, 2, ['l', 4], ['+', 0, 3, '{} blocos por batida'], '7EFFDBFFB7FF7E00', 'Faz o pincel limpar o quadro por onde passa.');
   no('limpeza', 'enxague', 'Enxágue', -2, 2, 'respingo', P, 1, 2.5, 4, 7, ['l', 18], ['^', 100, 1.2, '+{}% de área', 0.1], '183C7EFFFF7E0055', 'Aumenta toda a área que você limpa.');
   no('limpeza', 'enxurrada', 'Enxurrada', -3, 2, 'enxague', P, 2, 2.2, 5, 9, ['l', 26], ['^', 100, 1.2, '+{}% de área', 0.1], 'C6EF39C6EF39C6EF', 'Aumenta toda a área que você limpa.', 1);
@@ -86,10 +87,10 @@ var ARVORE = [];
   no('ferramentas', 'luzligeira', 'Luz ligeira', 0, 5.25, 'luzforte', P, 0.9, 1.99, 5, 3, ['d', 1.06], ['x', 100, 1.2, '+{}% de velocidade'], '88CC66333366CC88', 'Aumenta a velocidade das luzes.');
   no('ferramentas', 'luz3', 'Outras luzes', 0, 6.25, 'luzligeira', A, 27, 2, 2, 4, ['d', 1.2], ['+', 1, 1, '{} luz|{} luzes'], 'E0A0E70577507000', 'Aumenta a quantidade de luzes.');
 
-  no('ferramentas', 'mare', 'Maré', -1.5, 3.25, 'luz', T, 1, 1, 1, 3, ['d', 1.45], ['+', 0, 1, '{} onda a cada 8 batidas'], '0030488502609609', 'Solta uma onda que fere as manchas em volta, até debaixo da água.');
-  no('ferramentas', 'cheia', 'Maré cheia', -1.5, 4.25, 'mare', P, 0.8, 1.99, 6, 3, ['d', 1.08], ['+', 100, 40, '+{}% de força'], '3048840330488403', 'Aumenta a força e o alcance da onda da Maré.');
-  no('ferramentas', 'ressaca', 'Ressaca', -1.5, 5.25, 'cheia', A, 16, 1.8, 2, 3, ['d', 1.14], ['+', 8, -2, 'uma onda a cada {} batidas'], '3C4281808F834538', 'Diminui o tempo entre as ondas da Maré.');
-  no('ferramentas', 'sal', 'Sal', -1.5, 6.25, 'ressaca', P, 1, 2.11, 5, 3, ['d', 1.09], ['+', 0, 20, '+{}% de dano'], '24004900183C7EFF', 'Aumenta o dano em manchas que estão sobre a pintura limpa.');
+  no('ferramentas', 'mare', 'Tambor', -1.5, 3.25, 'luz', T, 1, 1, 1, 3, ['d', 1.45], ['+', 0, 1, '{} pancada a cada 8 batidas'], '42247E81FFA5DB7E', 'Toca um tambor que fere as manchas em volta do pincel.');
+  no('ferramentas', 'cheia', 'Tambor grande', -1.5, 4.25, 'mare', P, 0.8, 1.99, 6, 3, ['d', 1.08], ['+', 100, 40, '+{}% de força'], '3CC381FFA5DBFF7E', 'Aumenta a força e o alcance do tambor.');
+  no('ferramentas', 'ressaca', 'Rufo', -1.5, 5.25, 'cheia', A, 16, 1.8, 2, 3, ['d', 1.14], ['+', 8, -2, 'uma pancada a cada {} batidas'], '996624007EFFA57E', 'Diminui o tempo entre as pancadas do tambor.');
+  no('ferramentas', 'sal', 'Fundo limpo', -1.5, 6.25, 'ressaca', P, 1, 2.11, 5, 3, ['d', 1.09], ['+', 0, 20, '+{}% de dano'], '183C3C1800FF81FF', 'Aumenta o dano em manchas que estão sobre a pintura limpa.');
   no('pigmento', 'rede', 'Rede', 4, -1, 'veio', P, 1, 2.11, 5, 3, ['g', 1.07], ['+', 100, 25, '+{}% de pigmento'], '925A245A925A2418', 'Aumenta o pigmento quando você estoura três manchas ou mais de uma vez.');
 
   no('ferramentas', 'vela', 'Vela', 1.5, 3.25, 'luz', T, 1, 1, 1, 4, ['d', 1.45], ['+', 0, 1, '{} vela acesa'], '101818003C3C3C7E', 'Acende uma vela que fere manchas onde o pincel fica parado.');

@@ -213,7 +213,7 @@ func trazer(n: int) -> void:
 		m.molhada = true
 		m.ao_nascer()
 
-## Onda do upgrade Maré: sai do cursor e atinge até o que está debaixo da água.
+## Anel de dano, como o do Tambor (id "mare"): sai do centro e atinge até o que está debaixo da água.
 func soltar_anel(centro: Vector2, dano: float, alcance: float, c := Color(0.75, 0.92, 1.0)) -> void:
 	_aneis.append([centro, 60.0, dano, {}, alcance, c])
 
