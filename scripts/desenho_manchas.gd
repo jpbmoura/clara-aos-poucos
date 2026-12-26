@@ -20,8 +20,7 @@ var contraste := false
 var _folhas := {}
 
 func desenhar(em: CanvasItem, m: Mancha) -> void:
-	var nome := "ouro" if m.ouro else ("no_%d" % quadro if m.firme else m.tipo)
-	var folha := _folha(nome)
+	var folha := _folha_de(m)
 	var coluna := _variante(m, folha) * FASES + int(m.idade * RITMO + absf(m.vgiro) * 9.0) % FASES
 	if m.caida > 0.0:
 		# caída: só o contorno, e a tinta volta a crescer dentro dele
@@ -58,6 +57,14 @@ func desenhar(em: CanvasItem, m: Mancha) -> void:
 		_carimbar(em, folha, CLARAO, coluna, m.p, tamanho, Color(1, 1, 1, m.clarao * m.clarao * (0.4 if m.firme else 0.8) * claroes))
 	if m.anel or m.ouro:
 		_orbitar(em, m)
+
+## A mancha inteira, ampliada em pixels exatos para caber em `lado`: o retrato dela no cartão da primeira vez.
+func retrato(em: CanvasItem, m: Mancha, centro: Vector2, lado: float, idade: float, forca: float) -> void:
+	var folha := _folha_de(m)
+	var arte := folha.get_height() / LINHAS
+	var amplia := clampi(int(lado / arte), 1, 9)
+	var coluna := _variante(m, folha) * FASES + int(idade * RITMO) % FASES
+	_carimbar(em, folha, 0, coluna, centro, amplia / PIXEL, Color(1, 1, 1, forca))
 
 func _linha_da_vida(m: Mancha) -> int:
 	return VIDAS - clampi(int(ceil(m.hp / m.cheio * VIDAS)), 1, VIDAS)
@@ -121,6 +128,9 @@ func janela(em: CanvasItem, r: Rect2, aberta: bool, a_caminho: bool) -> void:
 		em.draw_rect(r, Color(1.0, 0.85, 0.5, 0.22 if a_caminho else 0.12))
 	em.draw_rect(r, Color(ESCURO, 0.8), false, 14.0)
 	em.draw_rect(r, Color("ffd05c") if aberta else Color(0.5, 0.5, 0.55, 0.6), false, 6.0)
+
+func _folha_de(m: Mancha) -> Texture2D:
+	return _folha("ouro" if m.ouro else ("no_%d" % quadro if m.firme else m.tipo))
 
 func _folha(nome: String) -> Texture2D:
 	if not _folhas.has(nome):

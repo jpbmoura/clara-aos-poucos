@@ -73,7 +73,8 @@ func _preparar(cena: Dictionary) -> void:
 		for par: String in _op.tem.split(","):
 			prog.niveis[par.get_slice(":", 0)] = par.get_slice(":", 1).to_int()
 	prog.quadro = c.tela
-	prog.frases = ["golpe", "centro", "solvente", "limpo", "gota", "anil", "pista", "no"]     # sem as frases da primeira vez
+	prog.frases = ["golpe", "centro", "solvente", "pista"]     # sem as frases e os cartões da primeira vez
+	j.licoes.sem_cartoes = true
 	var f := prog.ficha()
 	f.runs = int(_op.get("runs", "3"))
 	f.camadas = _limpo(prog.atual()) if c.get("limpo", false) else _mancha(prog.atual(), c)

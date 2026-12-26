@@ -152,6 +152,18 @@ func _caderno() -> void:
 	prog.quadro = 0
 	c.free()
 
+## Todo tipo de mancha tem cartão, e o texto dele cabe em quatro linhas ao lado do retrato, também com a letra grande.
+func _cartoes() -> void:
+	var ids: Array = prog.ondas.tipos.keys().filter(func(t: String) -> bool: return t not in Novidades.SEM_FICHA)
+	var novidades := Novidades.new()
+	for id: String in ids + ["ouro", "pano", "evapora", "mao"]:
+		var ficha := novidades.ficha(id)
+		if ficha.is_empty():
+			_falha("%s não tem cartão em novidades.gd" % id)
+			continue
+		_cabe_em(ficha[1], 52, Cartao.LARG - Cartao.MARGEM * 2.0 - Cartao.RETRATO, 5, "cartão de %s" % id)
+		_cabe(ficha[0], 64, Cartao.LARG - Cartao.MARGEM * 2.0 - Cartao.RETRATO, "título do cartão de %s" % id)
+
 func _telas() -> void:
 	_caderno()
 	_cabe(tr("CADERNO_AZUL") + "    " + tr("CADERNO_SEM_AZUL"), 36, Caderno.LUGAR.size.x, "versões no caderno")
@@ -184,8 +196,9 @@ func _telas() -> void:
 	_cabe(tr("RESUMO_RECORDE") % [24, 999, Idioma.inteiro(12345678)] + tr("RESUMO_ANIL") % 12, 22, Atelie.LF, "resumo da run")
 	_cabe(tr("PAREDE_PISTAS") % [3, 3], 34, 330.0, "pistas na parede")
 	_cabe(tr("CARTA_VER_UPGRADES"), 42, 720.0, "convite da chegada")
-	for s: String in [tr("LICAO_GOLPE"), tr("LICAO_CENTRO"), tr("LICAO_SOLVENTE"), tr("LICAO_GOTA"), tr("LICAO_ANIL"), tr("LICAO_PISTA"), tr("LICAO_NO")]:
+	for s: String in [tr("LICAO_GOLPE"), tr("LICAO_CENTRO"), tr("LICAO_SOLVENTE"), tr("LICAO_PISTA")]:
 		_cabe(s, 56, 1800.0, "frase da run")
+	_cartoes()
 	_cabe(tr("FIM_CONVITE"), 60, Atelie.FICHA - 60.0, "convite do fim da demo")
 	_cabe(tr("FIM_BANCADA"), 44, 500.0, "botão do fim da demo")
 	_cabe(tr("FIM_PAGINA"), 44, Atelie.LF - 20.0, "botão da página")

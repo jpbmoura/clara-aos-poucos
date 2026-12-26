@@ -18,4 +18,5 @@ description: Cria ou altera um tipo de mancha (inimigo) de Clara, aos Poucos, em
 5. **Regras do jogo.** Toda investida é anunciada antes (preencha `mira`) e cai na batida. O jogador só move o mouse: tem de existir um lugar seguro. Visual de tinta viva, sem rosto.
 6. **Desenho.** Uma folha em `arte/manchas/<tipo>.png`, feita por `arte-fonte/manchas.py`: acrescente o tipo em `T` (raio, variantes, cores), rode e copie o PNG. O nó usa `no_<quadro>.png`. Sem folha, o jogo usa a comum ou o nó 1. Quem desenha é `scripts/desenho_manchas.gd`, que não pode sortear nada.
 7. **Prêmio ao estourar** (solvente, anil) fica em `_estourou`, em `scripts/jogo.gd`.
-8. **Confira** com `conferir-jogo`. Se a mancha só está em telas novas, as partidas das telas antigas devem continuar iguais até chegar nelas.
+8. **Cartão da primeira vez.** Título e texto em `dados/textos.csv` (`NOVA_<TIPO>` e `NOVA_<TIPO>_TEXTO`, quatro línguas) e uma linha em `scripts/novidades.gd`. Diga o que ela faz e o que o jogador deve fazer, em duas ou três frases de gente. `teste_idiomas.gd` acusa tipo sem cartão.
+9. **Confira** com `conferir-jogo`. Se a mancha só está em telas novas, as partidas das telas antigas devem continuar iguais até chegar nelas.
