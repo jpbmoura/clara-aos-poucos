@@ -5,10 +5,10 @@ from pathlib import Path
 
 FPS = 60
 # (captura, quadro), na ordem em que aparecem na loja
-FOTOS = [('casamento', 452), ('praia1', 820), ('bancada', 150), ('berco', 555), ('casamento', 700), ('berco', 378), ('fecho_praia', 508)]        # a última é a pintura pronta, com Clara; sem pistas, cartas, nós nem quadros depois de A Praia
+FOTOS = [('casamento', 280), ('praia1', 700), ('bancada', 100), ('berco', 745), ('casamento', 815), ('berco', 385), ('fecho_praia', 508)]        # a última é a pintura pronta, com Clara; sem pistas, cartas, nós nem quadros depois de A Praia
 # nome: (captura, primeiro quadro, último quadro)
-CURTOS = {'casamento': ('casamento', 370, 535), 'berco': ('berco', 500, 680)}        # só a limpeza; maré e nó se descobrem jogando
-MINIATURA = ('casamento', 452)
+CURTOS = {'casamento': ('casamento', 245, 410), 'berco': ('berco', 710, 890)}        # só a limpeza; maré e nó se descobrem jogando
+MINIATURA = ('casamento', 280)
 SUFIXO = {'pt': 'brazilian', 'en': 'english', 'es': 'latam', 'zh': 'schinese'}        # a Steam lê o idioma no nome do arquivo
 LARGURA = 780
 LIMITE = 5_000_000                                  # bytes por arquivo da descrição
