@@ -205,19 +205,11 @@
   "丝带红"
  ],
  "ramos": {
-  "Pincelada": "笔触",
-  "Solvente": "溶剂",
-  "Colheita": "收获",
+  "Força": "力量",
   "Limpeza": "清洁",
-  "Segunda luz": "第二道光",
-  "Maré": "潮汐",
-  "Vela": "蜡烛",
-  "Pêndulo": "摆锤",
-  "Giz": "粉笔",
-  "Par": "舞伴",
-  "Trilho": "铁轨",
-  "Cantiga": "歌谣",
-  "Obra inteira": "全作"
+  "Solvente": "溶剂",
+  "Pigmento": "色粉",
+  "Ferramentas": "工具"
  },
  "upgrades": {
   "forca": {"nome": "力道", "texto": "每一笔对污渍造成更多伤害。", "unidade": "{}%"},

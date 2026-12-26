@@ -411,7 +411,7 @@ func _ficha() -> void:
 	_compra(u, pai, cor)
 
 func _meio_da_ficha(u: Dictionary, n: int, ramo: String, medida: String, cor: Color) -> void:
-	_txt(ramo, XF, 686, 26, Bancada.AREIA)
+	_txt(ramo, XF, 686, 26, Color(u.cor).lightened(0.35))
 	var alto := Idioma.atual == "zh"      # a linha chinesa é mais alta: a letra encolhe e os níveis descem um pouco
 	_paragrafo(u.texto, XF, 718 if alto else 722, LF, 28 if alto else 30)
 	for i in int(u.max):
@@ -422,7 +422,7 @@ func _meio_da_ficha(u: Dictionary, n: int, ramo: String, medida: String, cor: Co
 func _meio_grande(u: Dictionary, n: int, ramo: String, medida: String) -> void:
 	var niveis := "%d/%d" % [n, u.max]
 	var cabe := LF - Letra.largura(_fonte, niveis, 34) - 20.0
-	_txt(ramo, XF, 688, 26, Bancada.AREIA, cabe)
+	_txt(ramo, XF, 688, 26, Color(u.cor).lightened(0.35), cabe)
 	draw_string(_fonte, Vector2(XF, 688), niveis, HORIZONTAL_ALIGNMENT_RIGHT, LF, 34, Bancada.AREIA)
 	var tam := Letra.bloco(_fonte, u.texto, 28, Vector2(LF, 104))
 	_paragrafo(u.texto, XF, 694 + _fonte.get_ascent(tam), LF, tam)

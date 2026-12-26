@@ -62,6 +62,8 @@ func _init() -> void:
 	await process_frame
 	j.set_process(false)
 	_todos_tem_codigo()
+	_ramos()
+	_salvo_antigo()
 	_degraus()
 	_vela(); _pendulo(); _giz(); _par(); _trilho(); _cantiga(); _obra()
 	print("%d falhas" % _falhas)
@@ -77,6 +79,25 @@ func _todos_tem_codigo() -> void:
 		if not ('"%s"' % u.id) in tudo and not ("niveis.%s" % u.id) in tudo:
 			sem.append(u.id)
 	_confere("todo pote tem código", sem.is_empty(), ", ".join(sem))
+
+## Cada tipo segue por um ramo só: todo pote sai de outro do mesmo tipo, menos o primeiro, que sai da Força.
+func _ramos() -> void:
+	var lugares := {}
+	var saem := {}
+	var ok := true
+	for u: Dictionary in j.prog.upgrades:
+		ok = ok and not lugares.has(Vector2(u.x, u.y))
+		lugares[Vector2(u.x, u.y)] = u.id
+		if u.pai != "" and j.prog.u(u.pai).ramo != u.ramo:
+			ok = ok and u.pai == "forca"
+			saem[u.ramo] = saem.get(u.ramo, 0) + 1
+	_confere("um ramo para cada tipo", ok and saem.size() == j.prog.ramos.size() - 1 and saem.values().max() == 1, str(saem))
+
+## Progresso de antes de a árvore ser reorganizada: o pote comprado continua à venda, mesmo sem o anterior de hoje.
+func _salvo_antigo() -> void:
+	_run({ forca = 1, embalo = 1, mestre = 2 })
+	var p: Progresso = j.prog
+	_confere("pote comprado antes da reorganização", p.aberto(p.u("embalo")) and p.aberto(p.u("mestre")) and not p.aberto(p.u("elo")))
 
 ## Braço solto e Corpo todo na força, Enxágue e Enxurrada na limpeza: cada nível multiplica por mais que o anterior.
 func _degraus() -> void:

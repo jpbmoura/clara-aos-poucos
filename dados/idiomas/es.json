@@ -205,19 +205,11 @@
   "Rojo de la cinta"
  ],
  "ramos": {
-  "Pincelada": "Pincelada",
-  "Solvente": "Disolvente",
-  "Colheita": "Cosecha",
+  "Força": "Fuerza",
   "Limpeza": "Limpieza",
-  "Segunda luz": "Segunda luz",
-  "Maré": "Marea",
-  "Vela": "Vela",
-  "Pêndulo": "Péndulo",
-  "Giz": "Tiza",
-  "Par": "Pareja",
-  "Trilho": "Vía",
-  "Cantiga": "Canción",
-  "Obra inteira": "La obra entera"
+  "Solvente": "Disolvente",
+  "Pigmento": "Pigmento",
+  "Ferramentas": "Herramientas"
  },
  "upgrades": {
   "forca": {"nome": "Fuerza", "texto": "Cada pincelada quita más vida a las manchas.", "unidade": "{}%"},

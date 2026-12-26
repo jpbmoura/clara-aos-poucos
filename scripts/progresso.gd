@@ -10,6 +10,7 @@ const TELAS_V1: Array[String] = ["casamento", "berco", "praia1", "praia2"]   ## 
 
 var quadros: Array
 var upgrades: Array
+var ramos: Array              ## os tipos de pote, na ordem da legenda: nome e cor
 var tintas: Array             ## uma por quadro: nome e cor
 var _por_id := {}
 var _quadros_pt: Dictionary    ## os arquivos como estão, em português
@@ -43,8 +44,10 @@ func _init() -> void:
 	var a := _arvore_pt
 	upgrades = (a.upgrades as Array).duplicate(true)
 	tintas = (a.tintas as Array).duplicate(true)
+	ramos = (a.ramos as Array).duplicate(true)
 	for x in upgrades:
 		_por_id[x.id] = x
+		x.cor = (a.ramos as Array).filter(func(r: Dictionary) -> bool: return r.nome == x.ramo)[0].cor
 	ondas = (load("res://dados/ondas.json") as JSON).data
 	traduzir()
 	zerar()
@@ -65,6 +68,8 @@ func traduzir() -> void:
 	for i in tintas.size():
 		tintas[i].nome = t.tintas[i] if t.has("tintas") else a.tintas[i].nome
 		tintas[i].quadro = t.nomes[i] if t.has("nomes") else a.tintas[i].quadro
+	for i in ramos.size():
+		ramos[i].nome = t.get("ramos", {}).get(a.ramos[i].nome, a.ramos[i].nome)
 	for i in upgrades.size():
 		var de: Dictionary = a.upgrades[i]
 		var novo: Dictionary = t.get("upgrades", {}).get(de.id, de)
@@ -152,14 +157,17 @@ func no_teto(x: Dictionary) -> bool:
 	return niveis[x.id] >= x.max
 
 ## O pote já foi revelado: o anterior foi comprado ou, para as ferramentas, a tinta do quadro chegou.
+## O que já tem nível continua à venda, mesmo que o anterior tenha mudado depois que o progresso foi salvo.
 func visivel(x: Dictionary) -> bool:
+	if niveis[x.id] > 0:
+		return true
 	if x.moeda == "tinta":
 		return quadro_num() >= int(x.faixa)
 	return x.pai == "" or niveis[x.pai] > 0
 
 ## Já pode ser comprado, se houver saldo. Alguns pedem o anterior cheio.
 func aberto(x: Dictionary) -> bool:
-	return visivel(x) and (not x.trava or no_teto(u(x.pai)))
+	return visivel(x) and (not x.trava or niveis[x.id] > 0 or no_teto(u(x.pai)))
 
 func saldo(x: Dictionary) -> float:
 	return pixels if x.moeda == "pixels" else float(anil if x.moeda == "anil" else tinta)

@@ -205,19 +205,11 @@
   "Ribbon Red"
  ],
  "ramos": {
-  "Pincelada": "Stroke",
-  "Solvente": "Solvent",
-  "Colheita": "Harvest",
+  "Força": "Strength",
   "Limpeza": "Cleaning",
-  "Segunda luz": "Second Light",
-  "Maré": "Tide",
-  "Vela": "Candle",
-  "Pêndulo": "Pendulum",
-  "Giz": "Chalk",
-  "Par": "Partner",
-  "Trilho": "Rails",
-  "Cantiga": "Song",
-  "Obra inteira": "The Whole Work"
+  "Solvente": "Solvent",
+  "Pigmento": "Pigment",
+  "Ferramentas": "Tools"
  },
  "upgrades": {
   "forca": {"nome": "Strength", "texto": "Each stroke takes more life from the stains.", "unidade": "{}%"},

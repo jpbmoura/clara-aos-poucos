@@ -15,6 +15,7 @@ const AREIA := Color("d3b492")
 const CREME := Color("fff1d6")
 const OURO := Color("ffd05c")
 const ANIL := Color("cbb4ff")
+const LEGENDA := 60.0         ## altura da faixa com os tipos, embaixo da árvore
 const PODE := Color("7fe05a")       ## borda e luz dos potes que o saldo já paga
 
 var prog: Progresso
@@ -80,7 +81,7 @@ func _enquadrar() -> void:
 		r = r.expand(p) if tem else Rect2(p, Vector2.ZERO)
 		tem = true
 	r = r.grow_individual(95, 95, 95, 125)
-	var cabe := size - Vector2(0, margem_baixo)
+	var cabe := size - Vector2(0, margem_baixo + LEGENDA)
 	_alvo_z = clampf(minf(cabe.x / r.size.x, cabe.y / r.size.y), 0.3, 1.0)
 	_alvo_v = cabe / 2.0 - r.get_center() * _alvo_z
 
@@ -143,7 +144,7 @@ func andar(d: Vector2) -> void:
 func _seguir_escolhido() -> void:
 	var u := prog.u(sel)
 	var p := _alvo_v + Vector2(u.x, u.y) * CEL * _alvo_z
-	_alvo_v += p.clamp(Vector2(95, 95), size - Vector2(95, 125.0 + margem_baixo)) - p
+	_alvo_v += p.clamp(Vector2(95, 95), size - Vector2(95, 125.0 + margem_baixo + LEGENDA)) - p
 
 func aproximar(f: float) -> void:
 	pelo_mouse = false
@@ -194,11 +195,9 @@ func _process(dt: float) -> void:
 
 # ---------- desenho ----------
 
+## A cor diz o tipo do pote; as ferramentas de cada quadro levam a cor da tinta que as abre.
 func _cor(u: Dictionary) -> Color:
-	match u.moeda:
-		"tinta": return Color(prog.cor_tinta(u).cor)
-		"anil": return Color("7d57cf")
-	return Color("c4683f")
+	return Color(prog.cor_tinta(u).cor if u.moeda == "tinta" else u.cor)
 
 func _draw() -> void:
 	draw_texture_rect_region(_fundo, Rect2(Vector2.ZERO, size), Rect2(position / 4.0, size / 4.0))
@@ -211,9 +210,37 @@ func _draw() -> void:
 			_brilho(u)
 	for u in prog.upgrades:
 		_pote(u)
+	if not prog.acabou():
+		_legenda()
 	for g in _gotas:
 		var m: float = 5.0 + 5.0 * g[2]
 		draw_rect(Rect2(g[0] - Vector2(m, m), Vector2(m, m) * 2.0), Color(g[3], minf(1.0, g[2] * 2.0)))
+
+## Os tipos que já apareceram, com a cor de cada um e quantos potes dele o saldo paga.
+func _legenda() -> void:
+	var tipos := []
+	var soma := 0.0
+	for r: Dictionary in prog.ramos:
+		var dele := prog.upgrades.filter(func(u: Dictionary) -> bool: return u.ramo == r.nome and prog.estado(u) != "")
+		if dele.is_empty():
+			continue
+		tipos.append([r, dele.filter(prog.pode).size()])
+		soma += _fonte.get_string_size(r.nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x
+	var faixa := Rect2(20, size.y - margem_baixo - LEGENDA, size.x - 40.0, 48)
+	draw_rect(faixa, Color(BREU, 0.72))
+	draw_rect(Rect2(faixa.position, Vector2(faixa.size.x, 4)), TABUA)
+	var folga := minf(56.0, (faixa.size.x - 24.0 - soma) / tipos.size() - 84.0)
+	var x := faixa.position.x + 32.0
+	var y := faixa.position.y + 26.0
+	for t: Array in tipos:
+		_disco_de_luz(Vector2(x, y), 14.0, PAPEL)
+		_disco_de_luz(Vector2(x, y), 10.0, Color(t[0].cor))
+		draw_string(_fonte, Vector2(x + 24.0, y + 11.0), t[0].nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 32, CREME)
+		x += 24.0 + _fonte.get_string_size(t[0].nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x
+		if t[1] > 0:
+			_disco_de_luz(Vector2(x + 26.0, y), 16.0, PODE.darkened(0.45))
+			draw_string(_fonte, Vector2(x + 6.0, y + 10.0), str(t[1]), HORIZONTAL_ALIGNMENT_CENTER, 40, 28, CREME)
+		x += 60.0 + folga
 
 ## A luz do pote que espera no jogo completo: a mesa escurece e ele fica aceso, tremendo como chama.
 func _acender(u: Dictionary) -> void:
@@ -279,10 +306,11 @@ func _pote(u: Dictionary) -> void:
 	if sel == u.id:
 		_anel(c, m + 14.0, 3.0, CREME, 3)
 	var txt := ""
-	var cor := AREIA.darkened(0.12)
+	var cor := (ANIL if u.moeda == "anil" else AREIA).darkened(0.2)
 	if s != "sombra" and s != "fechado":
 		if prog.no_teto(u):
-			txt = tr("POTE_CHEIO_CURTO") if u.max > 1 else ""
+			txt = tr("POTE_CHEIO_CURTO") if u.max > 1 and _z > 0.42 else ""      # de longe, só os preços
+			cor = AREIA.darkened(0.2)
 		elif u.moeda == "tinta":
 			txt = tr("MOEDA_TINTA_1") % 1
 			if s == "pode":
