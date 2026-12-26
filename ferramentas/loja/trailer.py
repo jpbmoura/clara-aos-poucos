@@ -45,9 +45,11 @@ LIMPO = 508                                         # quadro de fecho_praia com 
 LUZ = 40                                            # quadro da cena final em que a luz sai de Clara, junto com o som
 FIM = 2                                             # compassos do cartão final
 TOTAL = ABRE + sum(r[2] for r in ROTEIRO) + FIM
-# volume de cada camada do Choro: (compasso depois da abertura, valores). No laço, só o piano, com o fim da volta que leva ao começo do tema
-MISTURA = [(-ABRE, dict(piano=.7)), (0, dict(melodia=1, harmonia=1, batida=1, brilho=.5)), (4, dict(melodia=1, harmonia=1, batida=.55, brilho=.2)), (5, dict(melodia=1, harmonia=1, batida=1, brilho=.7)),
-           (10, dict(melodia=1, harmonia=.35, batida=0, brilho=0)), (11, dict(melodia=1, harmonia=1, batida=0, brilho=.9)), (12, dict(melodia=.5, harmonia=.6, batida=0, brilho=.6, piano=.8))]
+# volume de cada camada: (compasso depois da abertura, valores). O Choro no laço e do fim em diante, a Pulso escuro no jogo (Jota).
+# No laço, só o piano, com o fim da volta que leva ao começo do tema; na bancada, a Pulso abafada, como no jogo
+MISTURA = [(-ABRE, {'choro-piano': .7}),
+           (0, {'pulso-melodia': 1, 'pulso-harmonia': 1, 'pulso-batida': 1, 'pulso-brilho': .6}), (4, {'pulso-abafada': .95}), (5, {'pulso-melodia': 1, 'pulso-harmonia': 1, 'pulso-batida': 1, 'pulso-brilho': 1}),
+           (10, {'choro-melodia': 1, 'choro-harmonia': .35}), (11, {'choro-melodia': 1, 'choro-harmonia': 1, 'choro-brilho': .9}), (12, {'choro-melodia': .5, 'choro-harmonia': .6, 'choro-brilho': .6, 'choro-piano': .8})]
 
 def f(b): return round(b * COMP)
 def marcas(cap, cena): return [int(q) for q in re.findall(r'MARCA quadro=(\d+)', (cap / f'{cena}.txt').read_text())]
@@ -102,8 +104,8 @@ def le_audio(arq, de=0., dura=None):
     return np.frombuffer(subprocess.run(c, check=True, capture_output=True).stdout, np.float32).reshape(-1, 2).copy()
 def trilha(cap, roteiro, saida, mistura=MISTURA, total=TOTAL, efeitos=.55):
     sr = 48000; n = round(f(total) / FPS * sr); r = np.zeros((n, 2), np.float32); t = np.arange(n) / sr * FPS / COMP
-    for c in ('melodia', 'harmonia', 'batida', 'brilho', 'piano'):
-        x = le_audio(RAIZ / f'audio/choro-{c}.ogg'); x = np.concatenate([x[-round(f(ABRE) / FPS * sr):], x, x])[:n]; pts = []
+    for c in sorted({c for _, v in mistura for c in v}):
+        x = le_audio(RAIZ / f'audio/{c}.ogg'); x = np.concatenate([x[-round(f(ABRE) / FPS * sr):], x, x])[:n]; pts = []
         for i, (b, v) in enumerate([(b + ABRE, v) for b, v in mistura]): pts += [(b - (.02 if i else 0), pts[-1][1] if pts else v.get(c, 0)), (b + (.12 if i else 0), v.get(c, 0))]
         r += x * np.interp(t, [p[0] for p in pts], [p[1] for p in pts])[:, None].astype(np.float32)
     b = ABRE
