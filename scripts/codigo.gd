@@ -95,7 +95,7 @@ func fechar() -> void:
 	_caixa.release_focus()
 	_cortina.visible = false
 
-## Enter de novo repete: a palavra fica na caixa.
+## Enter de novo repete: a palavra fica na caixa. Só recurso: as ferramentas continuam abrindo no quadro delas.
 func tentar(palavra: String) -> bool:
 	if palavra.strip_edges().to_lower() != PALAVRA:
 		_aviso.text = tr("CODIGO_ERRADO")
@@ -111,28 +111,13 @@ func tentar(palavra: String) -> bool:
 	usou.emit("CÓDIGO usado: +%s de pigmento, +%d de anil, +%d de tinta" % [Progresso.numero(veio.pixels), veio.anil, veio.tinta])
 	return true
 
-## De cada moeda, o que falta para encher todos os potes à vista: serve do primeiro quadro ao último.
-## Se nenhum pote à vista usa a moeda, vale o preço do mais barato que ainda vai aparecer.
+## De cada moeda, o que falta para encher a árvore inteira, com os potes que ainda não apareceram.
 static func presente(prog: Progresso) -> Dictionary:
 	var soma := { "pixels": 0.0, "anil": 0.0, "tinta": 0.0 }
-	var barato := { "pixels": INF, "anil": INF, "tinta": INF }
 	for x: Dictionary in prog.upgrades:
-		if prog.no_teto(x):
-			continue
-		var c := float(prog.custo(x))
-		barato[x.moeda] = minf(barato[x.moeda], c)
-		if prog.visivel(x):
-			soma[x.moeda] += _para_encher(prog, x)
-	for m: String in soma:
-		if soma[m] == 0.0 and barato[m] < INF:
-			soma[m] = barato[m]
-	return soma
-
-static func _para_encher(prog: Progresso, x: Dictionary) -> float:
-	var tinha: int = prog.niveis[x.id]
-	var soma := 0.0
-	while not prog.no_teto(x):
-		soma += prog.custo(x)
-		prog.niveis[x.id] += 1
-	prog.niveis[x.id] = tinha
+		var tinha: int = prog.niveis[x.id]
+		while not prog.no_teto(x):
+			soma[x.moeda] += prog.custo(x)
+			prog.niveis[x.id] += 1
+		prog.niveis[x.id] = tinha
 	return soma

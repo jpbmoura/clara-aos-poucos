@@ -25,12 +25,16 @@ func _init() -> void:
 				j.prog.niveis[x.id] = maxi(1, int(x.max) - 1)
 		_confere("tela %d: palavra errada não dá nada" % quadro, not c.tentar("azul") and j.prog.pixels == 0.0 and j.prog.anil == 0 and j.prog.tinta == 0)
 		_confere("tela %d: o código dá as três moedas" % quadro, c.tentar(" Tinta ") and j.prog.pixels > 0.0 and j.prog.anil > 0 and (j.prog.tinta > 0 or quadro == 24))
-		var pagos := true
-		for x: Dictionary in j.prog.upgrades.filter(func(u: Dictionary) -> bool: return j.prog.aberto(u) and not j.prog.no_teto(u)):
-			while not j.prog.no_teto(x) and pagos:
-				pagos = j.prog.comprar(x)
-		_confere("tela %d: e enche cada pote aberto" % quadro, pagos)
-		_confere("tela %d: o total acompanha" % quadro, j.prog.total >= j.prog.pixels)
+		_confere("tela %d: nenhuma ferramenta abre antes da hora" % quadro, j.prog.upgrades.all(func(x: Dictionary) -> bool: return x.moeda != "tinta" or j.prog.niveis[x.id] > 0 or not j.prog.visivel(x) or int(x.faixa) <= j.prog.quadro_num()))
+		var total: float = j.prog.total
+		j.prog.quadro = 24                # os quadros passam, sem ganhar mais nada
+		var comprou := true
+		while comprou:
+			comprou = false
+			for x: Dictionary in j.prog.upgrades:
+				comprou = j.prog.comprar(x) or comprou
+		_confere("tela %d: um uso só compra a árvore inteira" % quadro, j.prog.upgrades.all(j.prog.no_teto))
+		_confere("tela %d: o total acompanha" % quadro, total >= j.prog.pixels and total > 0.0)
 	_confere("o diário é avisado a cada uso", ditos.size() == 4 and ditos[0].begins_with("CÓDIGO usado: "))
 	print("\n".join(ditos))
 	_confere("no editor existe, sem o botão", Codigo.ligado() and not c._botao.visible)
