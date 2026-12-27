@@ -1,9 +1,10 @@
 extends "res://scripts/manchas/no.gd"
 ## O nó de O Quintal: o próprio balanço, preso ao galho. Quanto mais ferido, mais alto vai, e na segunda metade da vida
-## chega ao alto da tela (GDD, "O nó"). Atira nas pontas do arco. Números em dados/ondas.json, em tipos.no_balanco:
+## chega ao alto da tela (GDD, "O nó"). Atira nas pontas do arco e, sacudindo o galho, derruba folhas do alto. Números em dados/ondas.json, em tipos.no_balanco:
 ##   pino     onde a corda se prende, em blocos
 ##   corda    comprimento, em unidades do mundo
 ##   angulos  abertura com a vida cheia, na metade e daí em diante, em radianos
+##   folhas   quantas caem por compasso: [primeira metade da vida, segunda]
 
 var _d: Dictionary
 var _abre := 0.0
@@ -22,6 +23,8 @@ func mover(dt: float, _dir: Vector2, _dist: float) -> void:
 func compasso(tempo: int) -> void:
 	if tempo == 2:
 		disparar(6 if hp > cheio * 0.5 else 10)
+	elif tempo == 0:
+		chover(int(_d.folhas[0 if hp > cheio * 0.5 else 1]))
 
 func onde_bater() -> Vector2:
 	var longe := Vector2(sin(_abre), cos(_abre)) * float(_d.corda)

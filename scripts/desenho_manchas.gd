@@ -12,6 +12,7 @@ const CONTORNO := 6
 const FASES := 4
 const RITMO := 5.0             ## fases do balanço por segundo
 const PARADO := 60.0          ## abaixo desta velocidade, o pêndulo está na ponta do arco
+const PROTEGIDA := Color(0.55, 0.55, 0.72)      ## quase não sofre dano agora
 const ESCURO := Color(0.02, 0.02, 0.03)
 
 var quadro := 1                ## escolhe o desenho do nó
@@ -43,6 +44,9 @@ func desenhar(em: CanvasItem, m: Mancha) -> void:
 	if m.tipo == "gota" and m.idade > m.validade - 3.0 and fmod(m.idade, 0.4) < 0.16:      # vai secar
 		_carimbar(em, folha, CONTORNO, coluna, m.p, m.escala, Color(1, 1, 1, 0.6))
 		return
+	if m.tipo == "poca":              # rasa: a pintura aparece por baixo
+		_carimbar(em, folha, 0, coluna, m.p, m.escala, Color(1, 1, 1, 0.7))
+		return
 	if m.mira != Vector2.ZERO:
 		_mirar(em, m)
 	if m.encalhe > 0.0:
@@ -51,10 +55,12 @@ func desenhar(em: CanvasItem, m: Mancha) -> void:
 	var tamanho := (1.0 - 0.16 * m.clarao) * m.escala
 	if contraste:
 		_contornar(em, folha, coluna, m.p, tamanho)
-	_carimbar(em, folha, _linha_da_vida(m), coluna, m.p, tamanho)
+	_carimbar(em, folha, _linha_da_vida(m), coluna, m.p, tamanho, Color.WHITE if m.resguardo >= 1.0 else PROTEGIDA)
+	if m.get("acesa"):
+		_vela(em, m)
 	if m.clarao > 0.2:
 		# o nó apanha sem parar: clarão fraco, para o desenho dele não sumir
-		_carimbar(em, folha, CLARAO, coluna, m.p, tamanho, Color(1, 1, 1, m.clarao * m.clarao * (0.4 if m.firme else 0.8) * claroes))
+		_carimbar(em, folha, CLARAO, coluna, m.p, tamanho, Color(1, 1, 1, m.clarao * m.clarao * (0.4 if m.firme or m.espelho else 0.8) * claroes))
 	if m.anel or m.ouro:
 		_orbitar(em, m)
 
@@ -67,6 +73,7 @@ func retrato(em: CanvasItem, m: Mancha, centro: Vector2, lado: float, idade: flo
 	_carimbar(em, folha, 0, coluna, centro, amplia / PIXEL, Color(1, 1, 1, forca))
 
 func _linha_da_vida(m: Mancha) -> int:
+	m = m.espelho if m.espelho else m
 	return VIDAS - clampi(int(ceil(m.hp / m.cheio * VIDAS)), 1, VIDAS)
 
 ## O nó de O Colo, fechado: um círculo de contas marca até onde é perto, e outro se completa enquanto o cursor fica parado.
@@ -130,7 +137,7 @@ func janela(em: CanvasItem, r: Rect2, aberta: bool, a_caminho: bool) -> void:
 	em.draw_rect(r, Color("ffd05c") if aberta else Color(0.5, 0.5, 0.55, 0.6), false, 6.0)
 
 func _folha_de(m: Mancha) -> Texture2D:
-	return _folha("ouro" if m.ouro else ("no_%d" % quadro if m.firme else m.tipo))
+	return _folha("ouro" if m.ouro else ("no_%d" % quadro if m.firme or m.espelho else m.tipo))
 
 func _folha(nome: String) -> Texture2D:
 	if not _folhas.has(nome):
@@ -156,7 +163,7 @@ func _variante(m: Mancha, folha: Texture2D) -> int:
 		return _giro(m, (m.p + m.par.p) * 0.5)
 	if m.tipo == "no_colo":
 		return 0 if m.fechada else 1
-	if m.firme and quadro == 7:
+	if quadro == 7 and (m.firme or m.espelho):
 		return _giro(m, m.campo.casa_no)
 	if m.firme and m.par:
 		return 0 if m.p.x < m.par.p.x else 1      # as metades ficam com o rasgo para dentro
@@ -178,6 +185,14 @@ func _contornar(em: CanvasItem, folha: Texture2D, coluna: int, p: Vector2, taman
 	for volta: Array in [[3.0, Color.BLACK], [2.0, Color.WHITE]]:
 		for d: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1), Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
 			_carimbar(em, folha, CLARAO, coluna, p + d * PIXEL * volta[0], tamanho, volta[1])
+
+## A chama sobre a metade acesa do nó de O Batizado: três gotas que tremem.
+func _vela(em: CanvasItem, m: Mancha) -> void:
+	var topo := m.p - Vector2(0, m.meia + 24.0)
+	var treme := sin(m.idade * 9.0) * PIXEL
+	_gota(em, topo, 6, Color("ff9a3c"), 1.0)
+	_gota(em, topo + Vector2(treme * 0.5, -5.0 * PIXEL), 4, Manchas.OURO, 1.0)
+	_gota(em, topo + Vector2(treme, -8.5 * PIXEL), 2, Color("fff6d0"), 1.0)
 
 ## A linha de uma investida anunciada.
 func _mirar(em: CanvasItem, m: Mancha) -> void:

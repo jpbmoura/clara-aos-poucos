@@ -20,7 +20,8 @@
 	"minimo": {
 		"parte": 70.0,
 		"tempo": 0.0005,
-		"luta": 0.001
+		"luta": 0.001,
+		"crosta": 12
 	},
 	"mao": {
 		"quadro": 7,
@@ -129,6 +130,98 @@
 			"valor": 0,
 			"limpa": 0
 		},
+		"no_investe": {
+			"meia": 96,
+			"vida": 1,
+			"veloz": 110,
+			"valor": 0,
+			"limpa": 0,
+			"cada": [
+				3,
+				2
+			],
+			"corre": 1200,
+			"tonta": 3.2,
+			"tiros": [
+				4,
+				6
+			]
+		},
+		"no_mobile": {
+			"meia": 96,
+			"vida": 1,
+			"veloz": 110,
+			"valor": 0,
+			"limpa": 0,
+			"pecas": 3,
+			"raio": 215,
+			"volta": 0.35,
+			"protege": 0.4,
+			"descoberta": 3
+		},
+		"no_poca": {
+			"meia": 96,
+			"vida": 1,
+			"veloz": 110,
+			"valor": 0,
+			"limpa": 0,
+			"cada": [
+				3,
+				2
+			]
+		},
+		"peca": {
+			"meia": 30,
+			"vida": 3,
+			"veloz": 0,
+			"valor": 5,
+			"limpa": 1
+		},
+		"poca": {
+			"meia": 78,
+			"vida": 1,
+			"veloz": 0,
+			"valor": 0,
+			"limpa": 0,
+			"dura": 7
+		},
+		"folha": {
+			"meia": 17,
+			"vida": 0.1,
+			"veloz": 400,
+			"valor": 0,
+			"limpa": 0
+		},
+		"borra": {
+			"meia": 28,
+			"vida": 1,
+			"veloz": 0,
+			"valor": 0,
+			"limpa": 0,
+			"dura": 2.6
+		},
+		"laco": {
+			"meia": 14,
+			"vida": 0.1,
+			"veloz": 440,
+			"valor": 0,
+			"limpa": 0,
+			"ida": 1.5
+		},
+		"vulto": {
+			"meia": 90,
+			"vida": 14,
+			"veloz": 0,
+			"valor": 5,
+			"limpa": 1
+		},
+		"passageira": {
+			"meia": 23,
+			"vida": 1.6,
+			"veloz": 230,
+			"valor": 5,
+			"limpa": 1
+		},
 		"gemea": {
 			"meia": 25,
 			"vida": 2.2,
@@ -151,7 +244,10 @@
 			"fio": [
 				520,
 				250
-			]
+			],
+			"troca": 2,
+			"acesa": 1.5,
+			"apagada": 0.35
 		},
 		"balanco": {
 			"meia": 30,
@@ -182,6 +278,10 @@
 				0.45,
 				0.95,
 				1.5
+			],
+			"folhas": [
+				6,
+				8
 			]
 		},
 		"fila": {
@@ -231,7 +331,12 @@
 			"volta": [
 				1.7,
 				2.4
-			]
+			],
+			"vultos": [
+				2,
+				3
+			],
+			"troca": 4
 		},
 		"trem": {
 			"meia": 30,
@@ -266,7 +371,13 @@
 			"fica": [
 				2,
 				1
-			]
+			],
+			"embarcam": [
+				1,
+				2
+			],
+			"cura": 0.015,
+			"teto": 0.2
 		},
 		"abrigo": {
 			"meia": 40,
@@ -305,7 +416,8 @@
 			"tiros": [
 				8,
 				12
-			]
+			],
+			"folhas": 8
 		}
 	},
 	"pano": {

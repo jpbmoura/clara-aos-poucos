@@ -5,11 +5,15 @@ extends RefCounted
 ## As já vistas ficam em `frases`, no save, com o prefixo MARCA.
 
 const MARCA := "nova_"
-## Já explicadas de outro jeito (a comum, pelas frases da run 1) ou que são parte de outra (os pingos, da crosta).
-const SEM_FICHA: Array[String] = ["comum", "pingo"]
+## Já explicadas de outro jeito (a comum, pelas frases da run 1) ou que são parte de outra (os pingos e os golpes de cada crosta).
+const SEM_FICHA: Array[String] = ["comum", "pingo", "no", "peca", "poca", "folha", "borra", "laco", "vulto", "passageira"]
 
 static func de(m: Mancha) -> String:
 	return "ouro" if m.ouro else m.tipo
+
+## Como o save lembra que ela já foi explicada. As crostas ganharam golpes novos: quem viu o cartão antigo vê o de agora.
+static func marca(id: String) -> String:
+	return MARCA + id + ("_2" if id.begins_with("no_") else "")
 
 ## [título, texto], ou vazio se não há o que explicar.
 func ficha(id: String) -> Array[String]:
@@ -26,7 +30,9 @@ func ficha(id: String) -> Array[String]:
 		"roda": return [tr("NOVA_RODA"), tr("NOVA_RODA_TEXTO")]
 		"trem": return [tr("NOVA_TREM"), tr("NOVA_TREM_TEXTO")]
 		"abrigo": return [tr("NOVA_ABRIGO"), tr("NOVA_ABRIGO_TEXTO")]
-		"no": return [tr("RUN_NO"), tr("NOVA_NO_TEXTO")]
+		"no_investe": return [tr("RUN_NO"), tr("NOVA_NO_INVESTE_TEXTO")]
+		"no_mobile": return [tr("RUN_NO"), tr("NOVA_NO_MOBILE_TEXTO")]
+		"no_poca": return [tr("RUN_NO"), tr("NOVA_NO_POCA_TEXTO")]
 		"no_par": return [tr("RUN_NO"), tr("NOVA_NO_PAR_TEXTO")]
 		"no_balanco": return [tr("RUN_NO"), tr("NOVA_NO_BALANCO_TEXTO")]
 		"no_fila": return [tr("RUN_NO"), tr("NOVA_NO_FILA_TEXTO")]

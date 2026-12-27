@@ -879,7 +879,7 @@ func _correr_mare(dt: float) -> void:
 			Mare.DESCE: _avisar(tr("MARE_RECUA"), Color("fff1d6"))
 	musica.mar([0.12, 0.3, 1.0, 0.4, 0.85][mare.estado])
 	_t_vaza -= dt
-	pincel.molhado = mare.molha(_pos)
+	pincel.molhado = mare.molha(_pos) or manchas.em_poca()
 	if pincel.molhado and _comecou:
 		solvente -= float(mare.d.vaza) * dt
 		if _t_vaza <= 0.0:
@@ -1148,8 +1148,10 @@ func _minimo() -> float:
 		return 0.0
 	var m: Dictionary = prog.ondas.minimo
 	var limpou := maxf(0.0, parede.progresso() - _limpo_antes)
-	if manchas.chefe:                  # com a crosta acordada quase não há o que limpar: conta o tempo de luta
+	if manchas.chefe:                  # com a crosta acordada quase não há o que limpar: conta o tempo de luta e o dano
 		limpou += _t_seca * float(m.luta)
+		# ela volta inteira na run seguinte: sem pagar pelo dano, quem joga distraído nunca juntava força para vencê-la
+		limpou += (1.0 - manchas.chefe.hp / manchas.chefe.cheio) * float(m.crosta)
 	else:                              # perto do fim da parte quase tudo já está limpo: conta o tempo de rodada
 		limpou = maxf(limpou, _t_run * float(m.tempo))
 	return roundf(limpou * float(m.parte) * float(prog.atual().valor) * float(prog.atual().dureza))
@@ -1165,8 +1167,7 @@ func _encerrar() -> float:
 	f.limpo = p
 	f.camadas = parede.camadas()
 	prog.contar_rodada()
-	if manchas.chefe:                  # o que saiu do nó não volta
-		f.no_vida = manchas.chefe.hp / manchas.chefe.cheio
+	f.no_vida = 1.0                    # o nó que sobrou volta inteiro na run seguinte (pedido de Jota)
 	prog.pixels += roundf(ganho)
 	prog.total += roundf(ganho)
 	prog.anil += ganho_anil
@@ -1424,7 +1425,7 @@ func _robo(dt: float) -> void:
 	var fuga := Vector2.ZERO
 	for m in manchas.lista:
 		var d := m.p.distance_to(_pos)
-		if m.fere and m.nasce < 0.2 and d < m.meia + 60.0:
+		if (m.fere or m.tipo == "poca") and m.nasce < 0.2 and d < m.meia + 60.0:
 			fuga += (_pos - m.p) / maxf(d, 1.0) * (m.meia + 60.0 - d) * 3.0
 		if not m.ocupa or m.molhada or m.abrigo:
 			continue

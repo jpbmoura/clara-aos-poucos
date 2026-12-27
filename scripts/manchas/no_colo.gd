@@ -1,6 +1,7 @@
 extends "res://scripts/manchas/no.gd"
 ## O nó de O Colo: fechado, nada o fere e ele não fere. Abre quando o cursor fica parado perto dele, e volta a se fechar
-## um tempo depois. Na segunda metade da vida, fica aberto por mais tempo (GDD, "O nó"). Só atira aberto.
+## um tempo depois. Na segunda metade da vida, fica aberto por mais tempo (GDD, "O nó"). Só atira aberto,
+## e o que ele atira vai e volta para o colo dele (laco.gd).
 ## Números em dados/ondas.json, em tipos.no_colo:
 ##   perto    distância máxima do cursor, em unidades do mundo
 ##   parado   velocidade do cursor que ainda conta como parado, em unidades por segundo
@@ -39,4 +40,4 @@ func mover(dt: float, _dir: Vector2, dist: float) -> void:
 
 func compasso(tempo: int) -> void:
 	if tempo == 0 and not fechada:
-		disparar(6 if hp > cheio * 0.5 else 8)
+		disparar(6 if hp > cheio * 0.5 else 8, "laco")

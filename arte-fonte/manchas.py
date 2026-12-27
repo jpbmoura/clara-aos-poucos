@@ -18,6 +18,8 @@ T=dict(comum=(5.6,3,AZUL),borrao=(9.8,2,AZUL),farpa=(6.4,16,("#24304a","#7f9fc8"
  fila=(6.2,4,("#2b2a2e","#8d8672","#d9d1b4","#fffbe8")),
  roda=(7.4,5,("#3a1526","#a3466c","#e88fa8","#ffe0e8")),
  trem=(7.4,3,("#3a2010","#9a5a2c","#d9a066","#ffe2b8")),
+ peca=(7.0,1,("#3a3118","#b59a55","#eadfae","#fffbe8")),poca=(17,2,("#0c3540","#17616b","#2f9a9c","#8fe6dc")),folha=(4.6,2,("#0f2a1c","#3f8a4c","#8fd070","#eaffd8")),
+ borra=(7.0,2,("#3a4a78","#c9d8f2","#ffffff","#5f86d8")),laco=(3.4,1,("#5a2a20","#e08a62","#ffcfae","#fff1e4")),passageira=(5.4,2,("#3a2010","#b06a34","#e8b478","#ffe9cc")),
  no_1=(23,1,NOITE),no_2=(23,1,NOITE),no_3=(23,1,NOITE),no_4=(17.4,2,NOITE),no_5=(21.5,3,NOITE),no_6=(20.6,1,NOITE),no_7=(21.5,3,NOITE),no_8=(21,1,NOITE),
  abrigo=(9.8,1,("#3a1a1e","#a85a4c","#eda07c","#ffe6d2")),no_9=(21,2,NOITE),no_10=(22,1,NOITE))
 VEIO=dict(no_1="#e3ad3c",no_2="#e6dcc4",no_3="#3fc4b8",no_4="#e2958f",no_5="#8fc46a",no_6="#dba45a",no_7="#d0608a",no_8="#b4bcd4",no_9="#e58f3f",no_10="#fff6e0",trem="#3a2010",abrigo="#f6c6a4",roda="#ffe0e8",mestre="#c4a4ff",borrao="#4a7cc0")      # nos nós, a cor da tinta do quadro
@@ -33,6 +35,11 @@ def corpo(tipo,r,var,fase,yy,xx):
         an=var/16*2*math.pi; u,v=xx*math.cos(an)+yy*math.sin(an),-xx*math.sin(an)+yy*math.cos(an); k=1+.08*math.sin(t)
         d=np.where(u>0,np.hypot(u*.55/k,v*(1.1+np.maximum(u,0)*.12)),np.hypot(u*k,v*1.25))/r*1.1; m=d<=1
         b=np.hypot(u+r*(1.55+.12*math.sin(t)),v-1.5*math.cos(t))<1.1; return m|b,np.where(b,.9,d),f
+    if tipo=='peca': d=np.hypot(xx,yy)/(r*(1.02+.30*np.cos(5*(a+math.pi/2)+.3*math.sin(t)))); return d<=1,d,f      # estrela do móbile
+    if tipo=='folha': an=.7 if var==0 else -.7; an+=.18*math.sin(t); u,v=xx*math.cos(an)+yy*math.sin(an),-xx*math.sin(an)+yy*math.cos(an); d=np.hypot(u/(r*1.35),v/(r*.72*(1-np.clip(abs(u)/(r*2.2),0,.7)))); return d<=1,d,f
+    if tipo=='laco': d=np.hypot(xx,yy)/(r*(1+.10*math.sin(t))); d=np.where(d<.42,1.2,d); return d<=1,d,f      # anel: o que vai e volta
+    if tipo=='poca': d=np.hypot(xx,yy*1.12)/(r*(w*.35+.68)); return d<=1,d,f
+    if tipo=='passageira': b=np.hypot(xx,yy+r*.75)/(r*.62); d=np.minimum(b,np.maximum(abs(xx)/(r*(.55+.12*(yy/r+1))),abs(yy-r*.35)/(r*(.95+.05*math.sin(t))))); return d<=1,d,f      # vulto de pé, com chapéu
     if tipo=='gota': k=1+.07*math.sin(t); d=np.where(yy<0,np.hypot(xx*(1.1-yy*.28),yy*.62/k),np.hypot(xx,yy))/r; return d<=1,d,f
     if tipo=='pingo': d=np.hypot(xx,yy)/(r*(1+.12*math.sin(t))); return d<=1,d,f
     if tipo=='no_1': w*=1+.16*np.cos(2*a)-.04                                    # dois lóbulos, como duas alianças
@@ -110,7 +117,7 @@ def folha(tipo):
         for fase in range(FASES):
             m,d,f=corpo(tipo,r,v,fase,yy,xx); e=np.pad(m,1); viz=lambda op:op(op(e[:-2,1:-1],e[2:,1:-1]),op(e[1:-1,:-2],e[1:-1,2:])); dentro=viz(np.logical_and); fora=viz(np.logical_or)&~m
             assert not(m[0].any() or m[-1].any() or m[:,0].any() or m[:,-1].any()),(tipo,'não cabe na célula')
-            ve=veios(tipo,r,xx,yy,d,fase,v); g=np.hypot(xx+r*.34,yy+r*.36)/(r*.36)
+            ve=veios(tipo,r,xx,yy,d,fase,v); g=np.hypot(xx+r*.34,yy+r*.36)/(r*.36)+(9 if tipo=='poca' else 0)      # a poça é rasa: sem o brilho de gota
             for k in range(VIDA+2):
                 q=np.zeros((lado,lado),np.uint8)
                 if k<VIDA:
@@ -126,6 +133,7 @@ def folha(tipo):
     ase.grava(OUT/f'{tipo}.aseprite',F.shape[1],F.shape[0],list(zip(nomes,[(0,0,0)]+K)),[(lin[k],1,np.where(faixa==k,F,0),0) for k in range(7)])
     return lado
 if __name__=='__main__':
+    if sys.argv[1:]: print([(t,folha(t)) for t in sys.argv[1:]]); sys.exit()      # só as folhas pedidas
     ims=[]
     for t in T: print(t,folha(t)); ims.append(Image.open(OUT/f'{t}.png'))
     c=Image.new('RGB',(1500,1060),(58,66,78)); X=Y=10; alt=0

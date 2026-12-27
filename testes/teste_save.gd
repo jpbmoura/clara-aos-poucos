@@ -87,10 +87,14 @@ func _init() -> void:
 
 	var g := _novo(5.0)
 	g.fichas[1].camadas[11] = 3
+	g.fichas[1].no_vida = 0.0
+	g.salvar()
+	q = Progresso.new()
+	_confere("demão de cal e o nó que já caiu são guardados", q.carregar() and q.ficha().camadas[11] == 3 and q.ficha().no_vida < 0.01)
 	g.fichas[1].no_vida = 0.4
 	g.salvar()
 	q = Progresso.new()
-	_confere("demão de cal e dano do nó são guardados", q.carregar() and q.ficha().camadas[11] == 3 and is_equal_approx(q.ficha().no_vida, 0.4))
+	_confere("nó ferido de um save antigo volta com a vida cheia", q.carregar() and q.ficha().no_vida == 1.0)
 	_novo(1234.0).salvar()
 
 	var r := _com_telas(["casamento", "berco", "praia1", "praia2", "batizado1"])
