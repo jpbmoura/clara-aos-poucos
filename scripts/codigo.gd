@@ -24,7 +24,11 @@ func _ready() -> void:
 	var fonte: Font = load("res://fontes/Jersey15-Regular.ttf")
 	_botao.position = Vector2(20, 92)
 	_botao.visible = false
-	_botao.flat = true
+	var placa := StyleBoxFlat.new()            # sem ela, o texto some sobre o mapa claro da mesa
+	placa.bg_color = Color(Bancada.BREU, 0.8)
+	placa.set_content_margin_all(8.0)
+	for estado: String in ["normal", "hover", "pressed"]:
+		_botao.add_theme_stylebox_override(estado, placa)
 	_botao.focus_mode = Control.FOCUS_NONE
 	_botao.add_theme_color_override("font_color", Bancada.AREIA)
 	_botao.add_theme_color_override("font_hover_color", Bancada.CREME)
