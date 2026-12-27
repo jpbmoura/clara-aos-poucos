@@ -12,10 +12,16 @@ PARA ABRIR
 Não precisa instalar nada.
 
 
+SE VOCÊ JÁ JOGOU UMA VERSÃO ANTERIOR
+- Use esta pasta nova e não abra mais a antiga. O progresso é o mesmo para as duas.
+- No menu, clique em "Novo jogo". Muita coisa mudou desde o começo, então vale jogar do zero. Isso apaga o progresso antigo.
+
+
 PARA JOGAR
 - Use fone ou caixa de som, se puder. A música faz parte do jogo.
 - Não vou explicar as regras aqui. Quero saber se o jogo explica sozinho.
 - O jogo abre em tela cheia. F troca entre tela cheia e janela. Esc pausa, e no menu tem o botão Sair.
+- Deixe só uma janela do jogo aberta por vez.
 - Se o jogo parecer lento, ligue "Mostrar FPS" nas opções e conte quanto aparece no canto da tela.
 - Pode parar quando quiser. O progresso fica salvo, e na próxima vez é só clicar em Continuar.
 - Se cansar ou perder a graça, pare mesmo. Saber onde você parou já ajuda muito.
