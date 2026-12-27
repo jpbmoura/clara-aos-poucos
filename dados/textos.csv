@@ -118,6 +118,9 @@ MENU_APAGAR_AVISO,Começar de novo apaga os quadros já limpos e todos os potes 
 MENU_APAGAR_NAO,"Não, voltar","No, go back","No, volver",不，返回
 MENU_APAGAR_SIM,"Sim, apagar e começar","Yes, erase and start over","Sí, borrar y empezar",是，清除并重新开始
 MENU_TESTE,Só no editor:  3 a 9 e 0 quadros    C final,Editor only:  3 to 9 and 0 paintings    C ending,Solo en el editor:  3 a 9 y 0 cuadros    C final,仅编辑器：  3 至 9 与 0 各幅画    C 结局
+CODIGO_BOTAO,Código de teste,Test code,Código de prueba,测试代码
+CODIGO_PEDE,Digite o código e aperte Enter,Type the code and press Enter,Escribe el código y pulsa Enter,输入代码后按 Enter
+CODIGO_ERRADO,Esse código não existe,That code doesn't exist,Ese código no existe,没有这个代码
 OPCAO_IDIOMA,Idioma,Language,Idioma,语言
 OPCAO_MUSICA,Música,Music,Música,音乐
 OPCAO_EFEITOS,Efeitos,Effects,Efectos,音效

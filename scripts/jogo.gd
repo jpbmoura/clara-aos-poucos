@@ -265,10 +265,17 @@ func _ready() -> void:
 			atelie.final.automatico = true
 			atelie.abrir(_ver)
 	add_child(ContadorFps.new())
+	var codigo: Codigo = null
+	if Codigo.ligado():
+		codigo = Codigo.new()
+		codigo.jogo = self
+		add_child(codigo)
 	if Diario.ligado():
 		var diario := Diario.new()
 		diario.jogo = self
 		add_child(diario)
+		if codigo:
+			codigo.usou.connect(diario.anotar)
 
 # ---------- interface ----------
 
